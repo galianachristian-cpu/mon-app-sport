@@ -1893,6 +1893,7 @@ async function load(){
   const adj = autoAdjust(); if (adj) setTimeout(() => toast(`🤖 Nutrition : ${adj.delta > 0 ? '+' : ''}${adj.delta} kcal/jour (${adj.why})`), 1500);
   if (badges == null) checkBadges(true);
   loadOther(); loadFoyer().then(() => { budgetOnce(); batchOnce(); if (view === 'nutrition') render(); });
+  arcLoaded = false; arcLoad(profile.id).then(() => arcRun());
   setTimeout(() => autoBackup(), 5000);
 }
 // la base n'a pas répondu au démarrage : on réessaie, et on garde la version la plus complète
@@ -1904,6 +1905,48 @@ async function retrySync(){
   const loc = snapshot();
   if (localNewer(loc, rem)) save(true);
   else { applyDoc(rem); safeSet(backupKey(), snapshot()); render(); setStatus('saved', 'Synchronisé'); toast('🔄 Données synchronisées'); }
+  arcLoaded = false; arcLoad(pid).then(() => arcRun());
+}
+/* ---------- rangement de l'historique : les exercices de plus de 12 mois partent dans des fiches annuelles à part
+   (histarch/<profil>_<année>), rechargées au démarrage. La fiche principale reste légère (Firebase : 1 Mo maximum par fiche).
+   Sécurité : rien n'est retiré de la fiche principale tant que l'archive n'a pas été écrite et relue. ---------- */
+const ARC = () => db.collection('histarch'), ARC_DAYS = 365;
+const hKey = h => [h.d, h.k || '', h.n, h.s, h.r, h.w, h.t].join('|');
+const arcCutOf = now => { const d = new Date(now || Date.now()); d.setDate(d.getDate() - ARC_DAYS); return ymd(d).slice(0, 7) + '-01'; }; /* coupe au 1er du mois : au plus un rangement par mois */
+/* fiche envoyée en ligne : sans les exercices déjà rangés (ils restent dans l'appli et sur l'appareil) */
+function remoteSnap(){ const sn = snapshot(), cut = coach && coach.arcTo; if (cut) sn.hist = (sn.hist || []).filter(h => !h || !h.d || h.d >= cut); return sn; }
+let arcLoaded = false;
+async function arcLoad(pid){
+  if (!db){ arcLoaded = true; return 0; }
+  try{
+    /* les archives sont retrouvées par une recherche, pas seulement par les repères de la fiche : rien ne se perd après une restauration */
+    const docs = (await ARC().where('_pid', '==', pid).get()).docs;
+    if (pid !== profile.id) return 0;
+    const Y = docs.map(d => d.get('_y')).filter(Boolean).sort(), to = docs.map(d => d.get('_to') || '').sort().pop();
+    if (Y.length && (!coach || !coach.arcTo || (to && coach.arcTo < to) || String(coach.arcYears) !== String(Y))) coach = Object.assign({}, coach, { arcYears: Y, arcTo: [coach && coach.arcTo, to].filter(Boolean).sort().pop() });
+    const have = new Set(hist.map(hKey)), add = [];
+    docs.forEach(d => (d.exists ? fsDec(d.get('hist') || []) : []).forEach(h => { const k = hKey(h); if (!have.has(k)){ have.add(k); add.push(h); } }));
+    if (add.length){ add.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0); hist = add.concat(hist); }
+    arcLoaded = true; if (add.length) render(); return add.length;
+  }catch(e){ return 0; }
+}
+async function arcRun(now){
+  if (!db || !remoteReady || loading || !arcLoaded) return 0;
+  const pid = profile.id, cut = arcCutOf(now), C = coach || {};
+  if (C.arcTo && C.arcTo >= cut) return 0;
+  const old = hist.filter(h => h && h.d && h.d < cut); if (!old.length) return 0;
+  const byY = {}; old.forEach(h => { (byY[h.d.slice(0, 4)] = byY[h.d.slice(0, 4)] || []).push(h); });
+  try{
+    for (const [y, L] of Object.entries(byY)){
+      const ref = ARC().doc(pid + '_' + y), cur = await ref.get(), prev = cur.exists ? fsDec(cur.get('hist') || []) : [], have = new Set(prev.map(hKey));
+      const all = prev.concat(L.filter(h => !have.has(hKey(h)))).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
+      await ref.set({ hist: fsEnc(all), _pid: pid, _y: y, _n: all.length, _to: cut, _at: Date.now() });
+      const chk = await ref.get(); if (!chk.exists || (chk.get('_n') || 0) < all.length) throw new Error('relecture');
+    }
+    if (pid !== profile.id) return 0;
+    coach = Object.assign({}, coach, { arcTo: cut, arcYears: [...new Set([...(C.arcYears || []), ...Object.keys(byY)])].sort() });
+    save(true); return old.length;
+  }catch(e){ return 0; }
 }
 /* ---------- sauvegardes automatiques : une copie complète par semaine, en ligne (8 semaines gardées) ---------- */
 const BK_KEEP = 8, BKC = () => db.collection('backups');
@@ -1915,7 +1958,7 @@ async function autoBackup(force){
   if (!db || !remoteReady || loading) return false;
   const pid = profile.id, wk = curWk(), flag = 'mp_bk_' + pid;
   if (!force && safeGet(flag, '') === wk) return false;
-  const snap = snapshot(); if (!force && richness(snap) < 3) return false;
+  const snap = remoteSnap(); if (!force && richness(snap) < 3) return false;
   try{
     await bkWrite(pid, pid + '_' + wk, snap, force ? 'manuelle' : '');
     if (foyerReady && safeGet('mp_bk_foyer', '') !== wk){ await BKC().doc('foyer_' + wk).set(Object.assign(fsEnc(clone(foyer)), { _pid: 'foyer', _wk: wk, _at: Date.now() })); safeSet('mp_bk_foyer', wk); }
@@ -1928,7 +1971,7 @@ async function autoBackup(force){
   }catch(e){ return false; }
 }
 async function sheetBackups(){
-  openSheet(`<h2>💾 Sauvegardes</h2><p class="muted" style="font-size:13.5px">Chaque semaine, une copie complète de tes données (programme, séances, charges, nutrition, poids…) est enregistrée en ligne, à part. Les ${BK_KEEP} dernières sont gardées.</p><div id="bkL" class="card" style="margin-top:12px"><p class="muted">Chargement…</p></div>
+  openSheet(`<h2>💾 Sauvegardes</h2><p class="muted" style="font-size:13.5px">Chaque semaine, une copie complète de tes données (programme, séances, charges, nutrition, poids…) est enregistrée en ligne, à part. Les ${BK_KEEP} dernières sont gardées.</p>${coach && coach.arcYears && coach.arcYears.length ? `<p class="muted" style="font-size:13px;margin-top:6px">📦 Historique rangé à part : ${coach.arcYears.join(', ')} (exercices d’avant le ${fmtD(coach.arcTo)}). Il est rechargé automatiquement : records et graphiques restent complets.</p>` : ''}<div id="bkL" class="card" style="margin-top:12px"><p class="muted">Chargement…</p></div>
     <div class="row" style="margin-top:12px;flex-wrap:wrap;gap:8px"><button class="btn pri" data-x="bknow">💾 Sauvegarder maintenant</button><button class="btn" data-act="export">⬇️ Télécharger un fichier</button><label class="btn" style="cursor:pointer">⬆️ Restaurer un fichier<input type="file" accept=".json,application/json" id="bkIn" hidden></label></div>`);
   $('#bkIn').onchange = async ev => { const f = ev.target.files[0]; if (!f) return; try{ const d = JSON.parse(await f.text()); if (!d || (!d.data && !d.hist)) throw new Error('format'); bkRestore(d, 'le fichier « ' + f.name + ' »'); }catch(e){ toast('❌ Ce fichier n’est pas une sauvegarde de l’appli'); } };
   if (!db) { $('#bkL').innerHTML = '<p class="muted">Sauvegarde en ligne indisponible (pas de connexion).</p>'; return; }
@@ -1940,9 +1983,9 @@ async function sheetBackups(){
 }
 function bkRestore(d, what){
   sheetConfirm(`Remplacer toutes tes données actuelles par ${what} ? Une copie de l’état actuel est faite avant, au cas où.`, '♻️ Restaurer', async () => {
-    try{ if (db && remoteReady) await bkWrite(profile.id, profile.id + '_avant_' + Date.now(), snapshot(), 'avant restauration'); }catch(e){}
+    try{ if (db && remoteReady) await bkWrite(profile.id, profile.id + '_avant_' + Date.now(), remoteSnap(), 'avant restauration'); }catch(e){}
     const src = Object.fromEntries(Object.entries(d).filter(([k]) => !k.startsWith('_') && k !== 'lastUpdated'));
-    applyDoc(src); saveT = Date.now(); closeSheet(); save(true); render(); toast('♻️ Données restaurées');
+    applyDoc(src); saveT = Date.now(); closeSheet(); save(true); render(); arcLoad(profile.id); toast('♻️ Données restaurées');
   });
 }
 let saveTimer = null, pending = null;
@@ -1960,9 +2003,9 @@ function save(now){
   const id = profile.id; saveT = Date.now();
   safeSet(backupKey(id), snapshot());
   clearTimeout(saveTimer); setStatus('saving', 'Sauvegarde…'); pending = { id };
-  saveTimer = setTimeout(() => { pending = null; pushRemote(id, clone(snapshot())); if (id === profile.id) checkBadges(); }, now ? 0 : 600);
+  saveTimer = setTimeout(() => { pending = null; pushRemote(id, clone(remoteSnap())); if (id === profile.id) checkBadges(); }, now ? 0 : 600);
 }
-async function flushSave(){ if (!pending) return; clearTimeout(saveTimer); const id = pending.id; pending = null; await pushRemote(id, clone(snapshot())); }
+async function flushSave(){ if (!pending) return; clearTimeout(saveTimer); const id = pending.id; pending = null; await pushRemote(id, clone(remoteSnap())); }
 
 /* ============================================================
    PROFILS ET MODE DUO
@@ -1991,6 +2034,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [161, [['📦', 'Historique rangé automatiquement', 'les exercices de plus de 12 mois sont gardés dans des archives annuelles à part, rechargées au démarrage : la fiche en ligne reste légère pour les années à venir (Profil → Sauvegardes)']]],
   [160, [['⏱️', 'Depuis la dernière séance', 'pour toi et Béa, en vert, orange ou rouge : les jours de repos prévus ne comptent pas (Séance, et sur l’iPad)'], ['📅', 'Séances manquées de la semaine', 'avec un jour de repos proposé pour rattraper (jamais le dimanche)'], ['🔄', 'Séance de reprise', 'après 5 jours sans séance : une série de moins sur chaque exercice, mêmes charges, normal dès le lendemain'], ['🔔', 'Rappel « pause trop longue »', 'après 3 jours sans séance (Programme → Rappels)']]],
   [159, [['📷', 'Scanner un produit', 'note sur 100, Nutri-Score, additifs, calories et protéines, et alerte si un aliment ne convient pas à l’un de vous deux (Nutrition → Courses → « Scanner un produit »)'], ['📱', 'Le scan marche aussi sur iPhone et iPad', 'y compris pour ajouter un aliment au journal']]],
   [158, [['⚡', 'Séance HIIT guidée remise dans l’ordre', 'échauffement → HIIT → abdos → retour au calme tout à la fin ; plus aucun étirement pour Moi']]],
@@ -8372,7 +8416,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 160;
+const APP_VERSION = 161;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
