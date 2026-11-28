@@ -46,8 +46,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      # On publie l'appli, sans les fichiers de travail (carnet de bord, carte du code, outils, tests)
+      - name: Préparer le site
+        run: mkdir _site && cp -r $(ls -A | grep -vxE '\.git|\.github|CLAUDE\.md|docs|tools|tests|_site') _site/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4

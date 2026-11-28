@@ -221,6 +221,7 @@ const check = (name, ok, detail) => { n++; if (ok) console.log('  ok  ' + name);
       ok = safe && light && hist.length === 2 && hist[0].d === od && !!coach.arcTo;
     } finally { db = sv.db; remoteReady = sv.remoteReady; loading = sv.loading; hist = sv.hist; coach = sv.coach; pushRemote = sv.pushRemote; save = sv.save; arcLoaded = true; }
     return ok; }));
+  check('Carte du code (docs/CARTE.md) à jour : lancer « node tools/carte.cjs » après avoir modifié index.html', (() => { const { build, OUT } = require('../tools/carte.cjs'); return require('fs').readFileSync(OUT, 'utf8') === build(); })());
   check('Budget : ajustement sans toucher au repas plaisir ni en mettre en semaine', await p.evaluate(() => { const sf = saveFoyer, sb = clone(foyer.budget || null), wk = wkShift(curWk(), 1), sp = foyer.plans[wk]; saveFoyer = () => {};
     foyer.plans[wk] = genPlan(wk); const sun = ridOf(foyer.plans[wk], 6, 'dej', profile.id), c0 = weekCost(wk, 0); foyer.budget = { max: Math.round(c0 * .8), store: 'moyen' }; budgetFit(wk);
     const ok = ridOf(foyer.plans[wk], 6, 'dej', profile.id) === sun && weekCost(wk, 0) < c0 && ![0, 1, 2, 3, 4, 5].some(d => ['dej', 'din'].some(m => REC_BY[ridOf(foyer.plans[wk], d, m, profile.id)].pl)) && !!STORES.promo;
