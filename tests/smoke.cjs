@@ -222,6 +222,13 @@ const check = (name, ok, detail) => { n++; if (ok) console.log('  ok  ' + name);
     } finally { db = sv.db; remoteReady = sv.remoteReady; loading = sv.loading; hist = sv.hist; coach = sv.coach; pushRemote = sv.pushRemote; save = sv.save; arcLoaded = true; }
     return ok; }));
   check('Carte du code (docs/CARTE.md) à jour : lancer « node tools/carte.cjs » après avoir modifié index.html', (() => { const { build, OUT } = require('../tools/carte.cjs'); return require('fs').readFileSync(OUT, 'utf8') === build(); })());
+  check('Valider un exercice seul (ex. rameur ajouté un jour de repos) : coché, enregistré, durée notée, sans erreur', await p.evaluate(() => {
+    const k = 'day' + todayIdx(), sv = { L: data[k], d: done[k], s: sess[k], save, h: hist.length }; let ok = false;
+    try{ save = () => {}; data[k] = [Object.assign(exFromLib('Rameur', {}), { r: '15 min' })]; done[k] = []; delete sess[k]; logs[keyOf(k, 0)] = { r: '25', w: '6', k: '253' };
+      setDone(k, 0, true); const b = bilanData(k); ok = done[k][0] === true && !!sess[k].end && b.dur === 25 && b.kcal === 253; }
+    catch(e){ ok = false; }
+    finally{ setDone(k, 0, false); data[k] = sv.L; done[k] = sv.d; sess[k] = sv.s; if (!sv.s) delete sess[k]; save = sv.save; closeSheet(); }
+    return ok; }));
   check('Budget : ajustement sans toucher au repas plaisir ni en mettre en semaine', await p.evaluate(() => { const sf = saveFoyer, sb = clone(foyer.budget || null), wk = wkShift(curWk(), 1), sp = foyer.plans[wk]; saveFoyer = () => {};
     foyer.plans[wk] = genPlan(wk); const sun = ridOf(foyer.plans[wk], 6, 'dej', profile.id), c0 = weekCost(wk, 0); foyer.budget = { max: Math.round(c0 * .8), store: 'moyen' }; budgetFit(wk);
     const ok = ridOf(foyer.plans[wk], 6, 'dej', profile.id) === sun && weekCost(wk, 0) < c0 && ![0, 1, 2, 3, 4, 5].some(d => ['dej', 'din'].some(m => REC_BY[ridOf(foyer.plans[wk], d, m, profile.id)].pl)) && !!STORES.promo;
