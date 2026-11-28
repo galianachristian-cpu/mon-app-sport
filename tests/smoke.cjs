@@ -206,6 +206,21 @@ const check = (name, ok, detail) => { n++; if (ok) console.log('  ok  ' + name);
       coach.reprise.d = ago(1); hist.push({ d: ago(1) }); repriseCheck(); ok = red && data[k][0].s === 4 && !coach.reprise; }
     finally{ [data, hist, coach, done, save] = sv; }
     return I.days === 3 && I.missed === 2 && I.lvl === 2 && R.missed === 0 && R.lvl === 0 && ok; }));
+  check('Historique rangé : archives annuelles écrites et relues, fiche en ligne allégée, tout rechargé, rien retiré si l’archive échoue', await p.evaluate(async () => {
+    const sv = { db, remoteReady, loading, hist: clone(hist), coach: clone(coach), pushRemote, save }; let ok = false;
+    try{
+      const store = {}; let fail = false;
+      const ref = (c, id) => ({ get: async () => { const v = store[c + '/' + id]; return { exists: !!v, get: k => v && v[k] }; }, set: async v => { if (fail) throw new Error('x'); store[c + '/' + id] = JSON.parse(JSON.stringify(v)); } });
+      db = { collection: c => ({ doc: id => ref(c, id), where: (f, o, v) => ({ get: async () => ({ docs: Object.entries(store).filter(([k, x]) => k.startsWith(c + '/') && x[f] === v).map(([k, x]) => ({ exists: true, get: kk => x[kk] })) }) }) }) };
+      remoteReady = true; loading = false; save = () => {}; pushRemote = async () => {};
+      const old = new Date(); old.setDate(old.getDate() - 500); const od = ymd(old);
+      hist = [{ d: od, n: 'Squat', t: 'f', s: 4, r: '6', w: 80 }, { d: today(), n: 'Squat', t: 'f', s: 4, r: '6', w: 82 }]; coach = {};
+      fail = true; arcLoaded = true; const r0 = await arcRun(); const safe = r0 === 0 && !coach.arcTo && remoteSnap().hist.length === 2;
+      fail = false; const r1 = await arcRun(); const light = r1 === 1 && remoteSnap().hist.length === 1 && remoteSnap().hist[0].d === today();
+      hist = [hist[1]]; coach = {}; arcLoaded = false; await arcLoad(profile.id);
+      ok = safe && light && hist.length === 2 && hist[0].d === od && !!coach.arcTo;
+    } finally { db = sv.db; remoteReady = sv.remoteReady; loading = sv.loading; hist = sv.hist; coach = sv.coach; pushRemote = sv.pushRemote; save = sv.save; arcLoaded = true; }
+    return ok; }));
   check('Budget : ajustement sans toucher au repas plaisir ni en mettre en semaine', await p.evaluate(() => { const sf = saveFoyer, sb = clone(foyer.budget || null), wk = wkShift(curWk(), 1), sp = foyer.plans[wk]; saveFoyer = () => {};
     foyer.plans[wk] = genPlan(wk); const sun = ridOf(foyer.plans[wk], 6, 'dej', profile.id), c0 = weekCost(wk, 0); foyer.budget = { max: Math.round(c0 * .8), store: 'moyen' }; budgetFit(wk);
     const ok = ridOf(foyer.plans[wk], 6, 'dej', profile.id) === sun && weekCost(wk, 0) < c0 && ![0, 1, 2, 3, 4, 5].some(d => ['dej', 'din'].some(m => REC_BY[ridOf(foyer.plans[wk], d, m, profile.id)].pl)) && !!STORES.promo;
