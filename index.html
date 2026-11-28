@@ -2034,6 +2034,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [162, [['✅', 'Valider un exercice seul fonctionne', 'un exercice ajouté un jour de repos (rameur, marche…) ou validé directement en dernier se coche et s’enregistre normalement']]],
   [161, [['📦', 'Historique rangé automatiquement', 'les exercices de plus de 12 mois sont gardés dans des archives annuelles à part, rechargées au démarrage : la fiche en ligne reste légère pour les années à venir (Profil → Sauvegardes)']]],
   [160, [['⏱️', 'Depuis la dernière séance', 'pour toi et Béa, en vert, orange ou rouge : les jours de repos prévus ne comptent pas (Séance, et sur l’iPad)'], ['📅', 'Séances manquées de la semaine', 'avec un jour de repos proposé pour rattraper (jamais le dimanche)'], ['🔄', 'Séance de reprise', 'après 5 jours sans séance : une série de moins sur chaque exercice, mêmes charges, normal dès le lendemain'], ['🔔', 'Rappel « pause trop longue »', 'après 3 jours sans séance (Programme → Rappels)']]],
   [159, [['📷', 'Scanner un produit', 'note sur 100, Nutri-Score, additifs, calories et protéines, et alerte si un aliment ne convient pas à l’un de vous deux (Nutrition → Courses → « Scanner un produit »)'], ['📱', 'Le scan marche aussi sur iPhone et iPad', 'y compris pour ajouter un aliment au journal']]],
@@ -2875,7 +2876,7 @@ function setDone(k, i, val){
     startSession(k); record(k, i); justDone = keyOf(k, i); setTimeout(() => { justDone = null; }, 1000);
     { const e2 = data[k][i], h2 = lastOf(e2.n), v = h2 && kcalVal(h2), bk = bestKcal(e2.n, ymd(new Date())); if (typ(e2) === 'c' && v && bk > 0 && v > bk) setTimeout(() => { confetti(); toast(`🏆 Record de calories sur ${e2.n} : ${v} kcal !`); }, 300); }
     const list = data[k], all = list.every((x, j) => done[k][j] || isSkip(x));
-    if (all){ if (isPastDay(k)){ const t0 = new Date(dayDate(k) + 'T18:00').getTime(); sess[k] = { start: t0, end: t0 + estMin(list) * 60000, past: 1 }; } else sess[k].end = Date.now(); pauseTimer(); const guided = !!G; setTimeout(() => { confetti(); if (guided && settings.cool !== false) sheetCool(k); else storyRecap(k); }, 300); }
+    if (all){ if (isPastDay(k)){ const t0 = new Date(dayDate(k) + 'T18:00').getTime(); sess[k] = { start: t0, end: t0 + estMin(list) * 60000, past: 1 }; } else { /* séance d'un seul exercice (ou dernier validé d'un coup) : pas encore ouverte, on la crée avec sa durée estimée */ if (!sess[k] || !sess[k].start) sess[k] = { start: Date.now() - estMin(list) * 60000, est: 1 }; sess[k].end = Date.now(); } pauseTimer(); const guided = !!G; setTimeout(() => { confetti(); if (guided && settings.cool !== false) sheetCool(k); else storyRecap(k); }, 300); }
     else toast('✅ ' + data[k][i].n + ' terminé');
   }
   if (!val && was){ const d = dayDate(k); hist = hist.filter(h => !(h.d === d && h.n === data[k][i].n)); if (sess[k] && !sess[k].past) delete sess[k].end; else if (sess[k]) delete sess[k]; }
@@ -2918,7 +2919,7 @@ function bilanData(k){
   const recs = H.filter(h => { const b = bestOf(h.n, d), v = scoreOf(h); return b > 0 && v > b; });
   // durée : chrono réel s'il est plausible, sinon estimation (minutes de cardio notées + séries × (effort + repos))
   const est = Math.round(H.reduce((a, h) => a + ((h.t || 'f') === 'c' ? num(h.r) || 0 : (h.sl ? h.sl.length : +h.s || 0) * (45 + settings.preset) / 60), 0));
-  const raw = s.start && s.end ? (s.end - s.start) / 60000 : null, ok = raw != null && raw <= est * 2 + 20 && raw >= est * .4;
+  const raw = s.start && s.end && !s.est ? (s.end - s.start) / 60000 : null, /* séance créée à la validation : pas de vrai chrono */ ok = raw != null && raw <= est * 2 + 20 && raw >= est * .4;
   const dur = ok ? Math.round(raw) : est || null, durEst = !ok && !!est;
   const kcal = H.reduce((a, h) => a + (kcalOfH(h) || 0), 0), kcalMes = H.reduce((a, h) => a + (kcalVal(h) || 0), 0);
   // cumul : toute la journée (autres séances, course, minuteurs) et toute la semaine
@@ -8416,7 +8417,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 161;
+const APP_VERSION = 162;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
