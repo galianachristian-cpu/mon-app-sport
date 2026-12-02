@@ -229,6 +229,15 @@ const check = (name, ok, detail) => { n++; if (ok) console.log('  ok  ' + name);
     catch(e){ ok = false; }
     finally{ setDone(k, 0, false); data[k] = sv.L; done[k] = sv.d; sess[k] = sv.s; if (!sv.s) delete sess[k]; save = sv.save; closeSheet(); }
     return ok; }));
+  check('Pas de féculents le soir : féculent indispensable gardé en petite portion (à partir de FC_FROM), autres retirés et signalés dans la recette', await p.evaluate(() => {
+    const sv = nut; let ok = false;
+    try{ nut = Object.assign({}, nut, { noFecSoir: true }); const nw = FC_FROM, old = '2026-W40';
+      const c1 = portion('carbonara-legere', profile.id, 'din', 2, nw), c0 = portion('carbonara-legere', profile.id, 'din', 2, old);
+      const pa = c1.ing.find(([f]) => f === 'pates'), rz = RECIPES.find(r => r.type === 'plat' && !fecCore(r).size && r.ing.some(([f]) => f === 'riz'));
+      const x = portion(rz.id, profile.id, 'din', 2, nw);
+      ok = !!pa && pa[1] >= 30 && !c1.noFec && !c0.ing.some(([f]) => f === 'pates') && !x.ing.some(([f]) => f === 'riz') && /riz/.test(noFecNote([x]));
+    } finally { nut = sv; }
+    return ok; }));
   check('Budget : ajustement sans toucher au repas plaisir ni en mettre en semaine', await p.evaluate(() => { const sf = saveFoyer, sb = clone(foyer.budget || null), wk = wkShift(curWk(), 1), sp = foyer.plans[wk]; saveFoyer = () => {};
     foyer.plans[wk] = genPlan(wk); const sun = ridOf(foyer.plans[wk], 6, 'dej', profile.id), c0 = weekCost(wk, 0); foyer.budget = { max: Math.round(c0 * .8), store: 'moyen' }; budgetFit(wk);
     const ok = ridOf(foyer.plans[wk], 6, 'dej', profile.id) === sun && weekCost(wk, 0) < c0 && ![0, 1, 2, 3, 4, 5].some(d => ['dej', 'din'].some(m => REC_BY[ridOf(foyer.plans[wk], d, m, profile.id)].pl)) && !!STORES.promo;
