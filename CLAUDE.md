@@ -45,7 +45,7 @@
 - Dessert au déjeuner et au dîner à la place de la collation.
 - Budget courses d'environ 90 € par semaine, prix « promos » ; batch cooking seulement s'il revient moins cher que les menus classiques.
 - Poulet et viande hachée : 2 repas chacun par semaine au plus ; un repas d'agneau par semaine.
-- Option « pas de féculents le soir » : question encore ouverte (il décidera selon l'évolution du poids). Ne rien changer sans son accord.
+- Option « pas de féculents le soir » (décidé en décembre 2026, appliqué à partir de la semaine 2026-W50, `FC_FROM`) : un féculent indispensable au plat (`fecCore()` : pâtes d'une carbonara, pommes de terre d'une tortilla, pain des tartines…) est gardé en petite portion, prise sur le reste de l'assiette ; les autres féculents sont retirés et la fiche recette le signale (`noFecNote()`) ; les dîners proposés, y compris par l'ajustement au budget, évitent les plats à féculent indispensable (sauf le repas d'agneau).
 - Scanner de produits : note maison sur 100 à partir d'Open Food Facts, sans copier Yuka (ni nom, ni note, ni apparence).
 
 ## Projets en cours (hors de ce dépôt)
