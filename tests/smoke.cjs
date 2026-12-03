@@ -42,6 +42,11 @@ const check = (name, ok, detail) => { n++; if (ok) console.log('  ok  ' + name);
   check('recettes : aliments connus, quantités et calories plausibles', !rec.bad.length, rec.bad.join(' ; '));
   check('remplacements : tous les aliments existent', await p.evaluate(() => Object.entries(SUBS).every(([a, L]) => FOODS[a] && L.every(b => FOODS[b]))));
   check('bibliothèque : noms uniques', await p.evaluate(() => new Set(LIB.map(x => x.n)).size === LIB.length));
+  check('séance de garde : ajoutée une seule fois à l\'historique', await p.evaluate(() => { const n = hist.length, L0 = loading; loading = false;
+    localStorage.setItem('mp_garde_fait', JSON.stringify({ id: 77, d: today(), min: 12, coach: 'f' })); gardeImport();
+    localStorage.setItem('mp_garde_fait', JSON.stringify({ id: 77, d: today(), min: 12, coach: 'f' })); gardeImport();
+    const ok = hist.length === n + 1 && hist[hist.length - 1].k === 'garde' && hist[hist.length - 1].r === '12' && !localStorage.getItem('mp_garde_fait');
+    hist = hist.filter(h => h.id !== 77); loading = L0; return ok; }));
   check('équivalences : listes triées', await p.evaluate(() => [EQ_KG, EQ_KC].every(L => L.every((x, i) => !i || L[i - 1][0] <= x[0]))));
   check('HIIT : exercices connus, durées plausibles aux 3 niveaux', await p.evaluate(() => HIIT_S.every(H => [0, 1, 2].every(l => { const S = hiitSeq(H, l), t = S.reduce((a, x) => a + x.s, 0); return t >= 480 && t <= 2100 && S.filter(x => x.k === 'work').every(x => !x.nm || LIB_BY[x.nm]) && S.every(x => x.s > 0); })) && new Set(HIIT_S.map(H => H.id)).size === HIIT_S.length));
   check('progressions « plus facile / plus dur » : exercices connus', await p.evaluate(() => PROG.flat().every(n => LIB_BY[n])));
@@ -197,6 +202,47 @@ const check = (name, ok, detail) => { n++; if (ok) console.log('  ok  ' + name);
     const none = scanScore({ nutriments: {}, additives_tags: [] }).v === null;
     const sav = profile; let ex = []; try{ ex = scanExcl({ product_name_fr: 'Pâte à tartiner', ingredients_text_fr: 'sucre, huile de palme, émulsifiant : lécithines [soja], kiwi' }); }finally{}
     return a && e && r && est && none && ex.some(t => /Kiwi/i.test(t) && /Béa/.test(t)) && !ex.some(t => /soja/i.test(t)); }));
+  check('Pause : jours depuis la dernière séance, séances prévues manquées (repos exclus), reprise allégée puis rétablie', await p.evaluate(() => {
+    const ago = n => { const d = new Date(); d.setDate(d.getDate() - n); return ymd(d); }, D = {}; for (let i = 0; i < 7; i++) D['day' + i] = i === 6 ? [] : [{ n: 'Squat', t: 'f', s: 4, bs: 4 }];
+    const I = pauseInfo({ data: D, done: {}, hist: [{ d: ago(3) }] }), R = pauseInfo({ data: { day0: [] }, done: {}, hist: [{ d: ago(4) }] });
+    const sv = [data, hist, coach, done, save], k = 'day' + todayIdx(); let ok;
+    try{ save = () => {}; data = JSON.parse(JSON.stringify(D)); data[k] = [{ n: 'Squat', t: 'f', s: 4, bs: 4 }, { n: 'Rameur', t: 'c', s: 1 }]; hist = [{ d: ago(6) }]; done = {}; coach = {}; week = curWk();
+      repriseCheck(); const red = data[k][0].s === 3 && data[k][1].s === 1 && repriseOn();
+      coach.reprise.d = ago(1); hist.push({ d: ago(1) }); repriseCheck(); ok = red && data[k][0].s === 4 && !coach.reprise; }
+    finally{ [data, hist, coach, done, save] = sv; }
+    return I.days === 3 && I.missed === 2 && I.lvl === 2 && R.missed === 0 && R.lvl === 0 && ok; }));
+  check('Historique rangé : archives annuelles écrites et relues, fiche en ligne allégée, tout rechargé, rien retiré si l’archive échoue', await p.evaluate(async () => {
+    const sv = { db, remoteReady, loading, hist: clone(hist), coach: clone(coach), pushRemote, save }; let ok = false;
+    try{
+      const store = {}; let fail = false;
+      const ref = (c, id) => ({ get: async () => { const v = store[c + '/' + id]; return { exists: !!v, get: k => v && v[k] }; }, set: async v => { if (fail) throw new Error('x'); store[c + '/' + id] = JSON.parse(JSON.stringify(v)); } });
+      db = { collection: c => ({ doc: id => ref(c, id), where: (f, o, v) => ({ get: async () => ({ docs: Object.entries(store).filter(([k, x]) => k.startsWith(c + '/') && x[f] === v).map(([k, x]) => ({ exists: true, get: kk => x[kk] })) }) }) }) };
+      remoteReady = true; loading = false; save = () => {}; pushRemote = async () => {};
+      const old = new Date(); old.setDate(old.getDate() - 500); const od = ymd(old);
+      hist = [{ d: od, n: 'Squat', t: 'f', s: 4, r: '6', w: 80 }, { d: today(), n: 'Squat', t: 'f', s: 4, r: '6', w: 82 }]; coach = {};
+      fail = true; arcLoaded = true; const r0 = await arcRun(); const safe = r0 === 0 && !coach.arcTo && remoteSnap().hist.length === 2;
+      fail = false; const r1 = await arcRun(); const light = r1 === 1 && remoteSnap().hist.length === 1 && remoteSnap().hist[0].d === today();
+      hist = [hist[1]]; coach = {}; arcLoaded = false; await arcLoad(profile.id);
+      ok = safe && light && hist.length === 2 && hist[0].d === od && !!coach.arcTo;
+    } finally { db = sv.db; remoteReady = sv.remoteReady; loading = sv.loading; hist = sv.hist; coach = sv.coach; pushRemote = sv.pushRemote; save = sv.save; arcLoaded = true; }
+    return ok; }));
+  check('Carte du code (docs/CARTE.md) à jour : lancer « node tools/carte.cjs » après avoir modifié index.html', (() => { const { build, OUT } = require('../tools/carte.cjs'); return require('fs').readFileSync(OUT, 'utf8') === build(); })());
+  check('Valider un exercice seul (ex. rameur ajouté un jour de repos) : coché, enregistré, durée notée, sans erreur', await p.evaluate(() => {
+    const k = 'day' + todayIdx(), sv = { L: data[k], d: done[k], s: sess[k], save, h: hist.length }; let ok = false;
+    try{ save = () => {}; data[k] = [Object.assign(exFromLib('Rameur', {}), { r: '15 min' })]; done[k] = []; delete sess[k]; logs[keyOf(k, 0)] = { r: '25', w: '6', k: '253' };
+      setDone(k, 0, true); const b = bilanData(k); ok = done[k][0] === true && !!sess[k].end && b.dur === 25 && b.kcal === 253; }
+    catch(e){ ok = false; }
+    finally{ setDone(k, 0, false); data[k] = sv.L; done[k] = sv.d; sess[k] = sv.s; if (!sv.s) delete sess[k]; save = sv.save; closeSheet(); }
+    return ok; }));
+  check('Pas de féculents le soir : féculent indispensable gardé en petite portion (à partir de FC_FROM), autres retirés et signalés dans la recette', await p.evaluate(() => {
+    const sv = nut; let ok = false;
+    try{ nut = Object.assign({}, nut, { noFecSoir: true }); const nw = FC_FROM, old = '2026-W40';
+      const c1 = portion('carbonara-legere', profile.id, 'din', 2, nw), c0 = portion('carbonara-legere', profile.id, 'din', 2, old);
+      const pa = c1.ing.find(([f]) => f === 'pates'), rz = RECIPES.find(r => r.type === 'plat' && !fecCore(r).size && r.ing.some(([f]) => f === 'riz'));
+      const x = portion(rz.id, profile.id, 'din', 2, nw);
+      ok = !!pa && pa[1] >= 30 && !c1.noFec && !c0.ing.some(([f]) => f === 'pates') && !x.ing.some(([f]) => f === 'riz') && /riz/.test(noFecNote([x]));
+    } finally { nut = sv; }
+    return ok; }));
   check('Budget : ajustement sans toucher au repas plaisir ni en mettre en semaine', await p.evaluate(() => { const sf = saveFoyer, sb = clone(foyer.budget || null), wk = wkShift(curWk(), 1), sp = foyer.plans[wk]; saveFoyer = () => {};
     foyer.plans[wk] = genPlan(wk); const sun = ridOf(foyer.plans[wk], 6, 'dej', profile.id), c0 = weekCost(wk, 0); foyer.budget = { max: Math.round(c0 * .8), store: 'moyen' }; budgetFit(wk);
     const ok = ridOf(foyer.plans[wk], 6, 'dej', profile.id) === sun && weekCost(wk, 0) < c0 && ![0, 1, 2, 3, 4, 5].some(d => ['dej', 'din'].some(m => REC_BY[ridOf(foyer.plans[wk], d, m, profile.id)].pl)) && !!STORES.promo;
