@@ -243,6 +243,11 @@ const check = (name, ok, detail) => { n++; if (ok) console.log('  ok  ' + name);
       ok = !!pa && pa[1] >= 30 && !c1.noFec && !c0.ing.some(([f]) => f === 'pates') && !x.ing.some(([f]) => f === 'riz') && /riz/.test(noFecNote([x]));
     } finally { nut = sv; }
     return ok; }));
+  check('Audit : matériel reconnu (filtre Bibliothèque, disques de barre), semaines justes avec la 53e semaine, noms nettoyés', await p.evaluate(() => {
+    const barre = LIB.filter(x => equipOf(x) === 'Barre').length, kg = eqOf(EQ_KG, 500, 'x');
+    const w53 = wkDiff('2026-W52', '2026-W53') === 1 && wkDiff('2026-W53', '2027-W01') === 1 && wkDiff('2026-W40', '2027-W02') === 15;
+    const cyc = cycleIdx({ start: '2026-W53' }, '2027-W01') === 1;
+    return barre > 5 && !!kg && w53 && cyc && noTag('Pâtes <img src=x onerror=alert(1)>') === 'Pâtes img src=x onerror=alert(1)'; }));
   check('Budget : ajustement sans toucher au repas plaisir ni en mettre en semaine', await p.evaluate(() => { const sf = saveFoyer, sb = clone(foyer.budget || null), wk = wkShift(curWk(), 1), sp = foyer.plans[wk]; saveFoyer = () => {};
     foyer.plans[wk] = genPlan(wk); const sun = ridOf(foyer.plans[wk], 6, 'dej', profile.id), c0 = weekCost(wk, 0); foyer.budget = { max: Math.round(c0 * .8), store: 'moyen' }; budgetFit(wk);
     const ok = ridOf(foyer.plans[wk], 6, 'dej', profile.id) === sun && weekCost(wk, 0) < c0 && ![0, 1, 2, 3, 4, 5].some(d => ['dej', 'din'].some(m => REC_BY[ridOf(foyer.plans[wk], d, m, profile.id)].pl)) && !!STORES.promo;
