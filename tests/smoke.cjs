@@ -249,6 +249,14 @@ const check = (name, ok, detail) => { n++; if (ok) console.log('  ok  ' + name);
     const w53 = wkDiff('2026-W52', '2026-W53') === 1 && wkDiff('2026-W53', '2027-W01') === 1 && wkDiff('2026-W40', '2027-W02') === 15;
     const cyc = cycleIdx({ start: '2026-W53' }, '2027-W01') === 1;
     return barre > 5 && !!kg && w53 && cyc && noTag('Pâtes <img src=x onerror=alert(1)>') === 'Pâtes img src=x onerror=alert(1)'; }));
+  check('Courses : « J’en ai » avec quantité (17 œufs sur la liste = ce qui manque), seulement pour la semaine en cours', await p.evaluate(() => {
+    const sv = { st: clone(foyer.stock || {}), sf: saveFoyer }; let ok = false;
+    try{ saveFoyer = () => {}; foyer.stock = {}; const { raw } = coursesList(), f = Object.keys(raw).find(x => FOODS[x].unit && raw[x] > FOODS[x].unit.g * 3); if (!f) return true;
+      const U = FOODS[f].unit.g; foyer.stock = { [f]: { g: U * 2, d: today() } }; const L1 = Object.values(coursesList().groups).flat().find(x => x.f === f);
+      const old = new Date(wkDates(curWk())[0] + 'T12:00'); old.setDate(old.getDate() - 2); foyer.stock = { [f]: { g: U * 2, d: ymd(old) } }; const L2 = Object.values(coursesList().groups).flat().find(x => x.f === f);
+      ok = !!L1 && !!L1.hq && !!L2 && !L2.hq; }
+    finally{ foyer.stock = sv.st; saveFoyer = sv.sf; }
+    return ok; }));
   check('Budget : ajustement sans toucher au repas plaisir ni en mettre en semaine', await p.evaluate(() => { const sf = saveFoyer, sb = clone(foyer.budget || null), wk = wkShift(curWk(), 1), sp = foyer.plans[wk]; saveFoyer = () => {};
     foyer.plans[wk] = genPlan(wk); const sun = ridOf(foyer.plans[wk], 6, 'dej', profile.id), c0 = weekCost(wk, 0); foyer.budget = { max: Math.round(c0 * .8), store: 'moyen' }; budgetFit(wk);
     const ok = ridOf(foyer.plans[wk], 6, 'dej', profile.id) === sun && weekCost(wk, 0) < c0 && ![0, 1, 2, 3, 4, 5].some(d => ['dej', 'din'].some(m => REC_BY[ridOf(foyer.plans[wk], d, m, profile.id)].pl)) && !!STORES.promo;

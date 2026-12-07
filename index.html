@@ -669,6 +669,7 @@ body.veil #app,body.veil .nav,body.veil .top{filter:blur(18px)}
 .shopit:last-of-type{border-bottom:none}
 .shopit input{width:20px;height:20px;accent-color:var(--ok);flex:0 0 auto}
 .shopit span{flex:1;font-size:14.5px}.shopit b{font-size:13.5px;color:var(--soft)}
+.hvq{display:block;font-size:11.5px;color:var(--ok,#22c55e);font-weight:600;margin-top:2px}
 .hvb{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 8px;border-radius:10px;background:var(--bg2);border:1px solid var(--line);font-size:14px;line-height:1.15}.hvb small{font-size:9.5px;font-weight:700;color:var(--muted)}
 .shopit.got.hvd span{text-decoration:none;opacity:.7}
 .shopit.got span,.shopit.got b{text-decoration:line-through;opacity:.5}
@@ -2048,6 +2049,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [167, [['🏠', '« J’en ai » avec la quantité', 'liste de courses : touche 🏠 sur un article et indique combien tu en as (ex. 17 œufs sur 41) ; la liste n’affiche plus que ce qui manque']]],
   [166, [['🖨️', 'Liste de courses en PDF plus courte', 'seulement ce qu’il faut acheter : la rubrique « Déjà à la maison » n’est plus imprimée (elle reste visible dans l’appli)']]],
   [165, [['🔍', 'Audit complet de l’appli', 'plus de 3 000 appuis testés sur tous les écrans, téléphone et iPad, pour vous deux'], ['🏋️', 'Matériel des exercices de nouveau reconnu', 'Bibliothèque : le filtre « Barre », « Haltères »… refonctionne ; fiche exercice : disques à mettre de chaque côté de la barre et échauffement aux vraies charges'], ['🍽️', 'Portions plus justes', 'les protéines du dessert comptent dans le repas : plus d’assiettes trop copieuses, la semaine de Béa tombe pile sur ses calories'], ['📅', 'Cycles justes au Nouvel An', '2026 a 53 semaines : le cycle de 4 semaines et le programme de Béa ne se décalent plus'], ['🛡️', 'Petits correctifs', 'noms d’aliments scannés et saisis sécurisés, courbes qui ne se mélangent plus, boutons nommés pour VoiceOver']]],
   [164, [['🚒', 'Séance de garde avec le Sergent-Chef', 'dans Minuteurs, nouvelle carte « Séance de garde » : le Sergent-Chef ou la Sergente-Chef te guide en vidéo et à la voix (10, 20 ou 30 min au poids du corps, 3 niveaux) ; la séance s’ajoute toute seule à ton historique']]],
@@ -5041,6 +5043,21 @@ function sheetAway(){
     <p class="muted" style="font-size:12.5px;margin-top:10px">${n ? `${nom} : <b>${n} repas</b> hors de la maison ${wk ? (wk === curWk() ? 'cette semaine' : 'la semaine prochaine') : 'chaque semaine'}.` : `${nom} est à la maison pour tous les repas${wk ? '' : ' (rien de régulier)'}.`}${wk ? ' 🔁 = absence de toutes les semaines (touche pour l’annuler juste cette fois).' : ' Exemple : déjeuner au travail tous les mardis.'}</p>
     <button class="btn pri block" data-act="close" style="margin-top:6px">OK</button>`);
 }
+/* « J'en ai déjà » depuis la liste de courses : la quantité notée est déduite (même mécanisme que « Ce qu'il nous reste ») */
+function sheetHaveQ(f){
+  const F = FOODS[f]; if (!F) return; const wk = curWk(), { raw } = coursesList(), need = raw[f] || 0, cur = ((foyer.stock || {})[f] || {}).d >= wkDates(wk)[0] ? stockMap()[f] || 0 : 0;
+  const U = F.unit ? { lbl: F.unit.u + 's', to: g => Math.round(g / F.unit.g * 10) / 10, from: n => n * F.unit.g, step: 1 } : f === 'lait' ? { lbl: 'litres', to: g => Math.round(g / 100) / 10, from: n => n * 1000, step: .5 } : { lbl: 'grammes', to: g => Math.round(g), from: n => n, step: 50 };
+  openSheet(`<h2>🏠 ${esc(F.n)}</h2><p class="muted" style="font-size:13.5px;margin-bottom:10px">Il en faut <b>${qty(f, need)}</b> pour les menus. Combien en as-tu déjà à la maison ? La liste n’affichera que ce qui manque.</p>
+    <form id="hqF"><div class="step" style="max-width:260px"><button type="button" data-hqd="-1" aria-label="Moins">−</button><input id="hqN" inputmode="decimal" type="number" step="any" min="0" value="${cur ? U.to(cur) : ''}" placeholder="0" aria-label="Quantité à la maison"><span class="u">${U.lbl}</span><button type="button" data-hqd="1" aria-label="Plus">+</button></div>
+    <button class="btn pri block" type="submit" style="margin-top:12px">✅ Enregistrer</button></form>
+    <div class="row" style="margin-top:8px"><button class="btn" id="hqAll" style="flex:1">🏠 J’en ai assez</button>${cur ? '<button class="btn" id="hqDel" style="flex:1">↩️ Je n’en ai plus</button>' : ''}</div>
+    <p class="muted" style="font-size:11.5px;margin-top:8px">Noté pour ${STOCK_DAYS} jours, visible aussi dans Semaine → « Ce qu’il nous reste ».</p>`);
+  const inp = $('#hqN'), put = g => { const S = Object.assign({}, foyer.stock); if (g > 0) S[f] = { g: Math.round(g), d: ymd(new Date()) }; else delete S[f]; foyer.stock = S; saveFoyer(); closeSheet(); if (view === 'nutrition') viewNutrition(); };
+  document.querySelectorAll('[data-hqd]').forEach(b => b.onclick = () => { inp.value = Math.max(0, (num(inp.value) || 0) + U.step * +b.dataset.hqd); });
+  $('#hqF').onsubmit = ev => { ev.preventDefault(); const n = num(inp.value) || 0, g = U.from(n); put(g); toast(n > 0 ? (g >= need ? `🏠 ${F.n} : tu en as assez, retiré de la liste` : `🏠 ${F.n} : ${qty(f, g)} à la maison, il reste ${qty(f, need - g)} à acheter`) : `🛒 ${F.n} : tout est à acheter`); };
+  $('#hqAll').onclick = () => { const H = Object.assign({}, (foyer.have || {})[wk], { [f]: 1 }); foyer.have = Object.assign({}, foyer.have, { [wk]: H }); saveFoyer(); closeSheet(); if (view === 'nutrition') viewNutrition(); toast(`🏠 ${F.n} : déjà à la maison`); };
+  const del = $('#hqDel'); if (del) del.onclick = () => { put(0); toast(`🛒 ${F.n} : tout est à acheter`); };
+}
 function sheetStock(){
   const st = foyer.stock || {}, valid = stockMap(), foods = Object.values(FOODS).sort((a, b) => a.n.localeCompare(b.n, 'fr'));
   const unitLbl = f => FOODS[f].unit ? FOODS[f].unit.u + 's' : (f === 'lait' ? 'ml' : 'g');
@@ -5414,9 +5431,10 @@ function coursesList(){
   for (let d = from; d < 7; d++) pids.forEach(pid => dayPortions(pid, d, wk).forEach(x => { if (x.por) x.por.ing.forEach(([f, g]) => { tot[f] = (tot[f] || 0) + g; }); }));
   const fmt = (f, g) => { const F = FOODS[f]; if (F.unit){ const n = Math.ceil(g / F.unit.g - .01); return `${n} ${F.unit.u}${n > 1 ? 's' : ''}${F.unit.w ? ` (${n * F.unit.g} g)` : ''}`; } if (f === 'lait'){ const l = Math.ceil(g / 500) / 2; return String(l).replace('.', ',') + ' L'; } if (g >= 1000) return String(Math.ceil(g / 100) / 10).replace('.', ',') + ' kg'; return Math.ceil(g / 50) * 50 + ' g'; };
   // on retire ce qu'il nous reste à la maison
-  const raw = Object.assign({}, tot), st = stockMap(), have = [];
-  Object.entries(st).forEach(([f, g]) => { if (tot[f]){ const used = Math.min(g, tot[f]); tot[f] -= used; have.push({ f, n: FOODS[f].n, q: qty(f, used), all: tot[f] <= 0, c: used / 1000 * priceKg(f) }); if (tot[f] <= 0) delete tot[f]; } });
-  const groups = {}; Object.entries(tot).forEach(([f, g]) => { const r = RAYONS[FOODS[f].ray]; (groups[r] = groups[r] || []).push({ f, n: FOODS[f].n, q: fmt(f, g), c: g / 1000 * priceKg(f) }); });
+  /* ce qui est noté à la maison ne compte que pour la semaine où on l'a noté (sinon déduit deux fois) */
+  const mon = wkDates(wk)[0], st = Object.fromEntries(Object.entries(stockMap()).filter(([f]) => ((foyer.stock || {})[f] || {}).d >= mon)), raw = Object.assign({}, tot), have = [], hq = {};
+  Object.entries(st).forEach(([f, g]) => { if (tot[f]){ const used = Math.min(g, tot[f]); tot[f] -= used; hq[f] = used; have.push({ f, n: FOODS[f].n, q: qty(f, used), all: tot[f] <= 0, c: used / 1000 * priceKg(f) }); if (tot[f] <= 0) delete tot[f]; } });
+  const groups = {}; Object.entries(tot).forEach(([f, g]) => { const r = RAYONS[FOODS[f].ray]; (groups[r] = groups[r] || []).push({ f, n: FOODS[f].n, q: fmt(f, g), c: g / 1000 * priceKg(f), hq: hq[f] ? qty(f, hq[f]) : '' }); });
   Object.values(groups).forEach(L => L.sort((a, b) => a.n.localeCompare(b.n, 'fr')));
   // « j'ai déjà » coché à la main : sorti de la liste et du total
   const hv = (foyer.have || {})[wk] || {}, mine = [];
@@ -5439,7 +5457,7 @@ function nutCourses(){
   <div class="card" style="margin-top:12px"><p style="font-size:14px">🛒 Total estimé de la liste : <b>${eur(total)}</b>${saved >= .5 ? ` · <span style="color:var(--ok)">${eur(saved)} économisés grâce à vos restes</span>` : ''}</p></div>
   ${have.length || mine.length ? `<h3 class="sec">🏠 Déjà à la maison</h3><div class="card">${have.length ? `<p class="muted" style="font-size:12.5px;margin-bottom:6px">Retiré de la liste grâce à vos restes :</p>${have.map(x => `<div class="shopit got"><span>${esc(x.n)}</span><b>− ${x.q}${x.all ? ' ✓' : ''}</b></div>`).join('')}` : ''}
     ${mine.map(x => `<div class="shopit got hvd"><span>${esc(x.n)}</span><button class="btn sm" data-hv="${x.f}" aria-label="Remettre ${esc(x.n)} dans la liste">↩️ À acheter</button></div>`).join('')}</div>` : ''}
-  ${byAisle(groups).map(([g, L]) => `<h3 class="sec">${g} <small class="muted" style="text-transform:none;letter-spacing:0">· ${eur(L.reduce((a, x) => a + x.c, 0))}</small></h3><div class="card shop">${L.map(x => `<label class="shopit ${ck[x.f] ? 'got' : ''}"><input type="checkbox" data-ck="${x.f}" ${ck[x.f] ? 'checked' : ''} aria-label="Acheté : ${esc(x.n)}"><span>${esc(x.n)}</span><b>${x.q}<small class="muted" style="font-weight:600;margin-left:6px">${eur(x.c)}</small></b><button class="hvb" data-hv="${x.f}" aria-label="J’ai déjà : ${esc(x.n)}">🏠<small>J’ai déjà</small></button></label>`).join('')}</div>`).join('')}
+  ${byAisle(groups).map(([g, L]) => `<h3 class="sec">${g} <small class="muted" style="text-transform:none;letter-spacing:0">· ${eur(L.reduce((a, x) => a + x.c, 0))}</small></h3><div class="card shop">${L.map(x => `<label class="shopit ${ck[x.f] ? 'got' : ''}"><input type="checkbox" data-ck="${x.f}" ${ck[x.f] ? 'checked' : ''} aria-label="Acheté : ${esc(x.n)}"><span>${esc(x.n)}${x.hq ? `<small class="hvq">🏠 ${esc(x.hq)} à la maison</small>` : ''}</span><b>${x.q}<small class="muted" style="font-weight:600;margin-left:6px">${eur(x.c)}</small></b><button class="hvb" data-x="haveq" data-f="${x.f}" aria-label="J’en ai déjà : ${esc(x.n)}">🏠<small>J’en ai</small></button></label>`).join('')}</div>`).join('')}
   <h3 class="sec">À ajouter</h3><div class="card shop">${ex.map((x, i) => `<label class="shopit ${ck['x' + i] ? 'got' : ''}"><input type="checkbox" data-ck="x${i}" ${ck['x' + i] ? 'checked' : ''}><span>${esc(x)}</span><button class="btn sm" data-exrm="${i}" aria-label="Retirer">✕</button></label>`).join('')}
     <form id="exf" class="row" style="margin-top:8px"><input id="exIn" class="inp" placeholder="Ex. : épices, café, lessive…" style="flex:1" aria-label="Article à ajouter"><button class="btn" type="button" data-x="voiceadd" aria-label="Ajouter à la voix">🎤</button><button class="btn" type="submit" aria-label="Ajouter à la liste">➕</button></form></div>
   <button class="btn block" data-x="scan" style="margin-top:12px;padding:13px;font-size:15px">📷 Scanner un produit : note, additifs, calories</button>
@@ -7789,6 +7807,7 @@ function evoAct(a, b){
     case 'frigock': case 'frigoclr': case 'frigogo': frigoAct(a, b, false); break;
     case 'voiceadd': voiceAdd(false); break;
     case 'scan': sheetScan(); break;
+    case 'haveq': sheetHaveQ(b.dataset.f); break;
     case 'scanagain': scanAgain(); break;
     case 'scanshop': scanShop(); break;
     case 'semrec': sheetRecNext(+b.dataset.d, b.dataset.m); break;
@@ -8443,7 +8462,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 166;
+const APP_VERSION = 167;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
