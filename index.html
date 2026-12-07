@@ -2048,6 +2048,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [166, [['🖨️', 'Liste de courses en PDF plus courte', 'seulement ce qu’il faut acheter : la rubrique « Déjà à la maison » n’est plus imprimée (elle reste visible dans l’appli)']]],
   [165, [['🔍', 'Audit complet de l’appli', 'plus de 3 000 appuis testés sur tous les écrans, téléphone et iPad, pour vous deux'], ['🏋️', 'Matériel des exercices de nouveau reconnu', 'Bibliothèque : le filtre « Barre », « Haltères »… refonctionne ; fiche exercice : disques à mettre de chaque côté de la barre et échauffement aux vraies charges'], ['🍽️', 'Portions plus justes', 'les protéines du dessert comptent dans le repas : plus d’assiettes trop copieuses, la semaine de Béa tombe pile sur ses calories'], ['📅', 'Cycles justes au Nouvel An', '2026 a 53 semaines : le cycle de 4 semaines et le programme de Béa ne se décalent plus'], ['🛡️', 'Petits correctifs', 'noms d’aliments scannés et saisis sécurisés, courbes qui ne se mélangent plus, boutons nommés pour VoiceOver']]],
   [164, [['🚒', 'Séance de garde avec le Sergent-Chef', 'dans Minuteurs, nouvelle carte « Séance de garde » : le Sergent-Chef ou la Sergente-Chef te guide en vidéo et à la voix (10, 20 ou 30 min au poids du corps, 3 niveaux) ; la séance s’ajoute toute seule à ton historique']]],
   [163, [['🍝', 'Dîners cohérents sans féculents le soir', 'dès la semaine prochaine : un féculent indispensable au plat (pâtes de la carbonara, pommes de terre de la tortilla, pain des tartines) est gardé en petite portion, les dîners proposés sont plutôt des plats qui s’en passent, et la recette signale ce qui est retiré']]],
@@ -5522,12 +5523,11 @@ async function coursesPDF(){
   const W = 1240, H = 1754, M = 80, GAP = 40, CW = (W - 2 * M - GAP) / 2, F = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
   const cs = getComputedStyle(document.documentElement), a1 = cs.getPropertyValue('--a1').trim() || '#22d3ee', a2 = cs.getPropertyValue('--a2').trim() || '#a78bfa';
   const who = pids.length > 1 ? 'Pour ' + PROFILES.map(p => p.nom).join(' & ') : 'Pour ' + profile.nom;
-  // contenu en blocs : en-tête de rayon, articles, puis « à ajouter » et « déjà à la maison »
+  // contenu en blocs : en-tête de rayon, articles, puis « à ajouter » (ce qu'on a déjà à la maison n'est pas imprimé : inutile en magasin)
   const B = [];
   G.forEach(([g, L]) => { const ic = [...g][0], col = RAY_COL[ic] || '#64748b'; B.push({ k: 'h', t: g, col, sub: eur(L.reduce((a, x) => a + x.c, 0)) }); L.forEach(x => B.push({ k: 'i', t: x.n, q: x.q, p: eur(x.c), col })); });
   if (ex.length){ B.push({ k: 'h', t: '➕ À ajouter', col: '#7c3aed' }); ex.forEach(x => B.push({ k: 'i', t: x, col: '#7c3aed' })); }
-  const home = have.filter(x => x.all).map(x => x.n).concat(mine.map(x => x.n));
-  if (home.length){ B.push({ k: 'h', t: '🏠 Déjà à la maison', col: '#94a3b8' }); B.push({ k: 'p', t: home.join(' · ') }); }
+  const home = [];
   const pages = []; let c, x, col = 0, y = 0, top = 0;
   const fit = (t, maxW, size, weight) => { let z = size; do { x.font = `${weight} ${z}px ${F}`; z -= 1; } while (x.measureText(t).width > maxW && z > 18); if (x.measureText(t).width <= maxW) return t; let s = t; while (s.length > 3 && x.measureText(s + '…').width > maxW) s = s.slice(0, -1); return s + '…'; };
   const rr = (X, Y, w, h, r) => { x.beginPath(); x.roundRect ? x.roundRect(X, Y, w, h, r) : x.rect(X, Y, w, h); };
@@ -8443,7 +8443,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 165;
+const APP_VERSION = 166;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });

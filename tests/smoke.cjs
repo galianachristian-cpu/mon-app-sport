@@ -204,7 +204,8 @@ const check = (name, ok, detail) => { n++; if (ok) console.log('  ok  ' + name);
     return a && e && r && est && none && ex.some(t => /Kiwi/i.test(t) && /Béa/.test(t)) && !ex.some(t => /soja/i.test(t)); }));
   check('Pause : jours depuis la dernière séance, séances prévues manquées (repos exclus), reprise allégée puis rétablie', await p.evaluate(() => {
     const ago = n => { const d = new Date(); d.setDate(d.getDate() - n); return ymd(d); }, D = {}; for (let i = 0; i < 7; i++) D['day' + i] = i === 6 ? [] : [{ n: 'Squat', t: 'f', s: 4, bs: 4 }];
-    const I = pauseInfo({ data: D, done: {}, hist: [{ d: ago(3) }] }), R = pauseInfo({ data: { day0: [] }, done: {}, hist: [{ d: ago(4) }] });
+    const D7 = {}; for (let i = 0; i < 7; i++) D7['day' + i] = [{ n: 'Squat', t: 'f', s: 4, bs: 4 }]; /* tous les jours prévus : le test ne dépend pas du jour de la semaine */
+    const I = pauseInfo({ data: D7, done: {}, hist: [{ d: ago(3) }] }), R = pauseInfo({ data: { day0: [] }, done: {}, hist: [{ d: ago(4) }] });
     const sv = [data, hist, coach, done, save], k = 'day' + todayIdx(); let ok;
     try{ save = () => {}; data = JSON.parse(JSON.stringify(D)); data[k] = [{ n: 'Squat', t: 'f', s: 4, bs: 4 }, { n: 'Rameur', t: 'c', s: 1 }]; hist = [{ d: ago(6) }]; done = {}; coach = {}; week = curWk();
       repriseCheck(); const red = data[k][0].s === 3 && data[k][1].s === 1 && repriseOn();
