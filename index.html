@@ -94,7 +94,7 @@ button{cursor:pointer;border:none;background:none}
 .dragh{flex:0 0 auto;width:22px;margin:-6px -6px -6px -4px;align-self:stretch;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--muted);opacity:.55;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .dragmode,.dragmode *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
 .ex.dragging{transition:none;z-index:5;box-shadow:0 14px 34px rgba(0,0,0,.45);border-color:var(--a1);scale:1.02}
-.emo{width:48px;height:48px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);display:grid;place-items:center;font-size:24px;flex:0 0 auto}
+.emo{position:relative;overflow:hidden;width:48px;height:48px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);display:grid;place-items:center;font-size:24px;flex:0 0 auto}
 .ex .name{flex:1;min-width:0;text-align:left}
 .ex .name b{display:block;font-size:16px;line-height:1.25}
 .ex .name .sub{display:flex;align-items:center;gap:6px;margin-top:5px;flex-wrap:wrap}
@@ -585,6 +585,14 @@ body.veil #app,body.veil .nav,body.veil .top{filter:blur(18px)}
 .chips2 button{flex:0 0 auto;padding:7px 12px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--muted)}
 .chips2 button.on{background:color-mix(in srgb,var(--c) 22%,transparent);border-color:var(--c);color:var(--text)}
 .libit{display:flex;align-items:center;gap:12px;width:100%;padding:10px 4px;border-bottom:1px solid var(--line);text-align:left}
+.phimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rhero{position:relative;height:160px;border-radius:20px;overflow:hidden;margin:0 0 14px;display:grid;place-items:center;background:linear-gradient(135deg,hsl(var(--h) 72% 46%),hsl(calc(var(--h) + 45) 70% 28%));box-shadow:0 10px 26px -12px hsl(var(--h) 80% 30%)}
+.rhero .big{font-size:76px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));transform:rotate(-6deg)}
+.rhero::before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.12);right:-50px;top:-60px}
+.rhero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.55))}
+.rhero .phimg{z-index:1}.rhero::after{z-index:2}
+.rhero .tags{position:absolute;left:12px;bottom:10px;z-index:3;display:flex;gap:6px;flex-wrap:wrap}
+.rhero .tags span{background:rgba(255,255,255,.2);backdrop-filter:blur(6px);color:#fff;font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px}
 .libit .emo{width:42px;height:42px;font-size:20px}
 .libit .t{flex:1;min-width:0}.libit .t b{display:block;font-size:15px}
 .libit .t small{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:12px;margin-top:3px;flex-wrap:wrap}
@@ -2050,6 +2058,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [172, [['📸', 'Recettes plus belles', 'chaque recette a maintenant une grande bannière colorée avec son émoji, le temps et le type de plat ; les vignettes et la bannière afficheront la photo du plat dès qu’elle sera ajoutée']]],
   [171, [['🍽️', '27 nouveaux dîners sans féculents', 'crevettes, papillotes de colin ou de saumon, poulet farci, poulet-courge, boulettes de dinde, frittata, tofu-cacahuètes, veau aux champignons, lapin, aubergines farcies, gratin de courgettes au thon… ; nouveaux produits : crevettes, aubergine, fenouil, courge ; les menus des semaines à venir sont refaits avec plus de choix']]],
   [170, [['🍽️', 'Dîners plus variés', 'sans féculents le soir, les plats où le riz, les pommes de terre, la semoule ou les pâtes ne sont qu’un accompagnement (poulet-riz-brocoli, colin-pommes de terre…) sont de nouveau proposés : on enlève le féculent et on met un légume ; plus de 2 plats aux œufs ou au jambon par semaine ; les menus des semaines à venir sont refaits']]],
   [169, [['🎵', 'Voix : essai pour ne plus couper la musique', 'sur iPhone, l’appli redemande de se mélanger à Spotify avant et après chaque phrase de la voix ; si la musique se coupe encore, coupe la voix dans la séance (les bips restent)']]],
@@ -4357,6 +4366,9 @@ const SUBS = {
 
 /* RECETTES — portions de base pour une personne (g ; unités pour les œufs et les fruits) */
 const R = (id, n, type, min, ing, steps, e) => ({ id, n, type, min, ing, steps, e });
+/* Photo d’un plat : img/plats/<id>.jpg (facultative, sinon le visuel coloré + émoji reste) */
+const phImg = r => `<img class="phimg" src="img/plats/${r.id}.jpg" alt="" loading="lazy" onerror="this.remove()">`;
+const recHero = r => { let h = 0; for (const c of r.id) h = (h * 31 + c.charCodeAt(0)) % 360; return `<div class="rhero" style="--h:${h}"><span class="big">${r.e}</span>${phImg(r)}<div class="tags"><span>⏱ ${r.min} min</span><span>${r.type === 'pdj' ? 'Petit-déj' : r.type === 'col' ? 'Collation' : 'Plat'}</span></div></div>`; };
 const RECIPES = [
   // Petits-déjeuners
   R('porridge','Porridge banane & cacahuète','pdj',8,[['avoine',60],['lait',200],['banane',120],['cacahuete',10]],'Faire chauffer l’avoine dans le lait 3-4 min en remuant. Ajouter la banane en rondelles et le beurre de cacahuète.','🥣'),
@@ -5249,7 +5261,7 @@ function mealCard(x, st, date, ox){
   if (!x.por) return `<article class="ex meal"><div class="row1"><span class="emo">${ico}</span><div class="name"><b>${lbl}</b><span class="sub muted">Aucune recette compatible</span></div></div></article>`;
   const p = x.por, okd = st === 'ok', other2 = st && st.items, skip = st === 'skip';
   return `<article class="ex meal ${okd || other2 ? 'done' : ''}">
-    <div class="row1"><button class="emo" data-act="recette" data-meal="${x.meal}" aria-label="Voir la recette">${p.r.e}</button>
+    <div class="row1"><button class="emo" data-act="recette" data-meal="${x.meal}" aria-label="Voir la recette">${p.r.e}${phImg(p.r)}</button>
       <button class="name" data-act="recette" data-meal="${x.meal}"><b>${favOf()[p.r.id] ? '❤️ ' : ''}${esc(p.r.n)}</b><span class="sub"><span class="mlbl">${ico} ${lbl}</span><span class="sr">${kc(p.m.k)} kcal · P ${Math.round(p.m.p)} · G ${Math.round(p.m.g)} · L ${Math.round(p.m.l)} g · ≈ ${eur(costOf(p.ing))}</span>${x.shared ? '<span class="mus" style="--c:#fb923c">👫 En commun</span>' : ''}</span></button>
       <button class="check" data-act="mok" data-meal="${x.meal}" aria-label="${okd ? 'Annuler' : 'Mangé comme prévu'}" aria-pressed="${okd}">✓</button></div>
     ${sameDish(x, ox) ? duoTable(x, ox) : `${ox && ox.por && !ox.away ? `<p class="dt-lead" style="--c1:${profile.a1}">🍽️ Ta portion</p>` : ''}<div class="ingr">${p.ing.map(([f, g]) => `<button class="ig" data-act="swap" data-meal="${x.meal}" data-f="${f}"><b>${qty(f, g)}</b> ${esc(FOODS[f].n.toLowerCase())}${CUIT[f] ? ` <small class="cuit">cru · ≈ ${cuitG(f, g)} g cuit</small>` : ''}${f === p.side || isDs(p, f) ? ` <small class="cuit">${x.meal === 'col' ? 'en plus' : 'en dessert'}</small>` : ''}</button>`).join('')}</div>${isMix(p) ? `<p class="plate-tip">🍲 <b>Plat mélangé</b> : ton assiette cuite ≈ <b>${kc(plateG(p))} g</b>${plateSide(p) ? `, plus ${esc(plateSide(p))} à côté` : ''}. Pèse-la une fois servie.</p>` : ''}`}
@@ -5278,7 +5290,7 @@ function sheetRecette(meal){
   // l'autre profil : même plat → les deux portions côte à côte ; sinon une ligne pour dire ce qu'il mange
   const op = otherProfile(); let ox = null; try{ ox = op ? Object.assign(dayPortions(op.id, nutDay, wk).find(z => z.meal === meal) || {}, { op }) : null; }catch(e){ ox = null; }
   const duo = sameDish({ por: p, meal, away: false }, ox), B = duo ? ox.por : null;
-  openSheet(`<h2>${p.r.e} ${esc(p.r.n)}</h2>
+  openSheet(`${recHero(p.r)}<h2>${esc(p.r.n)}</h2>
     ${duo ? `<div class="three"><div><b>${kc(p.m.k)} · ${kc(B.m.k)}</b><small>kcal ${esc(profile.nom)} · ${esc(op.nom)}</small></div><div><b>${Math.round(p.m.p)} · ${Math.round(B.m.p)} g</b><small>Protéines</small></div>${recTimeCell(p.r)}</div>
     <div class="box">${duoTable({ por: p, meal }, ox, true)}</div>` : `<div class="three"><div><b>${kc(p.m.k)}</b><small>kcal</small></div><div><b>${Math.round(p.m.p)} g</b><small>Protéines</small></div>${recTimeCell(p.r)}</div>
     ${ox && op ? (ox.away ? `<p class="duo-por" style="--c2:${op.a1}">🧳 <b>${esc(op.nom)}</b> n’est pas à la maison : seule ta portion est à préparer.</p>` : ox.por ? `<p class="duo-por" style="--c2:${op.a1}">🍽️ <b>${esc(op.nom)}</b> mange autre chose : ${ox.por.r.e} ${esc(ox.por.r.n)}</p>` : '') : ''}`}
@@ -5310,7 +5322,7 @@ function changeMeal(meal){
   const type = meal === 'pdj' || meal === 'col' ? meal : 'plat', ex = shared ? PROFILES.map(p => exclOf(ctxOf(p.id))) : [exclOf(ctxOf(profile.id))];
   const L = seasonal(RECIPES.filter(r => r.type === type && r.id !== cur && recipeOk(r, ex) && !banOf()[r.id]), monthOfWk(wk)).sort((a, b) => (favOf()[b.id] ? 1 : 0) - (favOf()[a.id] ? 1 : 0));
   openSheet(`<h2>Choisir un autre plat</h2>${shared ? '<p class="muted" style="font-size:13px;margin-bottom:8px">👫 Repas en commun : le changement vaut pour vous deux.</p>' : ''}
-    <div>${L.map(r => { const k2 = kcalOf(r.ing); return `<button class="libit" data-rid="${r.id}"><span class="emo">${r.e}</span><span class="t"><b>${favOf()[r.id] ? '❤️ ' : ''}${esc(r.n)}</b><small>${r.min} min · base ${kc(k2)} kcal</small></span><span class="plus">＋</span></button>`; }).join('')}</div>`);
+    <div>${L.map(r => { const k2 = kcalOf(r.ing); return `<button class="libit" data-rid="${r.id}"><span class="emo">${r.e}${phImg(r)}</span><span class="t"><b>${favOf()[r.id] ? '❤️ ' : ''}${esc(r.n)}</b><small>${r.min} min · base ${kc(k2)} kcal</small></span><span class="plus">＋</span></button>`; }).join('')}</div>`);
   $('#sheet').querySelectorAll('[data-rid]').forEach(b => b.onclick = () => { const v = plan.days[nutDay][meal]; let n2 = 0; if (typeof v === 'string'){ if (plan.batch && nutDay < 6){ for (let d2 = todayIdx(); d2 < 6; d2++) ['dej', 'din'].forEach(m2 => { if (plan.days[d2][m2] === v && !(d2 === nutDay && m2 === meal)){ plan.days[d2][m2] = b.dataset.rid; n2++; } }); } plan.days[nutDay][meal] = b.dataset.rid; } else v[profile.id] = b.dataset.rid; saveFoyer(); closeSheet(); viewNutrition(); toast(n2 ? '🔄 Plat changé (aussi l’autre jour où il revient, batch oblige)' : '🔄 Plat changé'); });
 }
 function sheetOther(meal){
@@ -5459,7 +5471,7 @@ function sheetRecNext(d, meal){
   const wk = wkShift(curWk(), 1), rid = ridOf(planOf(wk), d, meal, profile.id), p = portion(rid, profile.id, meal, d, wk); if (!p) return;
   const op = otherProfile(); let o = null; try{ const x = op ? dayPortions(op.id, d, wk).find(z => z.meal === meal) : null; o = x && x.por && x.por.r.id === p.r.id && !x.away ? x.por : null; }catch(e){ o = null; }
   const ml = (MEALS.find(m => m[0] === meal) || [])[1] || '';
-  openSheet(`<h2>${p.r.e} ${esc(p.r.n)}</h2><p class="muted" style="font-size:13px;margin-bottom:10px">${esc(DAY_NAMES[d])} ${fmtD(wkDates(wk)[d])} · ${esc(ml)}</p>
+  openSheet(`${recHero(p.r)}<h2>${esc(p.r.n)}</h2><p class="muted" style="font-size:13px;margin-bottom:10px">${esc(DAY_NAMES[d])} ${fmtD(wkDates(wk)[d])} · ${esc(ml)}</p>
     <div class="three"><div><b>${kc(p.m.k)}${o ? ' · ' + kc(o.m.k) : ''}</b><small>kcal${o ? ` ${esc(profile.nom)} · ${esc(op.nom)}` : ''}</small></div><div><b>${Math.round(p.m.p)}${o ? ' · ' + Math.round(o.m.p) : ''} g</b><small>Protéines</small></div>${recTimeCell(p.r)}</div>
     <div class="box"><h4>🛒 Ta portion</h4><p class="ring-l">${p.ing.map(([f, g]) => `${foodIco(f)} ${qty(f, g)}${FOODS[f].unit ? '' : ' ' + esc(FOODS[f].n.toLowerCase())}${cuitTxt(f, g)}${f === p.side || isDs(p, f) ? (meal === 'col' ? ' (en plus)' : ' (dessert)') : ''}`).join('\n')}</p></div>
     ${o ? `<div class="box"><h4>🛒 Portion de ${esc(op.nom)}</h4><p class="ring-l">${o.ing.map(([f, g]) => `${foodIco(f)} ${qty(f, g)}${FOODS[f].unit ? '' : ' ' + esc(FOODS[f].n.toLowerCase())}${cuitTxt(f, g)}${f === o.side || isDs(o, f) ? ' (dessert)' : ''}`).join('\n')}</p></div>` : ''}
@@ -8503,7 +8515,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 171;
+const APP_VERSION = 172;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
