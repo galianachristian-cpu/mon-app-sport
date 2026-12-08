@@ -2050,6 +2050,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [171, [['🍽️', '27 nouveaux dîners sans féculents', 'crevettes, papillotes de colin ou de saumon, poulet farci, poulet-courge, boulettes de dinde, frittata, tofu-cacahuètes, veau aux champignons, lapin, aubergines farcies, gratin de courgettes au thon… ; nouveaux produits : crevettes, aubergine, fenouil, courge ; les menus des semaines à venir sont refaits avec plus de choix']]],
   [170, [['🍽️', 'Dîners plus variés', 'sans féculents le soir, les plats où le riz, les pommes de terre, la semoule ou les pâtes ne sont qu’un accompagnement (poulet-riz-brocoli, colin-pommes de terre…) sont de nouveau proposés : on enlève le féculent et on met un légume ; plus de 2 plats aux œufs ou au jambon par semaine ; les menus des semaines à venir sont refaits']]],
   [169, [['🎵', 'Voix : essai pour ne plus couper la musique', 'sur iPhone, l’appli redemande de se mélanger à Spotify avant et après chaque phrase de la voix ; si la musique se coupe encore, coupe la voix dans la séance (les bips restent)']]],
   [168, [['🔥', 'Échauffement qui s’enchaîne', 'après les jumping jacks : cercles de hanches puis balancés de jambes (nouveau GIF), debout, de la mobilité dynamique sans se coucher au sol, pour que l’échauffement ne se coupe plus']]],
@@ -4310,6 +4311,10 @@ const FOODS = Object.fromEntries([
   ['frites','Frites au four (surgelées)',160,2.6,25,5,'surgele','frites'],
   ['pizza','Pâte à pizza (rouleau)',270,8,48,4.5,'cremerie','pizza'],
   ['fondu','Reblochon ou fromage à raclette',340,22,0.5,28,'cremerie','fromage'],
+  ['crevette','Crevettes cuites (surgelées)',85,18,0.5,1,'surgele','prot'],
+  ['aubergine','Aubergines',25,1,3,0.2,'legumes','legume'],
+  ['fenouil','Fenouil',31,1.2,4,0.2,'legumes','legume'],
+  ['courge','Courge (butternut, potimarron)',30,1,6,0.1,'legumes','legume'],
   ['lardons','Lardons',270,16,0.5,23,'viande','prot'],
   ['merguez','Merguez',290,15,1,25,'viande','prot'],
   ['charcuterie','Jambon cru et charcuterie',250,26,0.5,16,'viande','prot']
@@ -4333,7 +4338,7 @@ const RAYONS = { legumes:'🥦 Fruits & légumes frais', fruits:'🥦 Fruits & l
 const SUBS = {
   agneau:['boeuf','porc','dinde','poulet'], lapin:['poulet','dinde','porc'], porc:['dinde','poulet','veau'], veau:['dinde','poulet','porc'], maquereau:['sardine','saumon','thon'],
   poulet:['dinde','jambon','oeuf','tofu'], dinde:['poulet','jambon','oeuf','tofu'], boeuf:['dinde','poulet','haricotrouge','tofu'], jambon:['dinde','poulet','oeuf','thon'],
-  thon:['sardine','poulet','oeuf','poischiche'], sardine:['thon','oeuf','poulet'], colin:['saumon','thon','poulet','oeuf'], saumon:['colin','sardine','thon','poulet'],
+  crevette:['colin','saumon','thon','poulet'], thon:['sardine','poulet','oeuf','poischiche'], sardine:['thon','oeuf','poulet'], colin:['saumon','thon','poulet','oeuf'], saumon:['colin','sardine','thon','poulet'],
   tofu:['oeuf','poulet','poischiche'], oeuf:['jambon','tofu','fblanc'],
   riz:['semoule','pates','pdt'], pates:['riz','semoule'], semoule:['riz','pates'], pdt:['patate','riz'], patate:['pdt','riz'],
   pain:['tortilla','galette'], tortilla:['pain'], galette:['pain'], avoine:['pain'],
@@ -4529,6 +4534,33 @@ const RECIPES = [
   R('cheesecake-verrine','Verrine façon cheesecake aux fruits rouges','col',5,[['skyr',150],['avoine',20],['amande',5],['fruitrouge',80],['miel',5]],'Au fond d’un verre : l’avoine et les amandes concassées. Ajouter le skyr mélangé au miel et à la vanille, puis les fruits rouges.','🍰'),
   R('smoothie-choco','Smoothie choco-banane protéiné','col',3,[['lait',200],['banane',120],['skyr',100],['cacao',5]],'Mixer tous les ingrédients avec quelques glaçons.','🥤'),
   R('riz-sardines','Riz aux sardines, tomate & poivron','plat',20,[['sardine',100],['riz',70],['concassee',150],['poivron',100],['oignon',30]],'Cuire le riz. Faire revenir l’oignon et le poivron, ajouter la tomate 8 min, puis les sardines émiettées. Servir sur le riz.','🐟'),
+  R('crevettes-poelee','Crevettes sautées & poêlée de légumes au citron','plat',15,[['crevette',150],['poelee',220],['champignon',80],['oignon',30],['huile',5]],'Faire revenir l’oignon, ajouter la poêlée et les champignons, cuire 8 min. Ajouter les crevettes 3 min, jus de citron, poivre.','🦐'),
+  R('wok-crevettes','Wok de crevettes, brocoli & champignons','plat',15,[['crevette',150],['brocoli',180],['champignon',80],['soja',10],['huile',5]],'Saisir le brocoli et les champignons au wok 6 min. Ajouter les crevettes et la sauce soja, 3 min à feu vif.','🦐'),
+  R('papillote-colin','Papillote de colin, poireaux & carottes','plat',30,[['colin',170],['poireau',130],['carotte',100],['creme',15],['huile',5]],'Émincer poireaux et carottes, les répartir sur une feuille de papier cuisson, poser le poisson, crème, citron, sel, poivre. Fermer et cuire 20 min à 180 °C.','🐟'),
+  R('colin-gratine-epinards','Colin gratiné aux épinards','plat',30,[['colin',160],['epinard',200],['mozza',30],['creme',20]],'Étaler les épinards décongelés dans un plat, poser le poisson, napper de crème, couvrir de mozzarella. 20 min à 200 °C.','🐟'),
+  R('saumon-brocoli-yaourt','Saumon rôti, brocoli & sauce yaourt-citron','plat',25,[['saumon',120],['brocoli',220],['yaourt',60],['huile',3]],'Rôtir le saumon et le brocoli 15 min à 200 °C. Mélanger le yaourt avec citron, sel et ciboulette, napper.','🐟'),
+  R('saumon-epinards-creme','Saumon aux épinards à la crème légère','plat',20,[['saumon',120],['epinard',220],['creme',25],['oignon',20]],'Faire revenir l’oignon, ajouter les épinards et la crème, 5 min. Poêler le saumon 8 min et le poser dessus.','🐟'),
+  R('poulet-farci-epinards','Poulet farci épinards-feta & haricots verts','plat',30,[['poulet',160],['epinard',100],['feta',30],['haricotvert',160],['huile',5]],'Ouvrir le blanc de poulet en poche, farcir d’épinards et de feta, fermer avec un pic. Dorer puis cuire 15 min à 180 °C. Servir avec les haricots verts.','🍗'),
+  R('poulet-champignons-creme','Poulet aux champignons à la crème légère','plat',25,[['poulet',150],['champignon',180],['creme',30],['oignon',30]],'Dorer le poulet en morceaux. Ajouter oignon et champignons, 8 min, puis la crème, 3 min.','🍗'),
+  R('poulet-tandoori-chou','Poulet tandoori au yaourt & chou-fleur rôti','plat',35,[['poulet',150],['chou',220],['yaourt',70],['huile',5]],'Mariner le poulet dans le yaourt avec épices tandoori. Rôtir poulet et bouquets de chou-fleur 25 min à 200 °C.','🍗'),
+  R('dinde-moutarde-chou','Dinde à la moutarde & chou-fleur','plat',30,[['dinde',150],['chou',220],['oignon',30],['creme',20]],'Cuire le chou-fleur à la vapeur 10 min. Dorer la dinde avec l’oignon, ajouter la moutarde et la crème, 3 min. Servir ensemble.','🍗'),
+  R('boulettes-dinde-tomate','Boulettes de dinde, sauce tomate & poêlée de légumes','plat',30,[['dinde',150],['concassee',120],['poelee',180],['oignon',30]],'Former des boulettes avec la dinde hachée finement, les dorer. Ajouter l’oignon, la tomate et la poêlée, mijoter 15 min.','🍅'),
+  R('oeufs-cocotte-epinards','Œufs cocotte épinards & jambon','plat',20,[['oeuf',120],['epinard',180],['jambon',40],['creme',20]],'Garnir deux ramequins d’épinards, de jambon en dés et d’un peu de crème, casser un œuf dessus. 10 min au four à 200 °C.','🍳'),
+  R('frittata-chevre','Frittata de légumes au chèvre','plat',25,[['oeuf',150],['poelee',180],['chevre',25],['oignon',30]],'Faire revenir oignon et légumes, verser les œufs battus, ajouter le chèvre en rondelles. Cuire 8 min à feu doux, puis 3 min sous le gril.','🍳'),
+  R('tofu-cacahuete','Tofu sauté aux légumes & cacahuètes','plat',20,[['tofu',150],['poelee',200],['cacahuete',10],['soja',10]],'Dorer le tofu en cubes, ajouter les légumes 6 min. Délayer le beurre de cacahuète avec la sauce soja et un peu d’eau, napper.','🥜'),
+  R('curry-tofu-chou','Curry de tofu, chou-fleur & carottes, sauce yaourt','plat',30,[['tofu',150],['chou',150],['carotte',90],['yaourt',50],['oignon',30],['huile',5]],'Faire revenir l’oignon avec le curry, ajouter tofu, chou-fleur et carottes, un verre d’eau, 15 min. Hors du feu, ajouter le yaourt.','🍛'),
+  R('porc-endives','Filet mignon à la moutarde & endives braisées','plat',30,[['porc',150],['endive',200],['creme',20],['oignon',20]],'Braiser les endives avec l’oignon 15 min. Dorer le porc en tranches, ajouter moutarde et crème, 3 min.','🥩'),
+  R('veau-champignons','Sauté de veau aux champignons & haricots verts','plat',35,[['veau',150],['champignon',150],['haricotvert',150],['creme',20],['oignon',30]],'Dorer le veau avec l’oignon, ajouter les champignons et un peu d’eau, mijoter 20 min. Crème en fin de cuisson. Servir avec les haricots verts.','🥩'),
+  R('maquereau-poelee','Maquereau grillé & poêlée de légumes','plat',20,[['maquereau',140],['poelee',200],['huile',3]],'Griller les filets côté peau 4 min puis 2 min de l’autre côté. Réchauffer la poêlée à la poêle, citron.','🐟'),
+  R('salade-sardines-endives','Salade de sardines, endives & œuf dur','plat',15,[['sardine',110],['endive',150],['oeuf',60],['salade',50],['yaourt',40]],'Émietter les sardines sur les endives et la salade, ajouter l’œuf dur en quartiers. Sauce : yaourt, moutarde, citron.','🥗'),
+  R('lapin-champignons','Lapin aux champignons & haricots verts','plat',40,[['lapin',170],['champignon',150],['haricotvert',150],['oignon',30],['creme',20]],'Dorer le lapin avec l’oignon, ajouter champignons et un verre d’eau, mijoter 30 min. Crème en fin de cuisson. Haricots verts à la vapeur.','🐇'),
+  R('gratin-courgettes-thon','Gratin de courgettes au thon','plat',30,[['thon',120],['courgette',250],['mozza',30],['concassee',80]],'Poêler les courgettes en rondelles. Dans un plat : courgettes, thon émietté, tomate, mozzarella. 15 min à 200 °C.','🥒'),
+  R('brochettes-dinde-poivrons','Brochettes de dinde, poivrons & courgettes','plat',25,[['dinde',150],['poivron',120],['courgette',120],['huile',5]],'Enfiler dinde, poivron et courgette en alternance, huile, paprika. 12 min au four ou à la poêle grill.','🍢'),
+  R('crevettes-aubergines','Crevettes & aubergines au four, sauce tomate','plat',35,[['crevette',140],['aubergine',200],['concassee',100],['mozza',25]],'Rôtir les aubergines en dés 20 min à 200 °C. Ajouter tomate et crevettes, mozzarella, gratiner 8 min.','🍆'),
+  R('aubergines-farcies-boeuf','Aubergines farcies au bœuf & mozzarella','plat',45,[['boeuf',120],['aubergine',250],['concassee',80],['mozza',30],['oignon',30]],'Cuire les aubergines coupées en deux 20 min. Creuser, mélanger la chair avec le bœuf, l’oignon et la tomate, remplir, mozzarella, 15 min au four.','🍆'),
+  R('saumon-fenouil','Saumon en papillote, fenouil & carottes','plat',30,[['saumon',120],['fenouil',180],['carotte',80],['huile',3]],'Émincer fenouil et carottes, les poser avec le saumon sur du papier cuisson, citron, huile. Fermer, 20 min à 190 °C.','🐟'),
+  R('poulet-courge-feta','Poulet rôti, courge & feta','plat',40,[['poulet',150],['courge',220],['feta',25],['huile',5]],'Rôtir la courge en cubes 25 min à 200 °C avec le poulet. Parsemer de feta émiettée en fin de cuisson.','🎃'),
+  R('dinde-courge-epinards','Escalope de dinde, courge rôtie & épinards','plat',35,[['dinde',150],['courge',200],['epinard',120],['yaourt',40]],'Rôtir la courge 25 min à 200 °C. Poêler la dinde, réchauffer les épinards. Napper de yaourt à l’ail.','🎃'),
 ];
 const REC_BY = Object.fromEntries(RECIPES.map(r => [r.id, r]));
 const MEALS = [['pdj','Petit-déjeuner','☀️',.25],['dej','Déjeuner','🍽️',.35],['col','Collation','🍎',.10],['din','Dîner','🌙',.30]];
@@ -4720,7 +4752,7 @@ function roundG(f, g){
 // Ajuste les protéines du repas vers l'objectif : plus d'aliments protéinés, moins de féculents (calories gardées)
 const PROT_G = ['prot','laitier','lait','legumineuse'], CARB_G = ['fec','cereale','pain'];
 // portion maximale raisonnable par repas (g, poids cru / égoutté)
-const MAXG = { agneau:180, lapin:230, maquereau:170, porc:200, veau:200, poulet:200, dinde:200, boeuf:200, colin:250, saumon:180, thon:150, sardine:150, jambon:120, oeuf:240, tofu:250, poischiche:250, haricotrouge:250, lentille:100, riz:130, pates:140, semoule:130, avoine:100, pdt:500, patate:450 };
+const MAXG = { crevette:250, agneau:180, lapin:230, maquereau:170, porc:200, veau:200, poulet:200, dinde:200, boeuf:200, colin:250, saumon:180, thon:150, sardine:150, jambon:120, oeuf:240, tofu:250, poischiche:250, haricotrouge:250, lentille:100, riz:130, pates:140, semoule:130, avoine:100, pdt:500, patate:450 };
 // équilibre un repas : protéines (complément en dessert si besoin), puis lipides, puis glucides pour tomber sur les calories
 const FAT_G = ['gras','noix','fromage'];
 function macroFix(m, T, excl, side, meal){
@@ -4836,7 +4868,7 @@ function pickW(list, rnd, ctx){
 // valeurs d'une recette pour sa portion de base
 const recMac = r => r.ing.reduce((a, [f, g]) => FOODS[f] ? { k: a.k + FOODS[f].k * g / 100, p: a.p + FOODS[f].p * g / 100, g: a.g + FOODS[f].g * g / 100 } : a, { k: 0, p: 0, g: 0 });
 /* ---------- PRODUITS DE SAISON (France) : fruits et légumes frais, mois où on les trouve en saison ; surgelés, conserves et produits de garde toute l'année ---------- */
-const SEASON = { courgette: [6, 7, 8, 9], tomate: [6, 7, 8, 9], poivron: [7, 8, 9, 10], concombre: [5, 6, 7, 8, 9], chou: [9, 10, 11, 12, 1, 2, 3, 4], patate: [9, 10, 11, 12, 1, 2, 3], pomme: [8, 9, 10, 11, 12, 1, 2, 3, 4, 5], orange: [11, 12, 1, 2, 3, 4], kiwi: [11, 12, 1, 2, 3, 4], clementine: [11, 12, 1, 2], poire: [8, 9, 10, 11, 12, 1], poireau: [9, 10, 11, 12, 1, 2, 3, 4], endive: [10, 11, 12, 1, 2, 3, 4] };
+const SEASON = { aubergine: [6, 7, 8, 9, 10], fenouil: [10, 11, 12, 1, 2, 3, 4], courge: [9, 10, 11, 12, 1, 2, 3], courgette: [6, 7, 8, 9], tomate: [6, 7, 8, 9], poivron: [7, 8, 9, 10], concombre: [5, 6, 7, 8, 9], chou: [9, 10, 11, 12, 1, 2, 3, 4], patate: [9, 10, 11, 12, 1, 2, 3], pomme: [8, 9, 10, 11, 12, 1, 2, 3, 4, 5], orange: [11, 12, 1, 2, 3, 4], kiwi: [11, 12, 1, 2, 3, 4], clementine: [11, 12, 1, 2], poire: [8, 9, 10, 11, 12, 1], poireau: [9, 10, 11, 12, 1, 2, 3, 4], endive: [10, 11, 12, 1, 2, 3, 4] };
 const monthOfWk = wk => new Date(wkDates(wk)[3] + 'T12:00').getMonth() + 1;
 const seasonOk = (r, m) => r.ing.every(([f]) => !SEASON[f] || SEASON[f].includes(m));
 const seasonal = (L, m) => { const S = L.filter(r => seasonOk(r, m)); return S.length ? S : L; };
@@ -4897,7 +4929,7 @@ function dayPortions(pid, d, wk){ const plan = planOf(wk), dn = dessertOn(ctxOf(
 /* ============================================================
    BUDGET — prix moyens en supermarché (€ par kg, poids acheté), modifiables avec les prix de son magasin
    ============================================================ */
-const PRICE = { agneau:16, lapin:12, maquereau:10, farine:1.5, beurre:9, sucre:1.3, creme:5, mascarpone:9, biscuit:8, frites:3, pizza:6, fondu:14, lardons:11, merguez:11, charcuterie:22, veau:22, porc:13, sarrasin:4, chevre:14, avocat:6, poireau:2.5, endive:3, kiwi:4, clementine:3, poire:3, compote:3.5, chocolat:12, cacao:12, oeuf:6, poulet:13, dinde:12, boeuf:13, jambon:14, thon:14, sardine:11, colin:11, saumon:20, tofu:9, riz:2.2, pates:2.5, semoule:2.2, pdt:1.5, patate:3, pain:4.5, tortilla:5, galette:11, avoine:2.2,
+const PRICE = { crevette:16, aubergine:3.5, fenouil:3.5, courge:2.2, agneau:16, lapin:12, maquereau:10, farine:1.5, beurre:9, sucre:1.3, creme:5, mascarpone:9, biscuit:8, frites:3, pizza:6, fondu:14, lardons:11, merguez:11, charcuterie:22, veau:22, porc:13, sarrasin:4, chevre:14, avocat:6, poireau:2.5, endive:3, kiwi:4, clementine:3, poire:3, compote:3.5, chocolat:12, cacao:12, oeuf:6, poulet:13, dinde:12, boeuf:13, jambon:14, thon:14, sardine:11, colin:11, saumon:20, tofu:9, riz:2.2, pates:2.5, semoule:2.2, pdt:1.5, patate:3, pain:4.5, tortilla:5, galette:11, avoine:2.2,
   lentille:3.5, poischiche:3.5, haricotrouge:3.5, brocoli:3.2, haricotvert:2.8, poelee:3, epinard:2.8, courgette:2.8, carotte:1.6, tomate:3.2, poivron:4.5, champignon:5, chou:3, concombre:2.5, salade:4, oignon:2,
   concassee:2.5, banane:2, pomme:2.6, orange:2.5, fruitrouge:7, fblanc:2.6, skyr:4.5, yaourt:2.5, lait:1.1, emmental:11, mozza:9, feta:12, huile:9, cacahuete:9, amande:16, miel:13, soja:7 };
 const STORES = { moyen:['Prix moyens',1], promo:['Promos et discount (−15 %)',.85], leclerc:['Leclerc',.95], inter:['Intermarché',.98], superu:['Super U',.99], carrefour:['Carrefour',1], auchan:['Auchan',.97], lidl:['Lidl',.85], aldi:['Aldi',.84] };
@@ -8471,7 +8503,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 170;
+const APP_VERSION = 171;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
