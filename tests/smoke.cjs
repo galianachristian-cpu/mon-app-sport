@@ -248,6 +248,12 @@ const check = (name, ok, detail) => { n++; if (ok) console.log('  ok  ' + name);
     const a = RECIPES.find(r => r.n === 'Poulet, riz & brocoli'), b = RECIPES.find(r => r.n === 'Pâtes bolognaise'), c = RECIPES.find(r => r.n === 'Riz cantonais maison');
     const pool = RECIPES.filter(r => r.type === 'plat' && !r.pl && !fecCore(r).size).length;
     return !!a && !!b && !!c && !fecCore(a).size && fecCore(b).size > 0 && fecCore(c).size > 0 && pool >= 45 && PROT_LIM.oeuf === 2 && PROT_LIM.jambon === 2 && genPlan('2027-W03').fc === 2; }));
+  check('Dîners variés : les 27 nouvelles recettes sans féculent ont des ingrédients connus, assez de protéines, aucun féculent indispensable, et les nouveaux produits ont un prix', await p.evaluate(() => {
+    const N = ['crevettes-poelee','wok-crevettes','papillote-colin','colin-gratine-epinards','saumon-brocoli-yaourt','saumon-epinards-creme','poulet-farci-epinards','poulet-champignons-creme','poulet-tandoori-chou','dinde-moutarde-chou','boulettes-dinde-tomate','oeufs-cocotte-epinards','frittata-chevre','tofu-cacahuete','curry-tofu-chou','porc-endives','veau-champignons','maquereau-poelee','salade-sardines-endives','lapin-champignons','gratin-courgettes-thon','brochettes-dinde-poivrons','crevettes-aubergines','aubergines-farcies-boeuf','saumon-fenouil','poulet-courge-feta','dinde-courge-epinards'];
+    const R = N.map(id => REC_BY[id]);
+    const good = R.every(r => r && r.ing.every(([f]) => FOODS[f]) && !fecCore(r).size && recMac(r).p * 100 / recMac(r).k >= 7 && !r.ing.some(([f]) => FEC_GRP.includes(FOODS[f].grp)));
+    const prix = ['crevette', 'aubergine', 'fenouil', 'courge'].every(f => FOODS[f] && PRICE[f] > 0) && RECIPES.every(r => r.ing.every(([f]) => FOODS[f]));
+    return good && prix && RECIPES.filter(r => r.type === 'plat' && !r.pl && !fecCore(r).size).length >= 85; }));
   check('Audit : matériel reconnu (filtre Bibliothèque, disques de barre), semaines justes avec la 53e semaine, noms nettoyés', await p.evaluate(() => {
     const barre = LIB.filter(x => equipOf(x) === 'Barre').length, kg = eqOf(EQ_KG, 500, 'x');
     const w53 = wkDiff('2026-W52', '2026-W53') === 1 && wkDiff('2026-W53', '2027-W01') === 1 && wkDiff('2026-W40', '2027-W02') === 15;
