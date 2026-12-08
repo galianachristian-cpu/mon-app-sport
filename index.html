@@ -1408,7 +1408,6 @@ const LIB = [
   ['Flexion-extension de la colonne','Étirements','s','🐈',2,'30 s','Alterner lentement dos rond et dos creux pour mobiliser toute la colonne.','Suivre la respiration : expirer en arrondissant.'],
   ['Mollet contre le mur','Étirements','s','🧱',2,'30 s par côté','Mains au mur, une jambe tendue en arrière talon au sol. Avancer le bassin vers le mur.','Pointe du pied arrière vers le mur.'],
   ['Rotation assise genou relevé','Étirements','s','🔄',2,'30 s par côté','Assis, une jambe tendue, l’autre pliée par-dessus. Tourner le buste en poussant le genou avec le coude.','Dos bien droit, grandir avant de tourner.'],
-  ['Balancés de jambes','Mobilité','p','🦵',2,'10 chaque','Debout, une main sur un support. Balancer une jambe tendue d’avant en arrière, sans cambrer, puis de côté. Changer de jambe.','Amplitude qui grandit peu à peu, buste droit, sans forcer.'],
   ['Rotation des genoux','Étirements','s','🔄',2,'30 s','Pieds joints, genoux fléchis, mains sur les genoux. Dessiner des cercles avec les genoux dans les deux sens.','Talons au sol, mouvement doux.']
 ].map(([n, m, t, e, s, r, desc, tips, g]) => ({ n, m, t, e, s, r, desc, tips, gif: g ? (g.startsWith('http') ? g : GIFB + g) : '' }));
 const LIB_BY = Object.fromEntries(LIB.map(x => [x.n, x]));
@@ -2050,7 +2049,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
-  [168, [['🔥', 'Échauffement qui s’enchaîne', 'après les jumping jacks : cercles de hanches puis balancés de jambes, debout, de la mobilité dynamique sans se coucher au sol, pour que l’échauffement ne se coupe plus']]],
+  [168, [['🔥', 'Échauffement qui s’enchaîne', 'après les jumping jacks : cercles de hanches puis dislocations d’épaules, debout, de la mobilité dynamique sans se coucher au sol, pour que l’échauffement ne se coupe plus']]],
   [167, [['🏠', '« J’en ai » avec la quantité', 'liste de courses : touche 🏠 sur un article et indique combien tu en as (ex. 17 œufs sur 41) ; la liste n’affiche plus que ce qui manque']]],
   [166, [['🖨️', 'Liste de courses en PDF plus courte', 'seulement ce qu’il faut acheter : la rubrique « Déjà à la maison » n’est plus imprimée (elle reste visible dans l’appli)']]],
   [165, [['🔍', 'Audit complet de l’appli', 'plus de 3 000 appuis testés sur tous les écrans, téléphone et iPad, pour vous deux'], ['🏋️', 'Matériel des exercices de nouveau reconnu', 'Bibliothèque : le filtre « Barre », « Haltères »… refonctionne ; fiche exercice : disques à mettre de chaque côté de la barre et échauffement aux vraies charges'], ['🍽️', 'Portions plus justes', 'les protéines du dessert comptent dans le repas : plus d’assiettes trop copieuses, la semaine de Béa tombe pile sur ses calories'], ['📅', 'Cycles justes au Nouvel An', '2026 a 53 semaines : le cycle de 4 semaines et le programme de Béa ne se décalent plus'], ['🛡️', 'Petits correctifs', 'noms d’aliments scannés et saisis sécurisés, courbes qui ne se mélangent plus, boutons nommés pour VoiceOver']]],
@@ -5873,7 +5872,7 @@ function tabSessCard(di){
 }
 /* ---------- SÉANCE COMPLÈTE GUIDÉE (Tabata ou HIIT) : échauffement → corps de séance → abdos → étirements, sans rien toucher ---------- */
 const FULL_COOL = ['Étirement du psoas', 'Étirement des ischios', 'Étirement des pectoraux au mur', 'Posture de l’enfant'];
-const FULL_WARM = ['Jumping jacks', 'Cercles de hanches', 'Balancés de jambes']; /* mobilité debout, sans passer par le sol : l’échauffement ne se coupe pas */
+const FULL_WARM = ['Jumping jacks', 'Cercles de hanches', 'Dislocations d’épaules (bâton)']; /* mobilité debout, sans passer par le sol : l’échauffement ne se coupe pas */
 function fullPlan(di){
   const L = (data['day' + di] || []).filter(e => e && !isSkip(e)), hiit = isHiitDay(di), T = L.filter(e => e.tab);
   if (!hiit && !T.length) return null;
@@ -5931,7 +5930,7 @@ function tabataRun(){
 function beaFitOnce(){
   if (profile.id !== 'bea' || (coach && coach.beaFit)) return;
   const old = (coach && coach.prevMuscu) || { data: clone(data), titles: clone(titles), prog: prog ? clone(prog) : null }, niv = (prog && prog.niv) || 'inter';
-  const warm = () => [exFromLib('Jumping jacks', { ph: 'warm', s: 1, r: '60 s' }), exFromLib('Cercles de hanches', { ph: 'warm', s: 1 }), exFromLib('Balancés de jambes', { ph: 'warm', s: 1 })];
+  const warm = () => [exFromLib('Jumping jacks', { ph: 'warm', s: 1, r: '60 s' }), exFromLib('Cercles de hanches', { ph: 'warm', s: 1 }), exFromLib('Dislocations d’épaules (bâton)', { ph: 'warm', s: 1 })];
   const cool = () => [exFromLib('Étirement du psoas', { ph: 'cool', s: 1 }), exFromLib('Étirement des ischios', { ph: 'cool', s: 1 }), exFromLib('Posture de l’enfant', { ph: 'cool', s: 1 })];
   data = {}; titles = {};
   [[0, 'jambes'], [2, 'cardio'], [4, 'haut']].forEach(([d, pk]) => { const W = warm(), T = tabataSession(pk, curWk() + d, new Set(W.map(e => e.n)), 6), L = [...W, ...T];
@@ -7984,7 +7983,6 @@ function pkSvg(key, opt){
 const BENCH = (x1, x2, y) => ({ k:'rect', p:[x1, y, x2 - x1, 4] });
 const PK = {
   stand:{ a:{ A:[[2, 0], [-2, 0]] }, b:{ A:[[4, 0], [-4, 0]] } },
-  legswing:{ a:{ x:44, L:[[0, 0], [38, 38]], A:[[70, 80], [70, 80]] }, b:{ x:44, L:[[0, 0], [-32, -32]], A:[[70, 80], [70, 80]] }, p:[{ k:'line', p:[72, 20, 72, 94] }], dur:1.6 },
   // ---- Jambes
   squat:{ a:{ t:8, ar:1, A:[[-40, 150], [-40, 150]] }, b:{ t:40, ar:1, L:[[95, -35], [95, -35]], A:[[-40, 150], [-40, 150]] }, p:[{ k:'bar' }] },
   goblet:{ a:{ t:5, A:[[25, 170], [25, 170]] }, b:{ t:25, L:[[100, -38], [100, -38]], A:[[45, 175], [45, 175]] }, p:[{ k:'kb', oy:2 }] },
@@ -8085,7 +8083,6 @@ const PK = {
 };
 // exercice → mouvement
 const PK_MAP = {
-  'Balancés de jambes':'legswing',
   'Développé couché':'bench', 'Développé incliné haltères':'incline', 'Développé couché haltères':'benchdb', 'Développé décliné':'decline', 'Écartés aux câbles':'cablefly', 'Écartés haltères':'flyes', 'Pec deck':'pecdeck', 'Pompes':'pompes', 'Pompes inclinées':'pompesinc',
   'Soulevé de terre':'deadlift', 'Rowing barre':'row', 'Tirage vertical (Lat Pulldown)':'pulldown', 'Tirage horizontal (Cable Row)':'cablerow', 'Tractions':'traction', 'Rowing haltère un bras':'rowdb', 'Pull-over poulie':'pullover', 'Shrugs (trapèzes)':'shrugs', 'Superman':'superman',
   'Développé militaire':'ohp', 'Développé haltères assis':'ohpdb', 'Élévations latérales':'latraise', 'Élévations frontales':'frontraise', 'Oiseau (Rear Delt Fly)':'reardelt', 'Face Pull':'facepull', 'Arnold press':'ohpdb',
