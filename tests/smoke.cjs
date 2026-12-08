@@ -244,6 +244,10 @@ const check = (name, ok, detail) => { n++; if (ok) console.log('  ok  ' + name);
       ok = !!pa && pa[1] >= 30 && !c1.noFec && !c0.ing.some(([f]) => f === 'pates') && !x.ing.some(([f]) => f === 'riz') && /riz/.test(noFecNote([x]));
     } finally { nut = sv; }
     return ok; }));
+  check('Dîners sans féculents : un féculent d’accompagnement (poulet-riz-brocoli) ne bloque plus le plat, un plat de pâtes oui, plus de 45 plats possibles le soir, 2 œufs et 2 jambons par semaine au plus', await p.evaluate(() => {
+    const a = RECIPES.find(r => r.n === 'Poulet, riz & brocoli'), b = RECIPES.find(r => r.n === 'Pâtes bolognaise'), c = RECIPES.find(r => r.n === 'Riz cantonais maison');
+    const pool = RECIPES.filter(r => r.type === 'plat' && !r.pl && !fecCore(r).size).length;
+    return !!a && !!b && !!c && !fecCore(a).size && fecCore(b).size > 0 && fecCore(c).size > 0 && pool >= 45 && PROT_LIM.oeuf === 2 && PROT_LIM.jambon === 2 && genPlan('2027-W03').fc === 2; }));
   check('Audit : matériel reconnu (filtre Bibliothèque, disques de barre), semaines justes avec la 53e semaine, noms nettoyés', await p.evaluate(() => {
     const barre = LIB.filter(x => equipOf(x) === 'Barre').length, kg = eqOf(EQ_KG, 500, 'x');
     const w53 = wkDiff('2026-W52', '2026-W53') === 1 && wkDiff('2026-W53', '2027-W01') === 1 && wkDiff('2026-W40', '2027-W02') === 15;

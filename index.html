@@ -2050,6 +2050,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [170, [['🍽️', 'Dîners plus variés', 'sans féculents le soir, les plats où le riz, les pommes de terre, la semoule ou les pâtes ne sont qu’un accompagnement (poulet-riz-brocoli, colin-pommes de terre…) sont de nouveau proposés : on enlève le féculent et on met un légume ; plus de 2 plats aux œufs ou au jambon par semaine ; les menus des semaines à venir sont refaits']]],
   [169, [['🎵', 'Voix : essai pour ne plus couper la musique', 'sur iPhone, l’appli redemande de se mélanger à Spotify avant et après chaque phrase de la voix ; si la musique se coupe encore, coupe la voix dans la séance (les bips restent)']]],
   [168, [['🔥', 'Échauffement qui s’enchaîne', 'après les jumping jacks : cercles de hanches puis balancés de jambes (nouveau GIF), debout, de la mobilité dynamique sans se coucher au sol, pour que l’échauffement ne se coupe plus']]],
   [167, [['🏠', '« J’en ai » avec la quantité', 'liste de courses : touche 🏠 sur un article et indique combien tu en as (ex. 17 œufs sur 41) ; la liste n’affiche plus que ce qui manque']]],
@@ -4546,7 +4547,12 @@ const FEC_GRP = ['fec', 'cereale', 'pain'];
    Appliqué à partir de la semaine FC_FROM (les courses de la semaine en cours étaient déjà faites). */
 const FC_FROM = '2026-W50';
 const FEC_CORE = { pdt:['pomme de terre','pommes de terre','tartiflette','gratin dauphinois','purée','hachis','frites','tortilla'], patate:['patate'], pates:['pâtes','spaghetti','lasagne','tagliatelle','penne','macaroni','coquillettes','carbonara','bolognaise','nouilles'], riz:['riz','risotto','paella'], semoule:['couscous','semoule','taboulé'], pain:['sandwich','croque','burger','tartine','bruschetta','bagnat','pain perdu'], tortilla:['wrap','tortillas','fajita','quesadilla','kebab','tacos','burrito','pizza tortilla'], farine:['crêpe','pizza','quiche','tarte'] };
-const fecCore = r => { const n = String(r.n).toLowerCase(); return new Set(r.ing.map(([f]) => f).filter(f => (FEC_CORE[f] || []).some(k => n.includes(k)))); };
+/* féculent en simple accompagnement (« Poulet, riz & brocoli », « Colin, pommes de terre & haricots verts ») : il s'enlève sans changer le plat, donc il n'est pas indispensable.
+   Restent indispensables les plats dont le féculent EST le plat (pâtes bolognaise, risotto, tortilla, gratin, bowl, salade de riz…). */
+const FEC_SIDE = { riz:'riz', semoule:'semoule', pdt:'(?:pommes? de terre|purée)', patate:'patate douce', pates:'pâtes' };
+const FEC_DISH = /^(salade|bowl|poke|wok|riz|pâtes|soupe|gratin|tortilla|hachis|couscous)/;
+const fecSide = (n, f) => !!FEC_SIDE[f] && !FEC_DISH.test(n) && new RegExp('(?:,|&|\\bet\\b)\\s*' + FEC_SIDE[f] + '(?![a-zà-ÿ])').test(n);
+const fecCore = r => { const n = String(r.n).toLowerCase(); return new Set(r.ing.map(([f]) => f).filter(f => (FEC_CORE[f] || []).some(k => n.includes(k)) && !fecSide(n, f))); };
 const OBJ = { perte:['Perte de poids','🔥'], maintien:['Maintien','⚖️'], muscle:['Prise de muscle','💪'], recompo:['Recomposition','🔄'] };
 const ACT = { 1.2:'Sédentaire (bureau, peu de marche)', 1.35:'Peu actif (marche, debout parfois)', 1.5:'Actif (métier physique, beaucoup debout)', 1.65:'Très actif (travail physique intense)' };
 
@@ -4870,15 +4876,15 @@ function genPlan(wk, keep, from){
     });
     days.push(day);
   }
-  return { days, commun: foyer.commun, v: 2, season: 1, rv: RECIPES.length, batch: BT ? 1 : 0, fc: 1 };
+  return { days, commun: foyer.commun, v: 2, season: 1, rv: RECIPES.length, batch: BT ? 1 : 0, fc: 2 };
 }
-const PROT_LIM = { poulet: 2, boeuf: 2, maquereau: 1 }, mainProt = r => (r.ing.find(([f]) => FOODS[f] && FOODS[f].grp === 'prot') || [''])[0];
+const PROT_LIM = { poulet: 2, boeuf: 2, maquereau: 1, oeuf: 2, jambon: 2 }, mainProt = r => (r.ing.find(([f]) => FOODS[f] && FOODS[f].grp === 'prot') || [''])[0];
 const protOk = (r, cnt) => !PROT_LIM[mainProt(r)] || (cnt[mainProt(r)] || 0) < PROT_LIM[mainProt(r)];
 const ridOf = (plan, d, meal, pid) => { const v = plan.days[d][meal]; return typeof v === 'string' ? v : v && v[pid]; };
 function planOf(wk){
   if (!foyer.plans[wk] || foyer.plans[wk].commun !== foyer.commun){ planBuild(wk); Object.keys(foyer.plans).sort().slice(0, -4).forEach(k => delete foyer.plans[k]); saveFoyer(); }
   // semaine pas encore commencée, menu créé avant l'arrivée de nouvelles recettes : on le refait pour en profiter
-  if (wk > curWk() && ((foyer.plans[wk].rv || 0) < RECIPES.length || (wk >= FC_FROM && !foyer.plans[wk].fc))){ planBuild(wk); saveFoyer(); } /* fc : menu fait avec la règle des féculents du soir */
+  if (wk > curWk() && ((foyer.plans[wk].rv || 0) < RECIPES.length || (wk >= FC_FROM && (foyer.plans[wk].fc || 0) < 2))){ planBuild(wk); saveFoyer(); } /* fc : menu fait avec la règle des féculents du soir (2 = féculent d'accompagnement séparable, plus de choix le soir) */
   // menu créé avant les produits de saison : les jours à venir (à partir de demain) sont refaits s'ils contiennent un produit hors saison
   const P0 = foyer.plans[wk];
   if (!P0.season && wk === curWk() && foyer.plans){ const from = todayIdx() + 1, mo = monthOfWk(wk), R0 = Object.fromEntries(RECIPES.map(r => [r.id, r]));
@@ -8465,7 +8471,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 169;
+const APP_VERSION = 170;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
