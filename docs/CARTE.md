@@ -238,24 +238,24 @@ Fonctions : `evoAct`
 
 Fonctions : `pkJoints`, `pkPlace`, `pkLerp`, `pkFull`, `pkSvg`, `BENCH`, `pkKey`, `picto`
 
-## ÉTIREMENTS : routine guidée selon les muscles travaillés · ligne 8118
+## ÉTIREMENTS : routine guidée selon les muscles travaillés · ligne 8120
 - échauffement : 2 min de cardio léger puis mobilité des zones du jour
 
 Fonctions : `stretchList`, `startStretch`, `warmZones`, `warmList`, `warmCardio`, `sheetWarm`, `sheetCool`
 
-## RENDU ET ÉVÉNEMENTS · ligne 8158
+## RENDU ET ÉVÉNEMENTS · ligne 8160
 
 Fonctions : `wantAwake`, `vidAwake`, `syncAwake`, `render`, `go`, `drawRings`, `enterFx`, `tagStagger`, `countUp`, `inHScroll`
 
-## VERROUILLAGE : code PIN par profil + Face ID / Touch ID · ligne 8342
+## VERROUILLAGE : code PIN par profil + Face ID / Touch ID · ligne 8344
 
 Fonctions : `lockCfg`, `lockOf`, `lockPut`, `b64`, `unb64`, `pinHash`, `setPin`, `pinOk`, `bioAvail`, `bioEnroll`, `bioCheck`, `showLock`, `paintLock`, `hideLock`, `lockTry`, `lockBio`, `lockSection`, `pinForm`, `lockAction`
 
-## CONNEXION : la base en ligne n'est lisible qu'avec ton compte. · ligne 8477
+## CONNEXION : la base en ligne n'est lisible qu'avec ton compte. · ligne 8479
 
 Fonctions : `attendreConnexion`, `afficherConnexion`, `cacherConnexion`, `seDeconnecter`
 
-## MODE ÉCRAN : tablette posée à la maison (cuisine, salon) · ligne 8532
+## MODE ÉCRAN : tablette posée à la maison (cuisine, salon) · ligne 8534
 - météo (Open-Meteo, gratuit, sans clé)
 - repas
 - colonnes sport
