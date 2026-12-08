@@ -2050,6 +2050,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [169, [['🎵', 'Voix : essai pour ne plus couper la musique', 'sur iPhone, l’appli redemande de se mélanger à Spotify avant et après chaque phrase de la voix ; si la musique se coupe encore, coupe la voix dans la séance (les bips restent)']]],
   [168, [['🔥', 'Échauffement qui s’enchaîne', 'après les jumping jacks : cercles de hanches puis balancés de jambes (nouveau GIF), debout, de la mobilité dynamique sans se coucher au sol, pour que l’échauffement ne se coupe plus']]],
   [167, [['🏠', '« J’en ai » avec la quantité', 'liste de courses : touche 🏠 sur un article et indique combien tu en as (ex. 17 œufs sur 41) ; la liste n’affiche plus que ce qui manque']]],
   [166, [['🖨️', 'Liste de courses en PDF plus courte', 'seulement ce qu’il faut acheter : la rubrique « Déjà à la maison » n’est plus imprimée (elle reste visible dans l’appli)']]],
@@ -3856,7 +3857,7 @@ function cdShow(n){
 function unlockAudio(){
   mixAudio();
   try{ actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); }catch(e){}
-  try{ if (settings.voice && window.speechSynthesis && !unlockAudio.v){ const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); unlockAudio.v = 1; } }catch(e){}
+  try{ if (settings.voice && window.speechSynthesis && !unlockAudio.v){ const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.onend = u.onerror = mixAudio; speechSynthesis.speak(u); unlockAudio.v = 1; } }catch(e){}
 }
 function startTimer(sec, label){ setTimeout(syncAwake, 0); unlockAudio(); T.cdLast = null;
   if (sec != null){ T.total = sec; T.left = sec; }
@@ -6713,7 +6714,7 @@ function barBox(e){
    SÉANCE GUIDÉE PLEIN ÉCRAN + VOIX
    ============================================================ */
 let G = null, wakeLock = null;
-function speak(t){ if (!settings.voice || !window.speechSynthesis) return; try{ const u = new SpeechSynthesisUtterance(t.replace(/×/g, 'fois').replace(/kg/g, 'kilos')); u.lang = 'fr-FR'; u.rate = 1.02; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} }
+function speak(t){ if (!settings.voice || !window.speechSynthesis) return; try{ const u = new SpeechSynthesisUtterance(t.replace(/×/g, 'fois').replace(/kg/g, 'kilos')); u.lang = 'fr-FR'; u.rate = 1.02; u.onend = u.onerror = mixAudio; mixAudio(); speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} } /* iPhone : on redemande « se mélanger à la musique » avant et après chaque phrase, sinon la voix coupe Spotify */
 const nextIdx = (k, from) => { const L = data[k] || []; for (let i = from; i < L.length; i++) if (!(done[k] || [])[i] && !isSkip(L[i])) return i; for (let i = 0; i < from; i++) if (!(done[k] || [])[i] && !isSkip(L[i])) return i; return -1; };
 function startGuide(skipWarm){
   const k = 'day' + todayIdx(); currentDay = todayIdx();
@@ -8464,7 +8465,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 168;
+const APP_VERSION = 169;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
