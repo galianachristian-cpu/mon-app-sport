@@ -1779,7 +1779,7 @@ const topReps = r => { const m = String(r || '').match(/\d+([.,]\d+)?/g); return
 const incOf = e => BIG.includes(e.m) ? 2.5 : 1;
 // Mon matériel : les charges qui existent vraiment (haltères, kettlebells, barre EZ + disques)
 // d'après l'inventaire de la salle du centre de secours Cruzy / Quarante (barre de traction sur la chaise romaine) (barre EZ et ses petits disques : d'après les photos)
-const GEAR_CASERNE = { on: true, home: ['Elliptique'], db: [8, 10, 12.5, 15, 20, 22.5], kb: [6, 8, 12, 16, 20], bar: 7, pl: [1.25, 1.25, 2.5, 2.5, 5, 5], ob: 20, bp: [5, 5, 5, 10, 10, 10, 10, 15, 15, 15] };
+const GEAR_CASERNE = { on: true, home: ['Elliptique'], db: [8, 10, 12.5, 15, 20, 22.5], kb: [6, 8, 12, 16, 20], bar: 7, pl: [1.25, 1.25, 2.5, 2.5, 5, 5], ob: 20, bp: [5, 5, 5, 10, 10, 10, 10, 15, 15, 15], st: [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80] };
 // exercices faits avec la barre EZ (les autres exercices à la barre : barre olympique)
 const EZ_EX = ['Curl barre', 'Barre au front', 'Curl pupitre', 'Drag curl'];
 function barLoads(g, oly){
@@ -1790,7 +1790,8 @@ function barLoads(g, oly){
 function availW(e){
   if (!gear || !gear.on || typ(e) !== 'f') return null;
   const q = equipOf(e), oly = q === 'Barre' && !!gear.ob && !EZ_EX.includes(e.n);
-  const L = q === 'Haltères' ? gear.db : q === 'Kettlebell' ? gear.kb : q === 'Barre' && (oly || gear.bar) ? barLoads(gear, oly) : null;
+  /* pile de la Multigym (machines et poulies) : 5 à 80 kg par 5 kg ; ancienne fiche sans pile → celle de la caserne */
+  const L = q === 'Haltères' ? gear.db : q === 'Kettlebell' ? gear.kb : q === 'Barre' && (oly || gear.bar) ? barLoads(gear, oly) : q === 'Machine & poulie' ? (gear.st || GEAR_CASERNE.st) : null;
   return L && L.length ? [...new Set(L)].sort((a, b) => a - b) : null;
 }
 // charge dispo la plus proche ; dir > 0 : la suivante au-dessus, dir < 0 : en dessous
@@ -2058,6 +2059,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [173, [['🗼', 'Pile de la Multigym dans « Mon matériel »', 'machines et poulies de la caserne : les charges proposées et les boutons − / + sautent de 5 en 5 kg, de 5 à 80 kg, comme sur la pile ; modifiable dans Profil → Mon matériel']]],
   [172, [['📸', 'Recettes plus belles', 'chaque recette a maintenant une grande bannière colorée avec son émoji, le temps et le type de plat ; les vignettes et la bannière afficheront la photo du plat dès qu’elle sera ajoutée']]],
   [171, [['🍽️', '27 nouveaux dîners sans féculents', 'crevettes, papillotes de colin ou de saumon, poulet farci, poulet-courge, boulettes de dinde, frittata, tofu-cacahuètes, veau aux champignons, lapin, aubergines farcies, gratin de courgettes au thon… ; nouveaux produits : crevettes, aubergine, fenouil, courge ; les menus des semaines à venir sont refaits avec plus de choix']]],
   [170, [['🍽️', 'Dîners plus variés', 'sans féculents le soir, les plats où le riz, les pommes de terre, la semoule ou les pâtes ne sont qu’un accompagnement (poulet-riz-brocoli, colin-pommes de terre…) sont de nouveau proposés : on enlève le féculent et on met un légume ; plus de 2 plats aux œufs ou au jambon par semaine ; les menus des semaines à venir sont refaits']]],
@@ -6567,7 +6569,7 @@ function sheetCoach(){
 }
 // Mon matériel : listes de poids modifiables, pré-remplies avec la caserne
 function sheetGear(){
-  const g = Object.assign({ ob: GEAR_CASERNE.ob, bp: GEAR_CASERNE.bp }, gear || clone(GEAR_CASERNE)), back = $('#cf') ? sheetCoach : null;
+  const g = Object.assign({ ob: GEAR_CASERNE.ob, bp: GEAR_CASERNE.bp, st: GEAR_CASERNE.st }, gear || clone(GEAR_CASERNE)), back = $('#cf') ? sheetCoach : null;
   const L = a => (a || []).map(fr).join(' ; ');
   openSheet(`<h2>🏋️ Mon matériel</h2>
     <p class="muted" style="font-size:13px;margin-bottom:12px">Les charges proposées et les boutons − / + sautent directement au poids qui existe vraiment. Sépare les poids par des points-virgules.</p>
@@ -6579,6 +6581,7 @@ function sheetGear(){
     <div class="fg"><label for="gBp">🛞 Disques bumper (un poids par paire)</label><input id="gBp" class="inp" inputmode="decimal" value="${esc(L(g.bp))}" placeholder="5 ; 10 ; 15"><small class="muted">6 disques de 5 kg = 3 paires → « 5 ; 5 ; 5 »</small></div>
     <div class="fg"><label for="gBar">〰️ Barre EZ à vide (kg)</label><input id="gBar" class="inp" type="number" step="any" min="0" inputmode="decimal" value="${g.bar ?? ''}" placeholder="7"></div>
     <div class="fg"><label for="gPl">⚫ Disques pour la barre (un poids par paire)</label><input id="gPl" class="inp" inputmode="decimal" value="${esc(L(g.pl))}" placeholder="1,25 ; 2,5 ; 5"><small class="muted">2 paires de 2,5 kg → écris « 2,5 ; 2,5 »</small></div>
+    <div class="fg"><label for="gSt">🗼 Pile de la Multigym : machines et poulies (kg)</label><input id="gSt" class="inp" inputmode="decimal" value="${esc(L(g.st))}" placeholder="5 ; 10 ; 15 ; … ; 80"><small class="muted">Les poids écrits sur la pile, de 5 en 5 kg</small></div>
     <div class="fg"><label>À la maison</label><div class="chips2 wrap">${HOME.map(([n, l]) => `<button type="button" class="${!g.home || g.home.includes(n) ? 'on' : ''}" data-home="${n}">${l}</button>`).join('')}</div></div>
     <div class="box" id="gPrev"></div>
     ${caserneChanges().length ? `<button type="button" class="btn block" data-x="adapt" style="margin-top:12px">🚒 Adapter mon programme à ce matériel (${caserneChanges().length} exercice${caserneChanges().length > 1 ? 's' : ''} à remplacer)</button>` : ''}
@@ -6586,12 +6589,12 @@ function sheetGear(){
   const parse = v => [...new Set(String(v).split(/;|\/|,\s+|\s+/).map(x => num(x.replace(',', '.'))).filter(x => x > 0))].sort((a, b) => a - b);
   const parsePl = v => String(v).split(/;|\/|,\s+|\s+/).map(x => num(x.replace(',', '.'))).filter(x => x > 0).sort((a, b) => a - b);
   $('#sheet').querySelectorAll('[data-home]').forEach(b => b.onclick = () => b.classList.toggle('on'));
-  const read = () => ({ home: [...document.querySelectorAll('[data-home].on')].map(b => b.dataset.home), on: $('#gOn').classList.contains('on'), db: parse($('#gDb').value), kb: parse($('#gKb').value), bar: num($('#gBar').value) || 0, pl: parsePl($('#gPl').value), ob: num($('#gOb').value) || 0, bp: parsePl($('#gBp').value) });
+  const read = () => ({ home: [...document.querySelectorAll('[data-home].on')].map(b => b.dataset.home), on: $('#gOn').classList.contains('on'), db: parse($('#gDb').value), kb: parse($('#gKb').value), bar: num($('#gBar').value) || 0, pl: parsePl($('#gPl').value), ob: num($('#gOb').value) || 0, bp: parsePl($('#gBp').value), st: parse($('#gSt').value) });
   const prev = () => { const r = read(), B = r.bar ? barLoads(r) : [], O = r.ob ? barLoads(r, true) : [];
-    $('#gPrev').innerHTML = `<h4>Charges possibles</h4><p>🏋️ Haltères : ${r.db.length ? r.db.map(fr).join(' · ') + ' kg' : '–'}\n🔔 Kettlebells : ${r.kb.length ? r.kb.map(fr).join(' · ') + ' kg' : '–'}\n〰️ Barre EZ chargée : ${B.length ? B.map(fr).join(' · ') + ' kg' : '–'}\n🏋️‍♂️ Barre olympique : ${O.length ? fr(O[0]) + ' à ' + fr(O[O.length - 1]) + ' kg, par ' + fr(Math.min(...O.slice(1).map((x, i) => x - O[i])) || 0) + ' kg' : '–'}</p>`; };
+    $('#gPrev').innerHTML = `<h4>Charges possibles</h4><p>🏋️ Haltères : ${r.db.length ? r.db.map(fr).join(' · ') + ' kg' : '–'}\n🔔 Kettlebells : ${r.kb.length ? r.kb.map(fr).join(' · ') + ' kg' : '–'}\n〰️ Barre EZ chargée : ${B.length ? B.map(fr).join(' · ') + ' kg' : '–'}\n🏋️‍♂️ Barre olympique : ${O.length ? fr(O[0]) + ' à ' + fr(O[O.length - 1]) + ' kg, par ' + fr(Math.min(...O.slice(1).map((x, i) => x - O[i])) || 0) + ' kg' : '–'}\n🗼 Machines et poulies : ${r.st.length ? fr(r.st[0]) + ' à ' + fr(r.st[r.st.length - 1]) + ' kg' : '–'}</p>`; };
   $('#gOn').onclick = () => { const b = $('#gOn'); b.classList.toggle('on'); b.setAttribute('aria-checked', b.classList.contains('on')); };
-  ['#gDb','#gKb','#gOb','#gBp','#gBar','#gPl'].forEach(x => $(x).oninput = prev);
-  $('#gPre').onclick = () => { const c = GEAR_CASERNE; $('#gDb').value = L(c.db); $('#gKb').value = L(c.kb); $('#gBar').value = c.bar; $('#gPl').value = L(c.pl); $('#gOb').value = c.ob; $('#gBp').value = L(c.bp); prev(); };
+  ['#gDb','#gKb','#gOb','#gBp','#gBar','#gPl','#gSt'].forEach(x => $(x).oninput = prev);
+  $('#gPre').onclick = () => { const c = GEAR_CASERNE; $('#gDb').value = L(c.db); $('#gKb').value = L(c.kb); $('#gBar').value = c.bar; $('#gPl').value = L(c.pl); $('#gOb').value = c.ob; $('#gBp').value = L(c.bp); $('#gSt').value = L(c.st); prev(); };
   $('#gCan').onclick = () => back ? back() : closeSheet();
   $('#gf').onsubmit = ev => { ev.preventDefault(); gear = read(); save(); toast('🏋️ Matériel enregistré'); if (back) back(); else { closeSheet(); render(); } };
   prev();
@@ -8515,7 +8518,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 172;
+const APP_VERSION = 173;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
