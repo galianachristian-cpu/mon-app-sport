@@ -94,7 +94,7 @@ button{cursor:pointer;border:none;background:none}
 .dragh{flex:0 0 auto;width:22px;margin:-6px -6px -6px -4px;align-self:stretch;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--muted);opacity:.55;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .dragmode,.dragmode *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
 .ex.dragging{transition:none;z-index:5;box-shadow:0 14px 34px rgba(0,0,0,.45);border-color:var(--a1);scale:1.02}
-.emo{width:48px;height:48px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);display:grid;place-items:center;font-size:24px;flex:0 0 auto}
+.emo{position:relative;overflow:hidden;width:48px;height:48px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);display:grid;place-items:center;font-size:24px;flex:0 0 auto}
 .ex .name{flex:1;min-width:0;text-align:left}
 .ex .name b{display:block;font-size:16px;line-height:1.25}
 .ex .name .sub{display:flex;align-items:center;gap:6px;margin-top:5px;flex-wrap:wrap}
@@ -585,6 +585,14 @@ body.veil #app,body.veil .nav,body.veil .top{filter:blur(18px)}
 .chips2 button{flex:0 0 auto;padding:7px 12px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--muted)}
 .chips2 button.on{background:color-mix(in srgb,var(--c) 22%,transparent);border-color:var(--c);color:var(--text)}
 .libit{display:flex;align-items:center;gap:12px;width:100%;padding:10px 4px;border-bottom:1px solid var(--line);text-align:left}
+.phimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rhero{position:relative;height:160px;border-radius:20px;overflow:hidden;margin:0 0 14px;display:grid;place-items:center;background:linear-gradient(135deg,hsl(var(--h) 72% 46%),hsl(calc(var(--h) + 45) 70% 28%));box-shadow:0 10px 26px -12px hsl(var(--h) 80% 30%)}
+.rhero .big{font-size:76px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));transform:rotate(-6deg)}
+.rhero::before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.12);right:-50px;top:-60px}
+.rhero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.55))}
+.rhero .phimg{z-index:1}.rhero::after{z-index:2}
+.rhero .tags{position:absolute;left:12px;bottom:10px;z-index:3;display:flex;gap:6px;flex-wrap:wrap}
+.rhero .tags span{background:rgba(255,255,255,.2);backdrop-filter:blur(6px);color:#fff;font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px}
 .libit .emo{width:42px;height:42px;font-size:20px}
 .libit .t{flex:1;min-width:0}.libit .t b{display:block;font-size:15px}
 .libit .t small{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:12px;margin-top:3px;flex-wrap:wrap}
@@ -1408,6 +1416,7 @@ const LIB = [
   ['Flexion-extension de la colonne','Étirements','s','🐈',2,'30 s','Alterner lentement dos rond et dos creux pour mobiliser toute la colonne.','Suivre la respiration : expirer en arrondissant.'],
   ['Mollet contre le mur','Étirements','s','🧱',2,'30 s par côté','Mains au mur, une jambe tendue en arrière talon au sol. Avancer le bassin vers le mur.','Pointe du pied arrière vers le mur.'],
   ['Rotation assise genou relevé','Étirements','s','🔄',2,'30 s par côté','Assis, une jambe tendue, l’autre pliée par-dessus. Tourner le buste en poussant le genou avec le coude.','Dos bien droit, grandir avant de tourner.'],
+  ['Balancés de jambes','Mobilité','p','🦵',2,'10 chaque','Debout, une main sur un support. Balancer une jambe tendue d’avant en arrière, sans cambrer. Changer de jambe.','Amplitude qui grandit peu à peu, buste droit, sans forcer.','https://galianachristian-cpu.github.io/mon-app-sport/img/balances-de-jambes.gif'],
   ['Rotation des genoux','Étirements','s','🔄',2,'30 s','Pieds joints, genoux fléchis, mains sur les genoux. Dessiner des cercles avec les genoux dans les deux sens.','Talons au sol, mouvement doux.']
 ].map(([n, m, t, e, s, r, desc, tips, g]) => ({ n, m, t, e, s, r, desc, tips, gif: g ? (g.startsWith('http') ? g : GIFB + g) : '' }));
 const LIB_BY = Object.fromEntries(LIB.map(x => [x.n, x]));
@@ -2050,7 +2059,12 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
-  [168, [['🗼', 'Pile de la Multigym dans « Mon matériel »', 'machines et poulies de la caserne : les charges proposées et les boutons − / + sautent de 5 en 5 kg, de 5 à 80 kg, comme sur la pile ; modifiable dans Profil → Mon matériel']]],
+  [173, [['🗼', 'Pile de la Multigym dans « Mon matériel »', 'machines et poulies de la caserne : les charges proposées et les boutons − / + sautent de 5 en 5 kg, de 5 à 80 kg, comme sur la pile ; modifiable dans Profil → Mon matériel']]],
+  [172, [['📸', 'Recettes plus belles', 'chaque recette a maintenant une grande bannière colorée avec son émoji, le temps et le type de plat ; les vignettes et la bannière afficheront la photo du plat dès qu’elle sera ajoutée']]],
+  [171, [['🍽️', '27 nouveaux dîners sans féculents', 'crevettes, papillotes de colin ou de saumon, poulet farci, poulet-courge, boulettes de dinde, frittata, tofu-cacahuètes, veau aux champignons, lapin, aubergines farcies, gratin de courgettes au thon… ; nouveaux produits : crevettes, aubergine, fenouil, courge ; les menus des semaines à venir sont refaits avec plus de choix']]],
+  [170, [['🍽️', 'Dîners plus variés', 'sans féculents le soir, les plats où le riz, les pommes de terre, la semoule ou les pâtes ne sont qu’un accompagnement (poulet-riz-brocoli, colin-pommes de terre…) sont de nouveau proposés : on enlève le féculent et on met un légume ; plus de 2 plats aux œufs ou au jambon par semaine ; les menus des semaines à venir sont refaits']]],
+  [169, [['🎵', 'Voix : essai pour ne plus couper la musique', 'sur iPhone, l’appli redemande de se mélanger à Spotify avant et après chaque phrase de la voix ; si la musique se coupe encore, coupe la voix dans la séance (les bips restent)']]],
+  [168, [['🔥', 'Échauffement qui s’enchaîne', 'après les jumping jacks : cercles de hanches puis balancés de jambes (nouveau GIF), debout, de la mobilité dynamique sans se coucher au sol, pour que l’échauffement ne se coupe plus']]],
   [167, [['🏠', '« J’en ai » avec la quantité', 'liste de courses : touche 🏠 sur un article et indique combien tu en as (ex. 17 œufs sur 41) ; la liste n’affiche plus que ce qui manque']]],
   [166, [['🖨️', 'Liste de courses en PDF plus courte', 'seulement ce qu’il faut acheter : la rubrique « Déjà à la maison » n’est plus imprimée (elle reste visible dans l’appli)']]],
   [165, [['🔍', 'Audit complet de l’appli', 'plus de 3 000 appuis testés sur tous les écrans, téléphone et iPad, pour vous deux'], ['🏋️', 'Matériel des exercices de nouveau reconnu', 'Bibliothèque : le filtre « Barre », « Haltères »… refonctionne ; fiche exercice : disques à mettre de chaque côté de la barre et échauffement aux vraies charges'], ['🍽️', 'Portions plus justes', 'les protéines du dessert comptent dans le repas : plus d’assiettes trop copieuses, la semaine de Béa tombe pile sur ses calories'], ['📅', 'Cycles justes au Nouvel An', '2026 a 53 semaines : le cycle de 4 semaines et le programme de Béa ne se décalent plus'], ['🛡️', 'Petits correctifs', 'noms d’aliments scannés et saisis sécurisés, courbes qui ne se mélangent plus, boutons nommés pour VoiceOver']]],
@@ -3856,7 +3870,7 @@ function cdShow(n){
 function unlockAudio(){
   mixAudio();
   try{ actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); }catch(e){}
-  try{ if (settings.voice && window.speechSynthesis && !unlockAudio.v){ const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); unlockAudio.v = 1; } }catch(e){}
+  try{ if (settings.voice && window.speechSynthesis && !unlockAudio.v){ const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.onend = u.onerror = mixAudio; speechSynthesis.speak(u); unlockAudio.v = 1; } }catch(e){}
 }
 function startTimer(sec, label){ setTimeout(syncAwake, 0); unlockAudio(); T.cdLast = null;
   if (sec != null){ T.total = sec; T.left = sec; }
@@ -4308,6 +4322,10 @@ const FOODS = Object.fromEntries([
   ['frites','Frites au four (surgelées)',160,2.6,25,5,'surgele','frites'],
   ['pizza','Pâte à pizza (rouleau)',270,8,48,4.5,'cremerie','pizza'],
   ['fondu','Reblochon ou fromage à raclette',340,22,0.5,28,'cremerie','fromage'],
+  ['crevette','Crevettes cuites (surgelées)',85,18,0.5,1,'surgele','prot'],
+  ['aubergine','Aubergines',25,1,3,0.2,'legumes','legume'],
+  ['fenouil','Fenouil',31,1.2,4,0.2,'legumes','legume'],
+  ['courge','Courge (butternut, potimarron)',30,1,6,0.1,'legumes','legume'],
   ['lardons','Lardons',270,16,0.5,23,'viande','prot'],
   ['merguez','Merguez',290,15,1,25,'viande','prot'],
   ['charcuterie','Jambon cru et charcuterie',250,26,0.5,16,'viande','prot']
@@ -4331,7 +4349,7 @@ const RAYONS = { legumes:'🥦 Fruits & légumes frais', fruits:'🥦 Fruits & l
 const SUBS = {
   agneau:['boeuf','porc','dinde','poulet'], lapin:['poulet','dinde','porc'], porc:['dinde','poulet','veau'], veau:['dinde','poulet','porc'], maquereau:['sardine','saumon','thon'],
   poulet:['dinde','jambon','oeuf','tofu'], dinde:['poulet','jambon','oeuf','tofu'], boeuf:['dinde','poulet','haricotrouge','tofu'], jambon:['dinde','poulet','oeuf','thon'],
-  thon:['sardine','poulet','oeuf','poischiche'], sardine:['thon','oeuf','poulet'], colin:['saumon','thon','poulet','oeuf'], saumon:['colin','sardine','thon','poulet'],
+  crevette:['colin','saumon','thon','poulet'], thon:['sardine','poulet','oeuf','poischiche'], sardine:['thon','oeuf','poulet'], colin:['saumon','thon','poulet','oeuf'], saumon:['colin','sardine','thon','poulet'],
   tofu:['oeuf','poulet','poischiche'], oeuf:['jambon','tofu','fblanc'],
   riz:['semoule','pates','pdt'], pates:['riz','semoule'], semoule:['riz','pates'], pdt:['patate','riz'], patate:['pdt','riz'],
   pain:['tortilla','galette'], tortilla:['pain'], galette:['pain'], avoine:['pain'],
@@ -4350,6 +4368,9 @@ const SUBS = {
 
 /* RECETTES — portions de base pour une personne (g ; unités pour les œufs et les fruits) */
 const R = (id, n, type, min, ing, steps, e) => ({ id, n, type, min, ing, steps, e });
+/* Photo d’un plat : img/plats/<id>.jpg (facultative, sinon le visuel coloré + émoji reste) */
+const phImg = r => `<img class="phimg" src="img/plats/${r.id}.jpg" alt="" loading="lazy" onerror="this.remove()">`;
+const recHero = r => { let h = 0; for (const c of r.id) h = (h * 31 + c.charCodeAt(0)) % 360; return `<div class="rhero" style="--h:${h}"><span class="big">${r.e}</span>${phImg(r)}<div class="tags"><span>⏱ ${r.min} min</span><span>${r.type === 'pdj' ? 'Petit-déj' : r.type === 'col' ? 'Collation' : 'Plat'}</span></div></div>`; };
 const RECIPES = [
   // Petits-déjeuners
   R('porridge','Porridge banane & cacahuète','pdj',8,[['avoine',60],['lait',200],['banane',120],['cacahuete',10]],'Faire chauffer l’avoine dans le lait 3-4 min en remuant. Ajouter la banane en rondelles et le beurre de cacahuète.','🥣'),
@@ -4527,6 +4548,33 @@ const RECIPES = [
   R('cheesecake-verrine','Verrine façon cheesecake aux fruits rouges','col',5,[['skyr',150],['avoine',20],['amande',5],['fruitrouge',80],['miel',5]],'Au fond d’un verre : l’avoine et les amandes concassées. Ajouter le skyr mélangé au miel et à la vanille, puis les fruits rouges.','🍰'),
   R('smoothie-choco','Smoothie choco-banane protéiné','col',3,[['lait',200],['banane',120],['skyr',100],['cacao',5]],'Mixer tous les ingrédients avec quelques glaçons.','🥤'),
   R('riz-sardines','Riz aux sardines, tomate & poivron','plat',20,[['sardine',100],['riz',70],['concassee',150],['poivron',100],['oignon',30]],'Cuire le riz. Faire revenir l’oignon et le poivron, ajouter la tomate 8 min, puis les sardines émiettées. Servir sur le riz.','🐟'),
+  R('crevettes-poelee','Crevettes sautées & poêlée de légumes au citron','plat',15,[['crevette',150],['poelee',220],['champignon',80],['oignon',30],['huile',5]],'Faire revenir l’oignon, ajouter la poêlée et les champignons, cuire 8 min. Ajouter les crevettes 3 min, jus de citron, poivre.','🦐'),
+  R('wok-crevettes','Wok de crevettes, brocoli & champignons','plat',15,[['crevette',150],['brocoli',180],['champignon',80],['soja',10],['huile',5]],'Saisir le brocoli et les champignons au wok 6 min. Ajouter les crevettes et la sauce soja, 3 min à feu vif.','🦐'),
+  R('papillote-colin','Papillote de colin, poireaux & carottes','plat',30,[['colin',170],['poireau',130],['carotte',100],['creme',15],['huile',5]],'Émincer poireaux et carottes, les répartir sur une feuille de papier cuisson, poser le poisson, crème, citron, sel, poivre. Fermer et cuire 20 min à 180 °C.','🐟'),
+  R('colin-gratine-epinards','Colin gratiné aux épinards','plat',30,[['colin',160],['epinard',200],['mozza',30],['creme',20]],'Étaler les épinards décongelés dans un plat, poser le poisson, napper de crème, couvrir de mozzarella. 20 min à 200 °C.','🐟'),
+  R('saumon-brocoli-yaourt','Saumon rôti, brocoli & sauce yaourt-citron','plat',25,[['saumon',120],['brocoli',220],['yaourt',60],['huile',3]],'Rôtir le saumon et le brocoli 15 min à 200 °C. Mélanger le yaourt avec citron, sel et ciboulette, napper.','🐟'),
+  R('saumon-epinards-creme','Saumon aux épinards à la crème légère','plat',20,[['saumon',120],['epinard',220],['creme',25],['oignon',20]],'Faire revenir l’oignon, ajouter les épinards et la crème, 5 min. Poêler le saumon 8 min et le poser dessus.','🐟'),
+  R('poulet-farci-epinards','Poulet farci épinards-feta & haricots verts','plat',30,[['poulet',160],['epinard',100],['feta',30],['haricotvert',160],['huile',5]],'Ouvrir le blanc de poulet en poche, farcir d’épinards et de feta, fermer avec un pic. Dorer puis cuire 15 min à 180 °C. Servir avec les haricots verts.','🍗'),
+  R('poulet-champignons-creme','Poulet aux champignons à la crème légère','plat',25,[['poulet',150],['champignon',180],['creme',30],['oignon',30]],'Dorer le poulet en morceaux. Ajouter oignon et champignons, 8 min, puis la crème, 3 min.','🍗'),
+  R('poulet-tandoori-chou','Poulet tandoori au yaourt & chou-fleur rôti','plat',35,[['poulet',150],['chou',220],['yaourt',70],['huile',5]],'Mariner le poulet dans le yaourt avec épices tandoori. Rôtir poulet et bouquets de chou-fleur 25 min à 200 °C.','🍗'),
+  R('dinde-moutarde-chou','Dinde à la moutarde & chou-fleur','plat',30,[['dinde',150],['chou',220],['oignon',30],['creme',20]],'Cuire le chou-fleur à la vapeur 10 min. Dorer la dinde avec l’oignon, ajouter la moutarde et la crème, 3 min. Servir ensemble.','🍗'),
+  R('boulettes-dinde-tomate','Boulettes de dinde, sauce tomate & poêlée de légumes','plat',30,[['dinde',150],['concassee',120],['poelee',180],['oignon',30]],'Former des boulettes avec la dinde hachée finement, les dorer. Ajouter l’oignon, la tomate et la poêlée, mijoter 15 min.','🍅'),
+  R('oeufs-cocotte-epinards','Œufs cocotte épinards & jambon','plat',20,[['oeuf',120],['epinard',180],['jambon',40],['creme',20]],'Garnir deux ramequins d’épinards, de jambon en dés et d’un peu de crème, casser un œuf dessus. 10 min au four à 200 °C.','🍳'),
+  R('frittata-chevre','Frittata de légumes au chèvre','plat',25,[['oeuf',150],['poelee',180],['chevre',25],['oignon',30]],'Faire revenir oignon et légumes, verser les œufs battus, ajouter le chèvre en rondelles. Cuire 8 min à feu doux, puis 3 min sous le gril.','🍳'),
+  R('tofu-cacahuete','Tofu sauté aux légumes & cacahuètes','plat',20,[['tofu',150],['poelee',200],['cacahuete',10],['soja',10]],'Dorer le tofu en cubes, ajouter les légumes 6 min. Délayer le beurre de cacahuète avec la sauce soja et un peu d’eau, napper.','🥜'),
+  R('curry-tofu-chou','Curry de tofu, chou-fleur & carottes, sauce yaourt','plat',30,[['tofu',150],['chou',150],['carotte',90],['yaourt',50],['oignon',30],['huile',5]],'Faire revenir l’oignon avec le curry, ajouter tofu, chou-fleur et carottes, un verre d’eau, 15 min. Hors du feu, ajouter le yaourt.','🍛'),
+  R('porc-endives','Filet mignon à la moutarde & endives braisées','plat',30,[['porc',150],['endive',200],['creme',20],['oignon',20]],'Braiser les endives avec l’oignon 15 min. Dorer le porc en tranches, ajouter moutarde et crème, 3 min.','🥩'),
+  R('veau-champignons','Sauté de veau aux champignons & haricots verts','plat',35,[['veau',150],['champignon',150],['haricotvert',150],['creme',20],['oignon',30]],'Dorer le veau avec l’oignon, ajouter les champignons et un peu d’eau, mijoter 20 min. Crème en fin de cuisson. Servir avec les haricots verts.','🥩'),
+  R('maquereau-poelee','Maquereau grillé & poêlée de légumes','plat',20,[['maquereau',140],['poelee',200],['huile',3]],'Griller les filets côté peau 4 min puis 2 min de l’autre côté. Réchauffer la poêlée à la poêle, citron.','🐟'),
+  R('salade-sardines-endives','Salade de sardines, endives & œuf dur','plat',15,[['sardine',110],['endive',150],['oeuf',60],['salade',50],['yaourt',40]],'Émietter les sardines sur les endives et la salade, ajouter l’œuf dur en quartiers. Sauce : yaourt, moutarde, citron.','🥗'),
+  R('lapin-champignons','Lapin aux champignons & haricots verts','plat',40,[['lapin',170],['champignon',150],['haricotvert',150],['oignon',30],['creme',20]],'Dorer le lapin avec l’oignon, ajouter champignons et un verre d’eau, mijoter 30 min. Crème en fin de cuisson. Haricots verts à la vapeur.','🐇'),
+  R('gratin-courgettes-thon','Gratin de courgettes au thon','plat',30,[['thon',120],['courgette',250],['mozza',30],['concassee',80]],'Poêler les courgettes en rondelles. Dans un plat : courgettes, thon émietté, tomate, mozzarella. 15 min à 200 °C.','🥒'),
+  R('brochettes-dinde-poivrons','Brochettes de dinde, poivrons & courgettes','plat',25,[['dinde',150],['poivron',120],['courgette',120],['huile',5]],'Enfiler dinde, poivron et courgette en alternance, huile, paprika. 12 min au four ou à la poêle grill.','🍢'),
+  R('crevettes-aubergines','Crevettes & aubergines au four, sauce tomate','plat',35,[['crevette',140],['aubergine',200],['concassee',100],['mozza',25]],'Rôtir les aubergines en dés 20 min à 200 °C. Ajouter tomate et crevettes, mozzarella, gratiner 8 min.','🍆'),
+  R('aubergines-farcies-boeuf','Aubergines farcies au bœuf & mozzarella','plat',45,[['boeuf',120],['aubergine',250],['concassee',80],['mozza',30],['oignon',30]],'Cuire les aubergines coupées en deux 20 min. Creuser, mélanger la chair avec le bœuf, l’oignon et la tomate, remplir, mozzarella, 15 min au four.','🍆'),
+  R('saumon-fenouil','Saumon en papillote, fenouil & carottes','plat',30,[['saumon',120],['fenouil',180],['carotte',80],['huile',3]],'Émincer fenouil et carottes, les poser avec le saumon sur du papier cuisson, citron, huile. Fermer, 20 min à 190 °C.','🐟'),
+  R('poulet-courge-feta','Poulet rôti, courge & feta','plat',40,[['poulet',150],['courge',220],['feta',25],['huile',5]],'Rôtir la courge en cubes 25 min à 200 °C avec le poulet. Parsemer de feta émiettée en fin de cuisson.','🎃'),
+  R('dinde-courge-epinards','Escalope de dinde, courge rôtie & épinards','plat',35,[['dinde',150],['courge',200],['epinard',120],['yaourt',40]],'Rôtir la courge 25 min à 200 °C. Poêler la dinde, réchauffer les épinards. Napper de yaourt à l’ail.','🎃'),
 ];
 const REC_BY = Object.fromEntries(RECIPES.map(r => [r.id, r]));
 const MEALS = [['pdj','Petit-déjeuner','☀️',.25],['dej','Déjeuner','🍽️',.35],['col','Collation','🍎',.10],['din','Dîner','🌙',.30]];
@@ -4545,7 +4593,12 @@ const FEC_GRP = ['fec', 'cereale', 'pain'];
    Appliqué à partir de la semaine FC_FROM (les courses de la semaine en cours étaient déjà faites). */
 const FC_FROM = '2026-W50';
 const FEC_CORE = { pdt:['pomme de terre','pommes de terre','tartiflette','gratin dauphinois','purée','hachis','frites','tortilla'], patate:['patate'], pates:['pâtes','spaghetti','lasagne','tagliatelle','penne','macaroni','coquillettes','carbonara','bolognaise','nouilles'], riz:['riz','risotto','paella'], semoule:['couscous','semoule','taboulé'], pain:['sandwich','croque','burger','tartine','bruschetta','bagnat','pain perdu'], tortilla:['wrap','tortillas','fajita','quesadilla','kebab','tacos','burrito','pizza tortilla'], farine:['crêpe','pizza','quiche','tarte'] };
-const fecCore = r => { const n = String(r.n).toLowerCase(); return new Set(r.ing.map(([f]) => f).filter(f => (FEC_CORE[f] || []).some(k => n.includes(k)))); };
+/* féculent en simple accompagnement (« Poulet, riz & brocoli », « Colin, pommes de terre & haricots verts ») : il s'enlève sans changer le plat, donc il n'est pas indispensable.
+   Restent indispensables les plats dont le féculent EST le plat (pâtes bolognaise, risotto, tortilla, gratin, bowl, salade de riz…). */
+const FEC_SIDE = { riz:'riz', semoule:'semoule', pdt:'(?:pommes? de terre|purée)', patate:'patate douce', pates:'pâtes' };
+const FEC_DISH = /^(salade|bowl|poke|wok|riz|pâtes|soupe|gratin|tortilla|hachis|couscous)/;
+const fecSide = (n, f) => !!FEC_SIDE[f] && !FEC_DISH.test(n) && new RegExp('(?:,|&|\\bet\\b)\\s*' + FEC_SIDE[f] + '(?![a-zà-ÿ])').test(n);
+const fecCore = r => { const n = String(r.n).toLowerCase(); return new Set(r.ing.map(([f]) => f).filter(f => (FEC_CORE[f] || []).some(k => n.includes(k)) && !fecSide(n, f))); };
 const OBJ = { perte:['Perte de poids','🔥'], maintien:['Maintien','⚖️'], muscle:['Prise de muscle','💪'], recompo:['Recomposition','🔄'] };
 const ACT = { 1.2:'Sédentaire (bureau, peu de marche)', 1.35:'Peu actif (marche, debout parfois)', 1.5:'Actif (métier physique, beaucoup debout)', 1.65:'Très actif (travail physique intense)' };
 
@@ -4713,7 +4766,7 @@ function roundG(f, g){
 // Ajuste les protéines du repas vers l'objectif : plus d'aliments protéinés, moins de féculents (calories gardées)
 const PROT_G = ['prot','laitier','lait','legumineuse'], CARB_G = ['fec','cereale','pain'];
 // portion maximale raisonnable par repas (g, poids cru / égoutté)
-const MAXG = { agneau:180, lapin:230, maquereau:170, porc:200, veau:200, poulet:200, dinde:200, boeuf:200, colin:250, saumon:180, thon:150, sardine:150, jambon:120, oeuf:240, tofu:250, poischiche:250, haricotrouge:250, lentille:100, riz:130, pates:140, semoule:130, avoine:100, pdt:500, patate:450 };
+const MAXG = { crevette:250, agneau:180, lapin:230, maquereau:170, porc:200, veau:200, poulet:200, dinde:200, boeuf:200, colin:250, saumon:180, thon:150, sardine:150, jambon:120, oeuf:240, tofu:250, poischiche:250, haricotrouge:250, lentille:100, riz:130, pates:140, semoule:130, avoine:100, pdt:500, patate:450 };
 // équilibre un repas : protéines (complément en dessert si besoin), puis lipides, puis glucides pour tomber sur les calories
 const FAT_G = ['gras','noix','fromage'];
 function macroFix(m, T, excl, side, meal){
@@ -4829,7 +4882,7 @@ function pickW(list, rnd, ctx){
 // valeurs d'une recette pour sa portion de base
 const recMac = r => r.ing.reduce((a, [f, g]) => FOODS[f] ? { k: a.k + FOODS[f].k * g / 100, p: a.p + FOODS[f].p * g / 100, g: a.g + FOODS[f].g * g / 100 } : a, { k: 0, p: 0, g: 0 });
 /* ---------- PRODUITS DE SAISON (France) : fruits et légumes frais, mois où on les trouve en saison ; surgelés, conserves et produits de garde toute l'année ---------- */
-const SEASON = { courgette: [6, 7, 8, 9], tomate: [6, 7, 8, 9], poivron: [7, 8, 9, 10], concombre: [5, 6, 7, 8, 9], chou: [9, 10, 11, 12, 1, 2, 3, 4], patate: [9, 10, 11, 12, 1, 2, 3], pomme: [8, 9, 10, 11, 12, 1, 2, 3, 4, 5], orange: [11, 12, 1, 2, 3, 4], kiwi: [11, 12, 1, 2, 3, 4], clementine: [11, 12, 1, 2], poire: [8, 9, 10, 11, 12, 1], poireau: [9, 10, 11, 12, 1, 2, 3, 4], endive: [10, 11, 12, 1, 2, 3, 4] };
+const SEASON = { aubergine: [6, 7, 8, 9, 10], fenouil: [10, 11, 12, 1, 2, 3, 4], courge: [9, 10, 11, 12, 1, 2, 3], courgette: [6, 7, 8, 9], tomate: [6, 7, 8, 9], poivron: [7, 8, 9, 10], concombre: [5, 6, 7, 8, 9], chou: [9, 10, 11, 12, 1, 2, 3, 4], patate: [9, 10, 11, 12, 1, 2, 3], pomme: [8, 9, 10, 11, 12, 1, 2, 3, 4, 5], orange: [11, 12, 1, 2, 3, 4], kiwi: [11, 12, 1, 2, 3, 4], clementine: [11, 12, 1, 2], poire: [8, 9, 10, 11, 12, 1], poireau: [9, 10, 11, 12, 1, 2, 3, 4], endive: [10, 11, 12, 1, 2, 3, 4] };
 const monthOfWk = wk => new Date(wkDates(wk)[3] + 'T12:00').getMonth() + 1;
 const seasonOk = (r, m) => r.ing.every(([f]) => !SEASON[f] || SEASON[f].includes(m));
 const seasonal = (L, m) => { const S = L.filter(r => seasonOk(r, m)); return S.length ? S : L; };
@@ -4869,15 +4922,15 @@ function genPlan(wk, keep, from){
     });
     days.push(day);
   }
-  return { days, commun: foyer.commun, v: 2, season: 1, rv: RECIPES.length, batch: BT ? 1 : 0, fc: 1 };
+  return { days, commun: foyer.commun, v: 2, season: 1, rv: RECIPES.length, batch: BT ? 1 : 0, fc: 2 };
 }
-const PROT_LIM = { poulet: 2, boeuf: 2, maquereau: 1 }, mainProt = r => (r.ing.find(([f]) => FOODS[f] && FOODS[f].grp === 'prot') || [''])[0];
+const PROT_LIM = { poulet: 2, boeuf: 2, maquereau: 1, oeuf: 2, jambon: 2 }, mainProt = r => (r.ing.find(([f]) => FOODS[f] && FOODS[f].grp === 'prot') || [''])[0];
 const protOk = (r, cnt) => !PROT_LIM[mainProt(r)] || (cnt[mainProt(r)] || 0) < PROT_LIM[mainProt(r)];
 const ridOf = (plan, d, meal, pid) => { const v = plan.days[d][meal]; return typeof v === 'string' ? v : v && v[pid]; };
 function planOf(wk){
   if (!foyer.plans[wk] || foyer.plans[wk].commun !== foyer.commun){ planBuild(wk); Object.keys(foyer.plans).sort().slice(0, -4).forEach(k => delete foyer.plans[k]); saveFoyer(); }
   // semaine pas encore commencée, menu créé avant l'arrivée de nouvelles recettes : on le refait pour en profiter
-  if (wk > curWk() && ((foyer.plans[wk].rv || 0) < RECIPES.length || (wk >= FC_FROM && !foyer.plans[wk].fc))){ planBuild(wk); saveFoyer(); } /* fc : menu fait avec la règle des féculents du soir */
+  if (wk > curWk() && ((foyer.plans[wk].rv || 0) < RECIPES.length || (wk >= FC_FROM && (foyer.plans[wk].fc || 0) < 2))){ planBuild(wk); saveFoyer(); } /* fc : menu fait avec la règle des féculents du soir (2 = féculent d'accompagnement séparable, plus de choix le soir) */
   // menu créé avant les produits de saison : les jours à venir (à partir de demain) sont refaits s'ils contiennent un produit hors saison
   const P0 = foyer.plans[wk];
   if (!P0.season && wk === curWk() && foyer.plans){ const from = todayIdx() + 1, mo = monthOfWk(wk), R0 = Object.fromEntries(RECIPES.map(r => [r.id, r]));
@@ -4890,7 +4943,7 @@ function dayPortions(pid, d, wk){ const plan = planOf(wk), dn = dessertOn(ctxOf(
 /* ============================================================
    BUDGET — prix moyens en supermarché (€ par kg, poids acheté), modifiables avec les prix de son magasin
    ============================================================ */
-const PRICE = { agneau:16, lapin:12, maquereau:10, farine:1.5, beurre:9, sucre:1.3, creme:5, mascarpone:9, biscuit:8, frites:3, pizza:6, fondu:14, lardons:11, merguez:11, charcuterie:22, veau:22, porc:13, sarrasin:4, chevre:14, avocat:6, poireau:2.5, endive:3, kiwi:4, clementine:3, poire:3, compote:3.5, chocolat:12, cacao:12, oeuf:6, poulet:13, dinde:12, boeuf:13, jambon:14, thon:14, sardine:11, colin:11, saumon:20, tofu:9, riz:2.2, pates:2.5, semoule:2.2, pdt:1.5, patate:3, pain:4.5, tortilla:5, galette:11, avoine:2.2,
+const PRICE = { crevette:16, aubergine:3.5, fenouil:3.5, courge:2.2, agneau:16, lapin:12, maquereau:10, farine:1.5, beurre:9, sucre:1.3, creme:5, mascarpone:9, biscuit:8, frites:3, pizza:6, fondu:14, lardons:11, merguez:11, charcuterie:22, veau:22, porc:13, sarrasin:4, chevre:14, avocat:6, poireau:2.5, endive:3, kiwi:4, clementine:3, poire:3, compote:3.5, chocolat:12, cacao:12, oeuf:6, poulet:13, dinde:12, boeuf:13, jambon:14, thon:14, sardine:11, colin:11, saumon:20, tofu:9, riz:2.2, pates:2.5, semoule:2.2, pdt:1.5, patate:3, pain:4.5, tortilla:5, galette:11, avoine:2.2,
   lentille:3.5, poischiche:3.5, haricotrouge:3.5, brocoli:3.2, haricotvert:2.8, poelee:3, epinard:2.8, courgette:2.8, carotte:1.6, tomate:3.2, poivron:4.5, champignon:5, chou:3, concombre:2.5, salade:4, oignon:2,
   concassee:2.5, banane:2, pomme:2.6, orange:2.5, fruitrouge:7, fblanc:2.6, skyr:4.5, yaourt:2.5, lait:1.1, emmental:11, mozza:9, feta:12, huile:9, cacahuete:9, amande:16, miel:13, soja:7 };
 const STORES = { moyen:['Prix moyens',1], promo:['Promos et discount (−15 %)',.85], leclerc:['Leclerc',.95], inter:['Intermarché',.98], superu:['Super U',.99], carrefour:['Carrefour',1], auchan:['Auchan',.97], lidl:['Lidl',.85], aldi:['Aldi',.84] };
@@ -5210,7 +5263,7 @@ function mealCard(x, st, date, ox){
   if (!x.por) return `<article class="ex meal"><div class="row1"><span class="emo">${ico}</span><div class="name"><b>${lbl}</b><span class="sub muted">Aucune recette compatible</span></div></div></article>`;
   const p = x.por, okd = st === 'ok', other2 = st && st.items, skip = st === 'skip';
   return `<article class="ex meal ${okd || other2 ? 'done' : ''}">
-    <div class="row1"><button class="emo" data-act="recette" data-meal="${x.meal}" aria-label="Voir la recette">${p.r.e}</button>
+    <div class="row1"><button class="emo" data-act="recette" data-meal="${x.meal}" aria-label="Voir la recette">${p.r.e}${phImg(p.r)}</button>
       <button class="name" data-act="recette" data-meal="${x.meal}"><b>${favOf()[p.r.id] ? '❤️ ' : ''}${esc(p.r.n)}</b><span class="sub"><span class="mlbl">${ico} ${lbl}</span><span class="sr">${kc(p.m.k)} kcal · P ${Math.round(p.m.p)} · G ${Math.round(p.m.g)} · L ${Math.round(p.m.l)} g · ≈ ${eur(costOf(p.ing))}</span>${x.shared ? '<span class="mus" style="--c:#fb923c">👫 En commun</span>' : ''}</span></button>
       <button class="check" data-act="mok" data-meal="${x.meal}" aria-label="${okd ? 'Annuler' : 'Mangé comme prévu'}" aria-pressed="${okd}">✓</button></div>
     ${sameDish(x, ox) ? duoTable(x, ox) : `${ox && ox.por && !ox.away ? `<p class="dt-lead" style="--c1:${profile.a1}">🍽️ Ta portion</p>` : ''}<div class="ingr">${p.ing.map(([f, g]) => `<button class="ig" data-act="swap" data-meal="${x.meal}" data-f="${f}"><b>${qty(f, g)}</b> ${esc(FOODS[f].n.toLowerCase())}${CUIT[f] ? ` <small class="cuit">cru · ≈ ${cuitG(f, g)} g cuit</small>` : ''}${f === p.side || isDs(p, f) ? ` <small class="cuit">${x.meal === 'col' ? 'en plus' : 'en dessert'}</small>` : ''}</button>`).join('')}</div>${isMix(p) ? `<p class="plate-tip">🍲 <b>Plat mélangé</b> : ton assiette cuite ≈ <b>${kc(plateG(p))} g</b>${plateSide(p) ? `, plus ${esc(plateSide(p))} à côté` : ''}. Pèse-la une fois servie.</p>` : ''}`}
@@ -5239,7 +5292,7 @@ function sheetRecette(meal){
   // l'autre profil : même plat → les deux portions côte à côte ; sinon une ligne pour dire ce qu'il mange
   const op = otherProfile(); let ox = null; try{ ox = op ? Object.assign(dayPortions(op.id, nutDay, wk).find(z => z.meal === meal) || {}, { op }) : null; }catch(e){ ox = null; }
   const duo = sameDish({ por: p, meal, away: false }, ox), B = duo ? ox.por : null;
-  openSheet(`<h2>${p.r.e} ${esc(p.r.n)}</h2>
+  openSheet(`${recHero(p.r)}<h2>${esc(p.r.n)}</h2>
     ${duo ? `<div class="three"><div><b>${kc(p.m.k)} · ${kc(B.m.k)}</b><small>kcal ${esc(profile.nom)} · ${esc(op.nom)}</small></div><div><b>${Math.round(p.m.p)} · ${Math.round(B.m.p)} g</b><small>Protéines</small></div>${recTimeCell(p.r)}</div>
     <div class="box">${duoTable({ por: p, meal }, ox, true)}</div>` : `<div class="three"><div><b>${kc(p.m.k)}</b><small>kcal</small></div><div><b>${Math.round(p.m.p)} g</b><small>Protéines</small></div>${recTimeCell(p.r)}</div>
     ${ox && op ? (ox.away ? `<p class="duo-por" style="--c2:${op.a1}">🧳 <b>${esc(op.nom)}</b> n’est pas à la maison : seule ta portion est à préparer.</p>` : ox.por ? `<p class="duo-por" style="--c2:${op.a1}">🍽️ <b>${esc(op.nom)}</b> mange autre chose : ${ox.por.r.e} ${esc(ox.por.r.n)}</p>` : '') : ''}`}
@@ -5271,7 +5324,7 @@ function changeMeal(meal){
   const type = meal === 'pdj' || meal === 'col' ? meal : 'plat', ex = shared ? PROFILES.map(p => exclOf(ctxOf(p.id))) : [exclOf(ctxOf(profile.id))];
   const L = seasonal(RECIPES.filter(r => r.type === type && r.id !== cur && recipeOk(r, ex) && !banOf()[r.id]), monthOfWk(wk)).sort((a, b) => (favOf()[b.id] ? 1 : 0) - (favOf()[a.id] ? 1 : 0));
   openSheet(`<h2>Choisir un autre plat</h2>${shared ? '<p class="muted" style="font-size:13px;margin-bottom:8px">👫 Repas en commun : le changement vaut pour vous deux.</p>' : ''}
-    <div>${L.map(r => { const k2 = kcalOf(r.ing); return `<button class="libit" data-rid="${r.id}"><span class="emo">${r.e}</span><span class="t"><b>${favOf()[r.id] ? '❤️ ' : ''}${esc(r.n)}</b><small>${r.min} min · base ${kc(k2)} kcal</small></span><span class="plus">＋</span></button>`; }).join('')}</div>`);
+    <div>${L.map(r => { const k2 = kcalOf(r.ing); return `<button class="libit" data-rid="${r.id}"><span class="emo">${r.e}${phImg(r)}</span><span class="t"><b>${favOf()[r.id] ? '❤️ ' : ''}${esc(r.n)}</b><small>${r.min} min · base ${kc(k2)} kcal</small></span><span class="plus">＋</span></button>`; }).join('')}</div>`);
   $('#sheet').querySelectorAll('[data-rid]').forEach(b => b.onclick = () => { const v = plan.days[nutDay][meal]; let n2 = 0; if (typeof v === 'string'){ if (plan.batch && nutDay < 6){ for (let d2 = todayIdx(); d2 < 6; d2++) ['dej', 'din'].forEach(m2 => { if (plan.days[d2][m2] === v && !(d2 === nutDay && m2 === meal)){ plan.days[d2][m2] = b.dataset.rid; n2++; } }); } plan.days[nutDay][meal] = b.dataset.rid; } else v[profile.id] = b.dataset.rid; saveFoyer(); closeSheet(); viewNutrition(); toast(n2 ? '🔄 Plat changé (aussi l’autre jour où il revient, batch oblige)' : '🔄 Plat changé'); });
 }
 function sheetOther(meal){
@@ -5420,7 +5473,7 @@ function sheetRecNext(d, meal){
   const wk = wkShift(curWk(), 1), rid = ridOf(planOf(wk), d, meal, profile.id), p = portion(rid, profile.id, meal, d, wk); if (!p) return;
   const op = otherProfile(); let o = null; try{ const x = op ? dayPortions(op.id, d, wk).find(z => z.meal === meal) : null; o = x && x.por && x.por.r.id === p.r.id && !x.away ? x.por : null; }catch(e){ o = null; }
   const ml = (MEALS.find(m => m[0] === meal) || [])[1] || '';
-  openSheet(`<h2>${p.r.e} ${esc(p.r.n)}</h2><p class="muted" style="font-size:13px;margin-bottom:10px">${esc(DAY_NAMES[d])} ${fmtD(wkDates(wk)[d])} · ${esc(ml)}</p>
+  openSheet(`${recHero(p.r)}<h2>${esc(p.r.n)}</h2><p class="muted" style="font-size:13px;margin-bottom:10px">${esc(DAY_NAMES[d])} ${fmtD(wkDates(wk)[d])} · ${esc(ml)}</p>
     <div class="three"><div><b>${kc(p.m.k)}${o ? ' · ' + kc(o.m.k) : ''}</b><small>kcal${o ? ` ${esc(profile.nom)} · ${esc(op.nom)}` : ''}</small></div><div><b>${Math.round(p.m.p)}${o ? ' · ' + Math.round(o.m.p) : ''} g</b><small>Protéines</small></div>${recTimeCell(p.r)}</div>
     <div class="box"><h4>🛒 Ta portion</h4><p class="ring-l">${p.ing.map(([f, g]) => `${foodIco(f)} ${qty(f, g)}${FOODS[f].unit ? '' : ' ' + esc(FOODS[f].n.toLowerCase())}${cuitTxt(f, g)}${f === p.side || isDs(p, f) ? (meal === 'col' ? ' (en plus)' : ' (dessert)') : ''}`).join('\n')}</p></div>
     ${o ? `<div class="box"><h4>🛒 Portion de ${esc(op.nom)}</h4><p class="ring-l">${o.ing.map(([f, g]) => `${foodIco(f)} ${qty(f, g)}${FOODS[f].unit ? '' : ' ' + esc(FOODS[f].n.toLowerCase())}${cuitTxt(f, g)}${f === o.side || isDs(o, f) ? ' (dessert)' : ''}`).join('\n')}</p></div>` : ''}
@@ -5873,7 +5926,7 @@ function tabSessCard(di){
 }
 /* ---------- SÉANCE COMPLÈTE GUIDÉE (Tabata ou HIIT) : échauffement → corps de séance → abdos → étirements, sans rien toucher ---------- */
 const FULL_COOL = ['Étirement du psoas', 'Étirement des ischios', 'Étirement des pectoraux au mur', 'Posture de l’enfant'];
-const FULL_WARM = ['Jumping jacks', 'World’s greatest stretch', 'Rotation thoracique (open book)'];
+const FULL_WARM = ['Jumping jacks', 'Cercles de hanches', 'Balancés de jambes']; /* mobilité debout, sans passer par le sol : l’échauffement ne se coupe pas */
 function fullPlan(di){
   const L = (data['day' + di] || []).filter(e => e && !isSkip(e)), hiit = isHiitDay(di), T = L.filter(e => e.tab);
   if (!hiit && !T.length) return null;
@@ -5931,7 +5984,7 @@ function tabataRun(){
 function beaFitOnce(){
   if (profile.id !== 'bea' || (coach && coach.beaFit)) return;
   const old = (coach && coach.prevMuscu) || { data: clone(data), titles: clone(titles), prog: prog ? clone(prog) : null }, niv = (prog && prog.niv) || 'inter';
-  const warm = () => [exFromLib('Jumping jacks', { ph: 'warm', s: 1, r: '60 s' }), exFromLib('World’s greatest stretch', { ph: 'warm', s: 1 }), exFromLib('Rotation thoracique (open book)', { ph: 'warm', s: 1 })];
+  const warm = () => [exFromLib('Jumping jacks', { ph: 'warm', s: 1, r: '60 s' }), exFromLib('Cercles de hanches', { ph: 'warm', s: 1 }), exFromLib('Balancés de jambes', { ph: 'warm', s: 1 })];
   const cool = () => [exFromLib('Étirement du psoas', { ph: 'cool', s: 1 }), exFromLib('Étirement des ischios', { ph: 'cool', s: 1 }), exFromLib('Posture de l’enfant', { ph: 'cool', s: 1 })];
   data = {}; titles = {};
   [[0, 'jambes'], [2, 'cardio'], [4, 'haut']].forEach(([d, pk]) => { const W = warm(), T = tabataSession(pk, curWk() + d, new Set(W.map(e => e.n)), 6), L = [...W, ...T];
@@ -6714,7 +6767,7 @@ function barBox(e){
    SÉANCE GUIDÉE PLEIN ÉCRAN + VOIX
    ============================================================ */
 let G = null, wakeLock = null;
-function speak(t){ if (!settings.voice || !window.speechSynthesis) return; try{ const u = new SpeechSynthesisUtterance(t.replace(/×/g, 'fois').replace(/kg/g, 'kilos')); u.lang = 'fr-FR'; u.rate = 1.02; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} }
+function speak(t){ if (!settings.voice || !window.speechSynthesis) return; try{ const u = new SpeechSynthesisUtterance(t.replace(/×/g, 'fois').replace(/kg/g, 'kilos')); u.lang = 'fr-FR'; u.rate = 1.02; u.onend = u.onerror = mixAudio; mixAudio(); speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} } /* iPhone : on redemande « se mélanger à la musique » avant et après chaque phrase, sinon la voix coupe Spotify */
 const nextIdx = (k, from) => { const L = data[k] || []; for (let i = from; i < L.length; i++) if (!(done[k] || [])[i] && !isSkip(L[i])) return i; for (let i = 0; i < from; i++) if (!(done[k] || [])[i] && !isSkip(L[i])) return i; return -1; };
 function startGuide(skipWarm){
   const k = 'day' + todayIdx(); currentDay = todayIdx();
@@ -8465,7 +8518,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 168;
+const APP_VERSION = 173;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
