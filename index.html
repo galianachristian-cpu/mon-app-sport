@@ -700,6 +700,12 @@ button.chip{cursor:pointer}
 .guide{position:fixed;inset:0;z-index:150;background:radial-gradient(800px 500px at 50% -10%,color-mix(in srgb,var(--a2) 22%,transparent),transparent 60%),var(--bg);display:none;flex-direction:column;padding:calc(12px + var(--sat,env(safe-area-inset-top))) 18px calc(18px + var(--safe-b));overflow-y:auto}
 .guide.show{display:flex}
 .g-top{display:flex;align-items:center;gap:10px}
+.g-prog{display:flex;gap:4px;margin:12px 2px 0}.g-prog i{flex:1;height:6px;border-radius:4px;background:var(--line)}.g-prog i.on{background:var(--grad)}.g-prog i.cur{background:var(--text);opacity:.85}.g-prog i.lat{background:color-mix(in srgb,var(--a1) 30%,var(--line))}
+.g-in{animation:gIn .35s ease-out}@keyframes gIn{from{opacity:0;transform:translateX(40px) scale(.97)}to{opacity:1;transform:none}}
+.g-later{display:block;margin:12px auto 0;background:none;border:0;color:var(--muted);font-size:14px;font-weight:700;padding:8px 14px}
+.sgo-btn{display:flex;align-items:center;gap:14px;width:100%;margin-top:12px;padding:18px 20px;border-radius:22px;background:var(--grad);color:#0b0f19;text-align:left;box-shadow:0 12px 30px color-mix(in srgb,var(--a1) 30%,transparent)}
+.sgo-btn .sgo-i{font-size:30px;line-height:1}.sgo-btn b{display:block;font-size:20px;font-weight:900}.sgo-btn small{display:block;font-size:13px;font-weight:700;opacity:.8;margin-top:2px}
+@media (prefers-reduced-motion:reduce){.g-in{animation:none}}
 .g-top button{width:42px;height:42px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:18px}
 .g-top div{text-align:center}.g-top b{display:block;font-size:15px}.g-top small{color:var(--muted);font-size:11.5px}
 .g-ex{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:10px}
@@ -2059,6 +2065,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [174, [['▶️', 'Séance : un exercice à la fois', 'gros bouton « Commencer la séance » (ou « Reprendre ») en haut : l’exercice en plein écran, il passe tout seul au suivant quand les séries sont faites, avec une barre de progression ; « ⏳ Machine prise ? Le faire plus tard » le garde pour la fin']]],
   [173, [['🗼', 'Pile de la Multigym dans « Mon matériel »', 'machines et poulies de la caserne : les charges proposées et les boutons − / + sautent de 5 en 5 kg, de 5 à 80 kg, comme sur la pile ; modifiable dans Profil → Mon matériel']]],
   [172, [['📸', 'Recettes plus belles', 'chaque recette a maintenant une grande bannière colorée avec son émoji, le temps et le type de plat ; les vignettes et la bannière afficheront la photo du plat dès qu’elle sera ajoutée']]],
   [171, [['🍽️', '27 nouveaux dîners sans féculents', 'crevettes, papillotes de colin ou de saumon, poulet farci, poulet-courge, boulettes de dinde, frittata, tofu-cacahuètes, veau aux champignons, lapin, aubergines farcies, gratin de courgettes au thon… ; nouveaux produits : crevettes, aubergine, fenouil, courge ; les menus des semaines à venir sont refaits avec plus de choix']]],
@@ -2499,12 +2506,13 @@ function viewSeance(){
     </div>
     <div class="ring">${ring(list.length ? nDone / list.length : 0, 86, 9, 'r1')}<div class="v">${nDone}/${list.length}<small>${nDone === list.length && list.length ? 'Bravo ! 🎉' : 'faits'}</small></div></div>
   </section>
+  ${currentDay === todayIdx() ? sgoBtn(k, list) : ''}
   ${!storyOn && list.length > 1 ? stripRow(k, list) : ''}
   ${fullCard(currentDay)}${hiitSessCard(currentDay)}${tabSessCard(currentDay)}
   ${hOn('mus') && !isHiitDay(currentDay) ? dayMusCard(k, list) : ''}
   ${adaptBanner(k)}
   ${currentDay === todayIdx() && venueCan(k) ? `<div class="seg small" style="margin-top:12px"><button class="${venueOn(k) ? '' : 'on'}" data-x="venue" data-v="0">🏠 Maison</button><button class="${venueOn(k) ? 'on' : ''}" data-x="venue" data-v="1">🚒 Caserne</button></div>` : ''}
-  ${currentDay === todayIdx() && list.length ? `<div class="row" style="margin-top:12px">${fullPlan(currentDay) ? '' : `<button class="btn ${isHiitDay(currentDay) ? '' : 'pri'}" data-act="guide" style="flex:1">${isHiitDay(currentDay) ? '📋 Version libre, à cocher' : '▶️ Séance guidée'}</button>${!sessStarted(k) ? '<button class="btn" data-x="warmnow">🔥 Échauffement</button>' : ''}`}<button class="btn" data-act="forme">${fm ? fm.ico + ' Forme' : '🩺 Ma forme'}</button>${other && other.p ? `<button class="btn" data-x="duo" aria-label="Séance en duo avec ${esc(other.p.nom)}">👫 Duo</button>` : ''}<button class="btn" data-x="short">⏱️ ${shortOn ? '~' + mins + ' min' : 'Peu de temps'}</button></div>` : ''}
+  ${currentDay === todayIdx() && list.length ? `<div class="row" style="margin-top:12px">${fullPlan(currentDay) ? '' : `${isHiitDay(currentDay) ? '<button class="btn" data-act="guide" style="flex:1">📋 Version libre, à cocher</button>' : ''}${!sessStarted(k) ? '<button class="btn" data-x="warmnow">🔥 Échauffement</button>' : ''}`}<button class="btn" data-act="forme">${fm ? fm.ico + ' Forme' : '🩺 Ma forme'}</button>${other && other.p ? `<button class="btn" data-x="duo" aria-label="Séance en duo avec ${esc(other.p.nom)}">👫 Duo</button>` : ''}<button class="btn" data-x="short">⏱️ ${shortOn ? '~' + mins + ' min' : 'Peu de temps'}</button></div>` : ''}
   ${currentDay === todayIdx() && shortOn ? `<div class="advice up" style="margin-top:10px"><span>⏱️ <b>Séance courte (~${mins} min)</b> · exercices principaux gardés, isolation en super-séries 🔗</span><button class="btn sm" data-x="shortoff">Annuler</button></div>` : ''}
   ${currentDay === todayIdx() && list.length ? fatigueCard() : ''}
   ${fm && fm.id !== 'ok' ? `<div class="advice ${fm.id === 'top' ? 'up' : ''}" style="margin-top:10px"><span>${fm.ico} <b>${fm.t}</b> · ${fm.d}</span>${fm.id === 'light' ? '<button class="btn sm" data-x="lightoff">Arrêter</button>' : ''}</div>` : ''}
@@ -6769,10 +6777,26 @@ function barBox(e){
 let G = null, wakeLock = null;
 function speak(t){ if (!settings.voice || !window.speechSynthesis) return; try{ const u = new SpeechSynthesisUtterance(t.replace(/×/g, 'fois').replace(/kg/g, 'kilos')); u.lang = 'fr-FR'; u.rate = 1.02; u.onend = u.onerror = mixAudio; mixAudio(); speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} } /* iPhone : on redemande « se mélanger à la musique » avant et après chaque phrase, sinon la voix coupe Spotify */
 const nextIdx = (k, from) => { const L = data[k] || []; for (let i = from; i < L.length; i++) if (!(done[k] || [])[i] && !isSkip(L[i])) return i; for (let i = 0; i < from; i++) if (!(done[k] || [])[i] && !isSkip(L[i])) return i; return -1; };
-function startGuide(skipWarm){
+/* gros bouton « Commencer / Reprendre la séance » : ouvre la séance guidée (un exercice à la fois, en plein écran) */
+function sgoBtn(k, list){
+  if (!list.length || fullPlan(currentDay) || isHiitDay(currentDay)) return '';
+  const act = list.map((x, j) => j).filter(j => !isSkip(list[j])), dn = done[k] || [], nd = act.filter(j => dn[j]).length;
+  if (!act.length || nd === act.length) return '';
+  const i = openIdx(k), e = list[i]; if (!e) return '';
+  const pos = act.indexOf(i) + 1, go = nd > 0 || sessStarted(k);
+  return `<button class="sgo-btn" data-act="guide" data-i="${i}"><span class="sgo-i">▶️</span><span style="flex:1;min-width:0"><b>${go ? 'Reprendre la séance' : 'Commencer la séance'}</b><small>${go ? `${esc(e.n)} · exercice ${pos} sur ${act.length}` : `${act.length} exercices, un à la fois, en plein écran`}</small></span></button>`;
+}
+/* exercice suivant de la séance guidée : on garde pour la fin ceux mis « plus tard » */
+function guideNext(k, from){
+  const L = data[k] || [], dn = done[k] || [], lat = (G && G.later) || [], ok = j => !dn[j] && !isSkip(L[j]);
+  for (let n = 0; n < L.length; n++){ const j = (from + n) % L.length; if (ok(j) && !lat.includes(j)) return j; }
+  const j = lat.find(ok); if (j != null){ G.later = lat.filter(x => x !== j); return j; }
+  return -1;
+}
+function startGuide(skipWarm, at){
   const k = 'day' + todayIdx(); currentDay = todayIdx();
   if (!(data[k] || []).length) return toast('Pas de séance prévue aujourd’hui.');
-  const go2 = () => { const i = nextIdx(k, 0); if (i < 0) return toast('Tout est déjà fait aujourd’hui 💪'); G = { k, i, phase:'work' }; $('#guide').classList.add('show'); document.body.style.overflow = 'hidden'; try{ navigator.wakeLock && navigator.wakeLock.request('screen').then(l => wakeLock = l).catch(() => {}); }catch(e){} announceEx(); guideRender(); };
+  const go2 = () => { const L0 = data[k] || [], i = at != null && L0[at] && !(done[k] || [])[at] && !isSkip(L0[at]) ? at : nextIdx(k, 0); if (i < 0) return toast('Tout est déjà fait aujourd’hui 💪'); G = { k, i, phase:'work', later: [] }; $('#guide').classList.add('show'); document.body.style.overflow = 'hidden'; try{ navigator.wakeLock && navigator.wakeLock.request('screen').then(l => wakeLock = l).catch(() => {}); }catch(e){} announceEx(); guideRender(); };
   const go3 = () => (!skipWarm && settings.warm !== false && !sessStarted(k)) ? sheetWarm(go2) : go2();
   if (!formeOf()) sheetForme(go3); else go3();
 }
@@ -6798,12 +6822,14 @@ function guideRender(){
     const big = (f, v, d, u) => `<div class="g-step"><button data-g="adj" data-f="${f}" data-d="${-d}" aria-label="moins">−</button><div><b>${v != null ? fr(v) : '–'}</b><small>${u}</small></div><button data-g="adj" data-f="${f}" data-d="${d}" aria-label="plus">+</button></div>`;
     const inputs = t === 'f' ? big('w', w, 2.5, 'kg') + big('r', r, 1, 'reps') : t === 'p' ? big('r', r, 1, 'reps') : t === 'k' ? big('r', r, 1, 'calories') : t === 's' ? big('r', r, 5, 'secondes') : big('r', num(lg.r) ?? topReps(e.r), 5, 'minutes') + big('w', num(lg.w), .5, 'km') + big('k', num(lg.k), 10, 'kcal');
     // écran épuré : la démonstration en grand et l'essentiel (pas de conseils écrits)
-    body = `<div class="g-ex"><div class="g-emo pkg g-big">${exVis(e)}</div><h2>${esc(e.n)}</h2>${lvlBtns(e, 'data-g')}
+    const anim = G.shown !== G.i ? ' g-in' : ''; G.shown = G.i;
+    body = `<div class="g-ex${anim}"><div class="g-emo pkg g-big">${exVis(e)}</div><h2>${esc(e.n)}</h2>${lvlBtns(e, 'data-g')}
       ${t !== 'c' ? `<div class="g-sets">${Array.from({ length: tot }, (_, j) => `<span class="${j < S.length ? 'on' : j === S.length ? 'cur' : ''}">${j < S.length ? (t === 'f' ? fr(num(S[j].w) || 0) + '×' + S[j].r : S[j].r) : j + 1}</span>`).join('')}</div><p class="g-lbl">Série ${n} sur ${tot}</p>` : ''}
       <div class="g-inputs">${inputs}</div>${t === 'f' ? loadHelp(e, w, S.length) : ''}</div>
-      ${t === 's' ? `<button class="g-main" data-g="timer">▶️ Lancer ${fr(r)} s</button>` : `<button class="g-main" data-g="done">✓ ${t === 'c' ? 'Terminé' : 'Série faite'}</button>`}`;
+      ${t === 's' ? `<button class="g-main" data-g="timer">▶️ Lancer ${fr(r)} s</button>` : `<button class="g-main" data-g="done">✓ ${t === 'c' ? 'Terminé' : 'Série faite'}</button>`}
+      ${S.length === 0 && left > 1 ? '<button class="g-later" data-g="later">⏳ Machine prise ? Le faire plus tard</button>' : ''}`;
   }
-  $('#guide').innerHTML = `<div class="g-top"><button data-g="prev" aria-label="Exercice précédent">‹</button><div><b>${pos}/${all}</b><small>${left} restant${left > 1 ? 's' : ''}</small></div><button data-g="next" aria-label="Exercice suivant">›</button><span class="spacer"></span><button data-g="voice" aria-label="Voix">${settings.voice ? '🔊' : '🔇'}</button><button data-g="close" aria-label="Quitter">✕</button></div>${body}`;
+  $('#guide').innerHTML = `<div class="g-top"><button data-g="prev" aria-label="Exercice précédent">‹</button><div><b>${pos}/${all}</b><small>${left} restant${left > 1 ? 's' : ''}</small></div><button data-g="next" aria-label="Exercice suivant">›</button><span class="spacer"></span><button data-g="voice" aria-label="Voix">${settings.voice ? '🔊' : '🔇'}</button><button data-g="close" aria-label="Quitter">✕</button></div><div class="g-prog" aria-hidden="true">${L.map((x, j) => isSkip(x) ? '' : `<i class="${(done[G.k] || [])[j] ? 'on' : j === G.i ? 'cur' : (G.later || []).includes(j) ? 'lat' : ''}"></i>`).join('')}</div>${body}`;
 }
 function guideAction(a, b){
   if (!G) return;
@@ -6813,6 +6839,8 @@ function guideAction(a, b){
   if (a === 'voice'){ settings.voice = !settings.voice; safeSet('mp_settings', settings); return guideRender(); }
   if (a === 'prev' || a === 'next'){ const L = data[k]; let j = i; do { j = (j + (a === 'next' ? 1 : L.length - 1)) % L.length; } while (isSkip(L[j]) && j !== i); G.i = j; G.phase = 'work'; announceEx(); return guideRender(); }
   if (a === 'adj'){ if (!logs[key]) logs[key] = { w:'', r:'' }; const f = b.dataset.f, base = num(logs[key][f]) ?? (f === 'w' ? sugW(e) : f === 'k' ? kcalEst(e, num(logs[key].r)) : typ(e) === 'k' ? sugK(e) : topReps(e.r)) ?? 0; logs[key][f] = String(+Math.max(0, f === 'w' && availW(e) ? snapW(e, base, +b.dataset.d) ?? base : base + +b.dataset.d).toFixed(2)); save(); return guideRender(); }
+  if (a === 'later'){ const j = guideNext(k, i + 1); if (j < 0 || j === i) return toast('C’est le dernier exercice qui reste');
+    G.later = [...(G.later || []).filter(x => x !== i), i]; G.i = j; G.phase = 'work'; toast(`⏳ ${e.n} : à la fin de la séance`); announceEx(); return guideRender(); }
   if (a === 'plus'){ addTime(15); return; }
   if (a === 'skip'){ resetTimer(); G.feel = null; G.phase = 'work'; announceEx(); return guideRender(); }
   if (a === 'timer'){ G.newEx = false; G.phase = 'timer'; startTimer(num((logs[key] || {}).r) ?? topReps(e.r), e.n + ' · série ' + (setsOf(k, i).length + 1)); speak('Go'); G.phase = 'rest'; G.timerSet = true; return guideRender(); }
@@ -6828,7 +6856,7 @@ function afterSet(){
   if (!G) return;
   const k = G.k, i = G.i, e = data[k][i], fin = (done[k] || [])[i];
   if (!data[k].some((x, j) => !(done[k] || [])[j] && !isSkip(x))){ speak('Séance terminée, bravo !'); closeGuide(); return; }
-  if (fin){ const j = nextIdx(k, i + 1); G.i = j; }
+  if (fin){ const j = guideNext(k, i + 1); G.i = j; }
   G.newEx = !!fin;
   if (!T.run) startTimer(fin && e.ph === 'warm' ? 20 : settings.preset, 'Repos');
   G.phase = 'rest'; G.said = false; speak(fin ? `Bien joué. Repos ${Math.round(T.total)} secondes, puis ${data[k][G.i].n}` : `Repos ${Math.round(T.total)} secondes`);
@@ -8331,7 +8359,7 @@ document.addEventListener('click', e => {
     case 'title': sheetTitle(+b.dataset.day); break;
     case 'bilan': sheetBilan(k, false); break;
     case 'coach': sheetCoach(); break;
-    case 'guide': startGuide(); break;
+    case 'guide': startGuide(false, b && b.dataset.i != null ? +b.dataset.i : null); break;
     case 'forme': sheetForme(); break;
     case 'pdf': printProgram(); break;
     case 'install': if (installEvt){ installEvt.prompt(); installEvt = null; } break;
@@ -8518,7 +8546,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 173;
+const APP_VERSION = 174;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
