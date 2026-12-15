@@ -700,6 +700,10 @@ button.chip{cursor:pointer}
 .guide{position:fixed;inset:0;z-index:150;background:radial-gradient(800px 500px at 50% -10%,color-mix(in srgb,var(--a2) 22%,transparent),transparent 60%),var(--bg);display:none;flex-direction:column;padding:calc(12px + var(--sat,env(safe-area-inset-top))) 18px calc(18px + var(--safe-b));overflow-y:auto}
 .guide.show{display:flex}
 .g-top{display:flex;align-items:center;gap:10px}
+.fpl-l{display:flex;flex-direction:column;gap:8px}.fpl-g{font-size:12.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin:6px 2px 0}
+.fpl-i{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line)}.fpl-i .v{width:52px;height:52px;flex:none;border-radius:12px;overflow:hidden;background:#fff;display:grid;place-items:center;font-size:26px}.fpl-i .v img,.fpl-i .v svg{width:100%;height:100%;object-fit:contain}
+.fpl-i .t{flex:1;min-width:0}.fpl-i .t b{display:block;font-size:15.5px}.fpl-i .t small{color:var(--muted);font-size:13px}.fpl-i .ok{font-size:20px;font-weight:900;color:var(--a1)}.fpl-i.dn{opacity:.85}
+.fpl-raw{margin-top:14px}.fpl-raw>summary{cursor:pointer;padding:12px 4px;color:var(--muted);font-weight:700;font-size:14px}
 .g-prog{display:flex;gap:4px;margin:12px 2px 0}.g-prog i{flex:1;height:6px;border-radius:4px;background:var(--line)}.g-prog i.on{background:var(--grad)}.g-prog i.cur{background:var(--text);opacity:.85}.g-prog i.lat{background:color-mix(in srgb,var(--a1) 30%,var(--line))}
 .g-in{animation:gIn .35s ease-out}@keyframes gIn{from{opacity:0;transform:translateX(40px) scale(.97)}to{opacity:1;transform:none}}
 .g-later{display:block;margin:12px auto 0;background:none;border:0;color:var(--muted);font-size:14px;font-weight:700;padding:8px 14px}
@@ -792,6 +796,7 @@ textarea.inp{width:100%;resize:vertical;font:inherit;line-height:1.4}
 .itv,.duov{display:flex;flex-direction:column;flex:1;min-height:100%}
 .duov .g-ex{justify-content:center}
 .itmain{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+.hfx-cnt{margin:8px auto 2px;text-align:center}.hfx-cnt b{display:block;font-size:17px;font-weight:900}.hfx-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:8px}.hfx-dots i{width:13px;height:13px;border-radius:50%;background:var(--line)}.hfx-dots i.on{background:var(--grad)}.hfx-dots i.cur{background:var(--text)}
 .itmain small{font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);font-size:13px}
 .itmain h2{font-size:30px;letter-spacing:-.5px;max-width:92%}
 .itmain>b{font-size:min(30vw,150px);font-weight:900;letter-spacing:-4px;font-variant-numeric:tabular-nums;line-height:1}
@@ -2065,6 +2070,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [176, [['⚡', 'HIIT : le compteur d’efforts', 'pendant le HIIT guidé : « Effort 3 sur 8 · encore 5 » avec une pastille par effort, aussi pendant les repos et les abdos'], ['📋', 'Jour HIIT : la vraie liste', 'l’écran Séance montre les exercices que la séance guidée fait vraiment, puis « Ce que tu as fait » à la fin ; l’ancienne liste reste dans « Modifier les machines »']]],
   [175, [['🏋️', 'Multigym de la caserne complète', 'presse pectoraux, butterfly (pec deck), leg curl assis et crunch à la poulie peuvent maintenant être proposés, avec des charges de 5 en 5 kg ; ils arrivent dans les séances au fil des changements du lundi ou avec « Remplacer »']]],
   [174, [['▶️', 'Séance : un exercice à la fois', 'gros bouton « Commencer la séance » (ou « Reprendre ») en haut : l’exercice en plein écran, il passe tout seul au suivant quand les séries sont faites, avec une barre de progression ; « ⏳ Machine prise ? Le faire plus tard » le garde pour la fin']]],
   [173, [['🗼', 'Pile de la Multigym dans « Mon matériel »', 'machines et poulies de la caserne : les charges proposées et les boutons − / + sautent de 5 en 5 kg, de 5 à 80 kg, comme sur la pile ; modifiable dans Profil → Mon matériel']]],
@@ -2481,6 +2487,7 @@ function viewSeance(){
   const k = 'day' + currentDay, list = data[k] || [], dn = done[k] || [];
   const nDone = list.filter((x, i) => dn[i] || isSkip(x)).length, fm = modeToday();
   const totalSets = list.reduce((a, e) => a + (typ(e) === 'c' || isSkip(e) ? 0 : effS(e)), 0);
+  const fpH = (() => { try{ const P = fullPlan(currentDay); return P && P.hiit ? P : null; }catch(e){ return null; } })();
   const hiitD = isHiitDay(currentDay) ? (() => { try{ const S = hiitSeq(hiitOfDay(currentDay), settings.hiitLvl ?? 1); return Math.round((S.reduce((a, x) => a + x.s, 0) + 10) / 60); }catch(e){ return null; } })() : null;
   const mins = hiitD || estMin(list), shortOn = list.some(e => e.cutD === today() || (e.cutS && e.cutS.d === today()) || e.ssD === today());
   const muscles = [...new Set(list.map(e => e.m))];
@@ -2494,7 +2501,7 @@ function viewSeance(){
   ${progFixCard()}
   ${currentDay === todayIdx() ? p12MedCard() : ''}
   ${todayIdx() >= 5 && currentDay === todayIdx() ? nextWeekCard() : ''}
-  ${storyOn ? storyRow(k, list) : ''}
+  ${storyOn && !fpH ? storyRow(k, list) : ''}
   <div class="days">${DAY_SHORT.map((d, i) => { const l = data['day'+i] || [], f = l.length && l.every((_, j) => (done['day'+i] || [])[j]);
     return `<button class="day ${i === currentDay ? 'on' : ''} ${i === todayIdx() ? 'today' : ''} ${f ? 'full' : ''}" data-day="${i}"><b>${d}</b><span>${esc(dayTitle(i))}</span></button>`; }).join('')}</div>
   ${currentDay < todayIdx() && list.length && nDone < list.length ? `<div class="advice up" style="margin-top:10px"><span>📅 <b>Séance de ${DAY_NAMES[currentDay].toLowerCase()} oubliée ?</b> Coche ce que tu as fait : ce sera enregistré au ${fmtD(dayDate(k))}, avec tes charges et tes calories.</span></div>` : ''}
@@ -2508,7 +2515,7 @@ function viewSeance(){
     <div class="ring">${ring(list.length ? nDone / list.length : 0, 86, 9, 'r1')}<div class="v">${nDone}/${list.length}<small>${nDone === list.length && list.length ? 'Bravo ! 🎉' : 'faits'}</small></div></div>
   </section>
   ${currentDay === todayIdx() ? sgoBtn(k, list) : ''}
-  ${!storyOn && list.length > 1 ? stripRow(k, list) : ''}
+  ${!storyOn && !fpH && list.length > 1 ? stripRow(k, list) : ''}
   ${fullCard(currentDay)}${hiitSessCard(currentDay)}${tabSessCard(currentDay)}
   ${hOn('mus') && !isHiitDay(currentDay) ? dayMusCard(k, list) : ''}
   ${adaptBanner(k)}
@@ -2519,7 +2526,7 @@ function viewSeance(){
   ${fm && fm.id !== 'ok' ? `<div class="advice ${fm.id === 'top' ? 'up' : ''}" style="margin-top:10px"><span>${fm.ico} <b>${fm.t}</b> · ${fm.d}</span>${fm.id === 'light' ? '<button class="btn sm" data-x="lightoff">Arrêter</button>' : ''}</div>` : ''}
   ${homeCfg().low ? '' : social}
   ${s && s.end ? `<div class="row" style="margin-top:12px"><button class="btn" data-act="bilan" style="flex:1">🏁 Bilan</button>${coach && coach.noEtir ? '' : '<button class="btn pri" data-x="stretch" data-z="auto" style="flex:1">🧘 Étirements (5 min)</button>'}</div>` : ''}
-  <div class="list">${list.length ? list.map((e, i) => exCard(k, e, i)).join('') : `<div class="empty"><div class="e">😴</div><b>Jour de repos ?</b><p>Ajoute un exercice pour ce jour si tu veux t’entraîner.</p><button class="btn pri" data-x="wwopen" style="margin-top:10px">📅 Faire le WOD de la semaine</button></div>`}</div>
+  ${fpH ? fplList(currentDay, fpH) : ''}<${fpH ? 'details class="fpl-raw"><summary>⚙️ Modifier les machines et les exercices à éviter</summary><div' : 'div'} class="list">${list.length ? list.map((e, i) => exCard(k, e, i)).join('') : `<div class="empty"><div class="e">😴</div><b>Jour de repos ?</b><p>Ajoute un exercice pour ce jour si tu veux t’entraîner.</p><button class="btn pri" data-x="wwopen" style="margin-top:10px">📅 Faire le WOD de la semaine</button></div>`}</div>${fpH ? '</details>' : ''}
   <div class="row" style="margin-top:14px"><button class="add" data-act="add" style="margin:0;flex:1">➕ Ajouter</button><button class="add" data-act="lib" style="margin:0;flex:1">📚 Bibliothèque</button></div>
   ${homeCfg().low ? social : ''}
   <button class="homecfg" data-x="homecfg">⚙️ Personnaliser l’accueil</button>
@@ -2530,6 +2537,17 @@ function viewSeance(){
 // séance commencée aujourd'hui ? (une série notée ou un exercice coché)
 function sessStarted(k){ const L = data[k] || []; return L.some((_, i) => (done[k] || [])[i] || setsOf(k, i).length) || !!(sess[k] && sess[k].start && ymd(new Date(sess[k].start)) === today()); }
 const exInfo = e => typ(e) === 'c' ? esc(e.r) : `${effS(e)} × ${esc(e.r)}${typ(e) === 'f' && sugW(e) ? ' · ' + fr(sugW(e)) + ' kg' : ''}`;
+/* jour HIIT guidé : la liste montre les exercices que la séance guidée fait vraiment (la liste « modifiable » sert à choisir les machines) */
+function fplList(di, P){
+  const k = 'day' + di, all = (data[k] || []).length && (data[k] || []).every((e, i) => (done[k] || [])[i] || isSkip(e));
+  const ph = x => /^Échauffement/.test(x.l) ? '🔥 Échauffement' : /^Abdos/.test(x.l) ? '🧱 Abdos' : /^Étirement/.test(x.l) ? '🧘 Étirements' : '⚡ HIIT', G = [];
+  P.S.filter(x => x.k === 'work' && x.nm).forEach(x => { const g = ph(x); let grp = G.find(y => y.g === g); if (!grp) G.push(grp = { g, L: [] });
+    let it = grp.L.find(y => y.n === x.nm); if (!it) grp.L.push(it = { n: x.nm, c: 0, s: [] }); it.c++; it.s.push(x.s); });
+  const calm = P.S.find(x => /^Retour au calme · marche/.test(x.l));
+  const dur = x => x >= 60 ? Math.round(x / 60) + ' min' : x + ' s';
+  const info = it => { const u = [...new Set(it.s)]; return it.c === 1 ? dur(it.s[0]) : u.length === 1 ? `${it.c} × ${u[0]} s` : `${it.c} efforts de ${Math.min(...u)} à ${Math.max(...u)} s`; };
+  return `<h3 class="sec">${all ? '✅ Ce que tu as fait' : '📋 Au programme de la séance guidée'}</h3><div class="fpl-l">${G.map(g => `<p class="fpl-g">${g.g}</p>${g.L.map(it => `<div class="fpl-i${all ? ' dn' : ''}"><span class="v">${LIB_BY[it.n] ? exVis(LIB_BY[it.n], true) : '⚡'}</span><span class="t"><b>${esc(it.n)}</b><small>${info(it)}</small></span>${all ? '<span class="ok">✓</span>' : ''}</div>`).join('')}`).join('')}${calm ? `<p class="fpl-g">🚶 Retour au calme</p><div class="fpl-i${all ? ' dn' : ''}"><span class="v">🚶</span><span class="t"><b>Marche et respiration</b><small>${dur(calm.s)}</small></span>${all ? '<span class="ok">✓</span>' : ''}</div>` : ''}</div>`;
+}
 // ③ aperçu de la séance du jour : grandes cartes animées
 function storyRow(k, L){
   const dn = done[k] || [], nx = openIdx(k), mins = estMin(L);
@@ -5958,7 +5976,7 @@ function fullPlan(di){
   else tabSeq(T.map(e => e.n), S, 'Tabata');
   // 3. abdos : 3 tours de 40 s / 20 s
   if (A.length){ S.push({ k: 'rest', l: 'Respire, on passe aux abdos', s: 45, next: A[0] });
-    for (let t = 1; t <= 3; t++) A.forEach((n, j) => { S.push({ k: 'work', l: `Abdos · ${n}`, nm: n, s: 40, tour: t, n: 3 }); if (!(t === 3 && j === A.length - 1)) S.push({ k: 'rest', l: 'Repos', s: 20, next: A[(j + 1) % A.length] }); }); }
+    for (let t = 1; t <= 3; t++) A.forEach((n, j) => { const ri = (t - 1) * A.length + j + 1, rn = 3 * A.length; S.push({ k: 'work', l: `Abdos · ${n}`, nm: n, s: 40, tour: t, n: 3, ri, rn }); if (!(t === 3 && j === A.length - 1)) S.push({ k: 'rest', l: 'Repos', s: 20, next: A[(j + 1) % A.length], ri, rn }); }); }
   // 4. retour au calme : marche, puis étirements (40 s chacun) si la personne en veut
   if (calm) S.push(Object.assign({}, calm, C.length ? { next: C[0] } : {}));
   if (C.length) S.push({ k: 'rest', l: 'Retour au calme · on s’étire', s: 15, next: C[0] });
@@ -6430,9 +6448,11 @@ function hiitOfDay(di, wkT){
 function hiitSeq(H, l){
   const S = [], m0 = hiitEx('@1'); S.push({ k: 'work', l: `Échauffement · ${m0} tranquille`, nm: m0, s: [240, 180, 180][l] });
   const Bk = H.B.map(b => ({ b, n: b.ws ? b.ws[l].length : b.n[l], ex: b.ex.map(hiitEx) })).filter(x => x.n > 0);
-  Bk.forEach((x, bi) => { const { b, n, ex } = x; S.push({ k: 'rest', l: bi ? 'Pause' : 'Prépare-toi pour le bloc', s: bi ? (Bk[bi - 1].b.p || 60) : 15, next: ex[0] });
-    for (let t = 1; t <= n; t++) ex.forEach((e, j) => { const w = b.ws ? b.ws[l][t - 1] : b.w, r = b.ws ? w : b.r, last = t === n && j === ex.length - 1;
-      S.push({ k: 'work', l: e, nm: e, s: w, tour: t, n }); if (!last && r) S.push({ k: 'rest', l: 'Repos', s: r, tour: t, n, next: ex[(j + 1) % ex.length] }); }); });
+  /* ri / rn : numéro de l'effort dans le bloc et nombre total d'efforts du bloc (affiché « effort 3 sur 8 · encore 5 ») ; bi / bn : bloc */
+  Bk.forEach((x, bi) => { const { b, n, ex } = x, rn = n * ex.length, bn = Bk.length; let ri = 0;
+    S.push({ k: 'rest', l: bi ? 'Pause' : 'Prépare-toi pour le bloc', s: bi ? (Bk[bi - 1].b.p || 60) : 15, next: ex[0], ri: 0, rn, bi: bi + 1, bn });
+    for (let t = 1; t <= n; t++) ex.forEach((e, j) => { const w = b.ws ? b.ws[l][t - 1] : b.w, r = b.ws ? w : b.r, last = t === n && j === ex.length - 1; ri++;
+      S.push({ k: 'work', l: e, nm: e, s: w, tour: t, n, ri, rn, bi: bi + 1, bn }); if (!last && r) S.push({ k: 'rest', l: 'Repos', s: r, tour: t, n, next: ex[(j + 1) % ex.length], ri, rn, bi: bi + 1, bn }); }); });
   S.push({ k: 'rest', l: 'Retour au calme · marche et respire', s: 120 });
   return S;
 }
@@ -7489,10 +7509,17 @@ function itTick(){
   if (t) t.textContent = fmtT(s.ft ? s.s - IT.left : IT.left); if (b) b.style.width = (100 - IT.left * 100 / s.s) + '%';
   const rem = $('#itRem'); if (rem) rem.textContent = fmtDur(IT.S.slice(IT.i + 1).reduce((a, x) => a + x.s, 0) + Math.max(0, IT.left));
 }
+/* compteur d'efforts du bloc en cours (HIIT, abdos) : « Effort 3 sur 8 · encore 5 » et une pastille par effort */
+function itCount(s){
+  if (!s || !s.rn || s.rn < 2) return '';
+  const fin = s.k === 'work' ? s.ri - 1 : s.ri, left = s.rn - fin - (s.k === 'work' ? 1 : 0);
+  const txt = s.k === 'work' ? `Effort ${s.ri} sur ${s.rn} · ${left ? `encore ${left} après celui-ci` : 'le dernier, à fond !'}` : `${s.ri ? `${s.ri} fait${s.ri > 1 ? 's' : ''} · ` : ''}encore ${s.rn - s.ri} effort${s.rn - s.ri > 1 ? 's' : ''}`;
+  return `<div class="hfx-cnt"><b>${s.bn > 1 ? `Bloc ${s.bi}/${s.bn} · ` : ''}${txt}</b>${s.rn <= 30 ? `<div class="hfx-dots">${Array.from({ length: s.rn }, (_, j) => `<i class="${j < fin ? 'on' : s.k === 'work' && j === fin ? 'cur' : ''}"></i>`).join('')}</div>` : ''}</div>`;
+}
 function itRender(){
   const s = IT.S[IT.i], nx = IT.S[IT.i + 1];
   openFull(`<div class="itv ${s.k}"><div class="g-top"><div><b>${IT.c.title ? esc(IT.c.title) : ITM[IT.c.mode][1] + ' ' + ITM[IT.c.mode][0]}</b><small>reste <span id="itRem">${fmtDur(IT.S.slice(IT.i).reduce((a, x) => a + x.s, 0))}</span></small></div><span class="spacer"></span><button data-x="itvoice" aria-label="Voix">${settings.voice ? '🔊' : '🔇'}</button><button data-x="itstop" aria-label="Arrêter">✕</button></div>
-    <div class="itmain"><small>${s.k === 'work' ? (s.tour ? (IT.c.mode === 'circuit' ? `Tour ${s.tour}/${s.n} · exercice ${s.ex}/${s.ne}` : `${IT.c.mode === 'emom' ? 'Minute' : 'Tour'} ${s.tour}/${s.n}`) : '') : s.k === 'rest' ? 'Récupère' : 'Ça commence'}</small>
+    <div class="itmain"><small>${s.k === 'work' ? (s.tour ? (IT.c.mode === 'circuit' ? `Tour ${s.tour}/${s.n} · exercice ${s.ex}/${s.ne}` : `${IT.c.mode === 'emom' ? 'Minute' : 'Tour'} ${s.tour}/${s.n}`) : '') : s.k === 'rest' ? 'Récupère' : 'Ça commence'}</small>${itCount(s)}
       ${s.nm && LIB_BY[s.nm] && s.k === 'work' ? `<div class="itvis">${exVis(LIB_BY[s.nm])}</div>` : s.k === 'rest' && s.next && LIB_BY[String(s.next).split(' · ')[0]] ? `<div class="itvis sm">${exVis(LIB_BY[String(s.next).split(' · ')[0]], true)}</div>` : ''}
       ${s.amrap || s.ft ? `<ul class="wodl">${s.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul><b id="itT">${fmtT(s.ft ? s.s - IT.left : IT.left)}</b><div class="bar"><i id="itB" style="width:0%"></i></div>
       <div class="itrounds"><span><b>${IT.rounds}</b>${s.ft ? ' / ' + s.n : ''} tour${IT.rounds > 1 ? 's' : ''}</span><button class="btn pri" data-x="itround">+1 tour</button>${IT.rounds ? '<button class="btn sm" data-x="itround" data-d="-1">−1</button>' : ''}</div>
@@ -8547,7 +8574,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 175;
+const APP_VERSION = 176;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
