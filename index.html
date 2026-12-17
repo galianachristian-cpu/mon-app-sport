@@ -2070,6 +2070,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [177, [['⚡', 'HIIT : le nombre d’efforts annoncé', 'sur la carte de la séance complète : « 10 × 15 s / 45 s », « 4 tours · 40 s / 20 s » ou « Pyramide · 7 efforts », selon le niveau choisi']]],
   [176, [['⚡', 'HIIT : le compteur d’efforts', 'pendant le HIIT guidé : « Effort 3 sur 8 · encore 5 » avec une pastille par effort, aussi pendant les repos et les abdos'], ['📋', 'Jour HIIT : la vraie liste', 'l’écran Séance montre les exercices que la séance guidée fait vraiment, puis « Ce que tu as fait » à la fin ; l’ancienne liste reste dans « Modifier les machines »']]],
   [175, [['🏋️', 'Multigym de la caserne complète', 'presse pectoraux, butterfly (pec deck), leg curl assis et crunch à la poulie peuvent maintenant être proposés, avec des charges de 5 en 5 kg ; ils arrivent dans les séances au fil des changements du lundi ou avec « Remplacer »']]],
   [174, [['▶️', 'Séance : un exercice à la fois', 'gros bouton « Commencer la séance » (ou « Reprendre ») en haut : l’exercice en plein écran, il passe tout seul au suivant quand les séries sont faites, avec une barre de progression ; « ⏳ Machine prise ? Le faire plus tard » le garde pour la fin']]],
@@ -5990,7 +5991,7 @@ function fullCard(di){
   const step = (ic, t, d) => `<div><b>${ic} ${t}</b><span>${d}</span></div>`;
   return `<section class="card hiitc" style="border-color:var(--a1)"><div class="hih"><span class="hii">🎧</span><div><small class="muted">Séance complète guidée · sans prise de tête</small><h3>${esc(P.name)}</h3></div><span class="chip">⏱️ ${P.min} min</span></div>
     <p class="muted" style="font-size:13px;margin:6px 0 10px">Un seul bouton : le minuteur te guide du début à la fin, avec la voix, les bips et l’animation de chaque exercice. Tu n’as rien à toucher.</p>
-    <div class="hib">${step('1.', 'Échauffement', esc(P.W.join(' → ')))}${step('2.', P.hiit ? (P.H.id === 'mix' ? `HIIT · ${P.H.B.length} blocs variés` : 'HIIT · ' + P.H.n) : `Tabata · ${P.T.length} blocs mixés de 4 min`, P.hiit ? P.H.B.map(b => `<span style="font-weight:800">${esc(hiitBT(b))}</span> : ${esc(b.ex.map(hiitEx).join(' / '))}`).join('<br>') : tabBlocks(P.T.map(e => e.n)).map((Q, j) => `<b>Bloc ${j + 1}</b> · ${esc(Q.join(' / '))}`).join('<br>'))}${P.A.length ? step('3.', 'Abdos · 3 tours de 40 s', esc(P.A.join(' + '))) : ''}${P.C.length ? step(P.A.length ? '4.' : '3.', 'Étirements', esc(P.C.join(' → '))) : step(P.A.length ? '4.' : '3.', 'Retour au calme', 'marche et respiration, 2 min')}</div>
+    <div class="hib">${step('1.', 'Échauffement', esc(P.W.join(' → ')))}${step('2.', P.hiit ? (P.H.id === 'mix' ? `HIIT · ${P.H.B.length} blocs variés` : 'HIIT · ' + P.H.n) : `Tabata · ${P.T.length} blocs mixés de 4 min`, P.hiit ? P.H.B.map(b => ({ b, n: b.ws ? b.ws[P.l].length : b.n[P.l] })).filter(x => x.n > 0).map(({ b, n }) => `<span style="font-weight:800">${b.ex.length > 1 ? `${n} tours · ` : b.ws ? '' : `${n} × `}${esc(hiitBT(b))}${b.ws ? ` · ${n} efforts` : ''}</span> : ${esc(b.ex.map(hiitEx).join(' / '))}`).join('<br>') : tabBlocks(P.T.map(e => e.n)).map((Q, j) => `<b>Bloc ${j + 1}</b> · ${esc(Q.join(' / '))}`).join('<br>'))}${P.A.length ? step('3.', 'Abdos · 3 tours de 40 s', esc(P.A.join(' + '))) : ''}${P.C.length ? step(P.A.length ? '4.' : '3.', 'Étirements', esc(P.C.join(' → '))) : step(P.A.length ? '4.' : '3.', 'Retour au calme', 'marche et respiration, 2 min')}</div>
     ${P.hiit ? `<div class="seg small" style="margin-top:10px">${LVL.map((x, i) => `<button class="${i === P.l ? 'on' : ''}" data-x="hiitlvl" data-l="${i}">${x}</button>`).join('')}</div>` : ''}
     ${di !== todayIdx() ? `<p class="his" style="text-align:center">▶️ Le bouton « Lancer ma séance complète » apparaîtra ${DAY_NAMES[di].toLowerCase()}, le jour de la séance.</p>` : all ? '<p class="his">✅ Séance faite, bravo !</p>' : `<button class="btn pri block" data-x="fullrun" style="margin-top:10px;padding:16px;font-size:17px">▶️ Lancer ma séance complète</button><button class="btn block" data-x="tvhelp" style="margin-top:8px">📺 La suivre sur la télé</button>`}</section>`;
 }
@@ -8574,7 +8575,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 176;
+const APP_VERSION = 177;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
