@@ -374,6 +374,12 @@ const check = (name, ok, detail) => { n++; if (ok) console.log('  ok  ' + name);
     EC.agenda = [{ t: 'Dentiste', s: d.getTime(), e: d.getTime() + 3600000, j: false }]; const h = ecAgendaHtml(); delete foyer.agenda; EC.agenda = null; return /Dentiste/.test(h) && /23:00/.test(h); }));
   check('défis à deux et bilan : aucun plantage', await e3.p.evaluate(() => { ecDuoCol(); ecBilanCol(); return true; }));
   check('réglage agenda : fenêtre et script', await e3.p.evaluate(() => { sheetAgenda(); const ok = /script\.google\.com/.test($('#sheet').textContent) && /doGet/.test(EC_AGENDA_SCRIPT); closeSheet(); return ok; }));
+  check('menus vers l’agenda « Menus » : jours à venir, repas et envoi', await e3.p.evaluate(async () => { const J = menuAgendaData(), td = ymd(new Date());
+    const ok1 = J.length >= 1 && J[0].date === td && J.every(j => j.date >= td) && J[0].repas.some(r => /Déjeuner : /.test(r.t)) && J[0].repas.every(r => /^\d\d:\d\d$/.test(r.h) && r.min > 0) && J[0].repas.some(r => /Chris : /.test(r.d));
+    const F = window.fetch, R = foyerReady; let sent = null; window.fetch = async (u, o) => { sent = JSON.parse(o.body); return { text: async () => '{"ok":true}' }; };
+    foyer.agenda = 'https://script.google.com/macros/s/abc/exec'; foyerReady = true; localStorage.removeItem('mp_menuSync');
+    try{ await menuAgendaSync(); const s1 = sent; sent = null; await menuAgendaSync(); return ok1 && s1 && s1.type === 'menus' && s1.jours.length === J.length && sent === null && /✓ Menus envoyés/.test(menuSyncInfo()) && /doPost/.test(EC_AGENDA_SCRIPT); }
+    finally { window.fetch = F; foyerReady = R; delete foyer.agenda; } }));
   check('recette pas à pas : étapes et minuteur détecté', await e3.p.evaluate(() => { const ok1 = ecStepMin('Cuire les pâtes 8 à 10 min.') === 10 && ecStepMin('Laisser reposer 5 minutes') === 5 && ecStepMin('Mélanger.') === 0;
     const b = $('#ecran [data-ec="rec"]'); if (!b) return false; ecStepView(b.dataset.d, b.dataset.meal, b.dataset.rid, 0); const ok2 = /Étape 1 sur/.test($('#ecRec').textContent) && !!$('#ecRec .ec-step'); ecCloseRec(); return ok1 && ok2; }));
   check('pesée : fenêtre et réglage ±', await e3.p.evaluate(() => { ecOpenWeigh('user1'); const v0 = $('#ecRec .ec-weigh b').textContent; $('#ecRec [data-w="0.1"]').click(); const v1 = $('#ecRec .ec-weigh b').textContent; ecCloseRec(); return v0 !== v1 && /88,1/.test(v1); }));
