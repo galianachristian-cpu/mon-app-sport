@@ -1928,7 +1928,7 @@ async function load(){
   beaFitOnce(); beaKcalOnce(); beaPompesOnce(); beaP12Once(); beaNut1500Once(); beaBanOnce(); beaKiwiOnce(); etirOff(); beaWeOnce(); beaAltOnce(); beaFatOnce(); beaP12Week(); { const kc2 = beaKcalCoach(); if (kc2) setTimeout(() => toast(kc2.to !== kc2.from ? `🍽️ Coach : ${kc2.from} → ${kc2.to} kcal par jour (${kc2.why})` : `🍽️ Coach : ${kc2.why}`), 2600); } absOnce(); animOnce(); rotateWeek(); repriseCheck();
   const adj = autoAdjust(); if (adj) setTimeout(() => toast(`🤖 Nutrition : ${adj.delta > 0 ? '+' : ''}${adj.delta} kcal/jour (${adj.why})`), 1500);
   if (badges == null) checkBadges(true);
-  loadOther(); loadFoyer().then(() => { budgetOnce(); batchOnce(); if (view === 'nutrition') render(); });
+  loadOther(); loadFoyer().then(() => { budgetOnce(); batchOnce(); if (view === 'nutrition') render(); setTimeout(menuAgendaSync, 3000); /* téléphone aussi : les menus partent vers l'agenda « Menus » une fois par jour, même sans la tablette */ });
   arcLoaded = false; arcLoad(profile.id).then(() => arcRun());
   setTimeout(() => autoBackup(), 5000);
 }
@@ -2070,6 +2070,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [179, [['🍽️', 'Menus envoyés aussi depuis le téléphone', 'plus besoin que la tablette soit allumée : en ouvrant l’app sur ton téléphone, les menus des jours à venir partent aussi dans l’agenda « Menus » (une fois par jour, ou dès qu’ils changent)']]],
   [178, [['🍽️', 'Vos menus dans l’agenda Google', 'avec l’agenda de la tablette configuré, les repas des jours à venir (plat, portions de chacun, dessert) sont copiés dans un agenda Google « Menus » : mets à jour le script une fois (Accueil → ⚙️ Personnaliser l’accueil → 📅 Agenda Google → étape 5)']]],
   [177, [['⚡', 'HIIT : le nombre d’efforts annoncé', 'sur la carte de la séance complète : « 10 × 15 s / 45 s », « 4 tours · 40 s / 20 s » ou « Pyramide · 7 efforts », selon le niveau choisi']]],
   [176, [['⚡', 'HIIT : le compteur d’efforts', 'pendant le HIIT guidé : « Effort 3 sur 8 · encore 5 » avec une pastille par effort, aussi pendant les repos et les abdos'], ['📋', 'Jour HIIT : la vraie liste', 'l’écran Séance montre les exercices que la séance guidée fait vraiment, puis « Ce que tu as fait » à la fin ; l’ancienne liste reste dans « Modifier les machines »']]],
@@ -7806,7 +7807,7 @@ function remCheck(){
   safeSet('mp_notif', sent);
 }
 setInterval(remCheck, 60000);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') remCheck(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible'){ remCheck(); if (typeof menuAgendaSync === 'function') menuAgendaSync(); } });
 function remIcs(){
   const base = makeIcs().split('\r\n'), endI = base.lastIndexOf('END:VCALENDAR'), r = remCfg(), stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''), p = x => String(x).padStart(2, '0');
   const day = off => { const d = new Date(); d.setDate(d.getDate() + off); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`; }, sun = (6 - todayIdx() + 7) % 7;
@@ -8576,7 +8577,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 178;
+const APP_VERSION = 179;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
