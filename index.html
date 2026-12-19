@@ -2070,6 +2070,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [178, [['🍽️', 'Vos menus dans l’agenda Google', 'avec l’agenda de la tablette configuré, les repas des jours à venir (plat, portions de chacun, dessert) sont copiés dans un agenda Google « Menus » : mets à jour le script une fois (Accueil → ⚙️ Personnaliser l’accueil → 📅 Agenda Google → étape 5)']]],
   [177, [['⚡', 'HIIT : le nombre d’efforts annoncé', 'sur la carte de la séance complète : « 10 × 15 s / 45 s », « 4 tours · 40 s / 20 s » ou « Pyramide · 7 efforts », selon le niveau choisi']]],
   [176, [['⚡', 'HIIT : le compteur d’efforts', 'pendant le HIIT guidé : « Effort 3 sur 8 · encore 5 » avec une pastille par effort, aussi pendant les repos et les abdos'], ['📋', 'Jour HIIT : la vraie liste', 'l’écran Séance montre les exercices que la séance guidée fait vraiment, puis « Ce que tu as fait » à la fin ; l’ancienne liste reste dans « Modifier les machines »']]],
   [175, [['🏋️', 'Multigym de la caserne complète', 'presse pectoraux, butterfly (pec deck), leg curl assis et crunch à la poulie peuvent maintenant être proposés, avec des charges de 5 en 5 kg ; ils arrivent dans les séances au fil des changements du lundi ou avec « Remplacer »']]],
@@ -5201,7 +5202,7 @@ function budgetOnce(){
 const foyerWaiting = () => { try{ return !!db && !foyerReady && !!(auth && auth.currentUser) && (!!foyer._off || !(foyer.plans && foyer.plans[curWk()])); }catch(e){ return false; } };
 function saveFoyer(){
   foyer._t = Date.now(); if (db && !foyerReady && auth && auth.currentUser) foyer._off = 1; safeSet('mp_foyer', foyer); clearTimeout(foyerTimer);
-  foyerTimer = setTimeout(async () => { if (!db || !foyerReady) return; delete foyer._off; try{ await DOC(FOYER_ID).set(Object.assign(fsEnc(clone(foyer)), { lastUpdated: firebase.firestore.FieldValue.serverTimestamp() })); }catch(e){} }, 700);
+  foyerTimer = setTimeout(async () => { if (!db || !foyerReady) return; delete foyer._off; try{ await DOC(FOYER_ID).set(Object.assign(fsEnc(clone(foyer)), { lastUpdated: firebase.firestore.FieldValue.serverTimestamp() })); menuAgendaSync(); }catch(e){} }, 700);
 }
 
 /* ============================================================
@@ -8575,7 +8576,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 177;
+const APP_VERSION = 178;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
@@ -8934,17 +8935,34 @@ const EC_AGENDA_SCRIPT = `function doGet(e) {
   var debut = new Date(); debut.setHours(0, 0, 0, 0);
   var fin = new Date(debut.getTime() + 2 * 86400000), out = [];
   CalendarApp.getAllCalendars().forEach(function (c) {
-    if (c.isHidden()) return;
+    if (c.isHidden() || c.getName() === 'Menus') return;
     c.getEvents(debut, fin).forEach(function (ev) {
       out.push({ t: ev.getTitle(), s: ev.getStartTime().getTime(), e: ev.getEndTime().getTime(), j: ev.isAllDayEvent(), c: c.getName() });
     });
   });
   out.sort(function (a, b) { return a.s - b.s; });
   return ContentService.createTextOutput(JSON.stringify({ ev: out })).setMimeType(ContentService.MimeType.JSON);
+}
+
+// Mon Programme envoie ici les menus : ils vont dans l'agenda « Menus » (créé tout seul la première fois)
+function doPost(e) {
+  var d = JSON.parse(e.postData.contents), rep = function (o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); };
+  if (!d || d.type !== 'menus' || !d.jours) return rep({ ok: false });
+  var cal = CalendarApp.getCalendarsByName('Menus')[0] || CalendarApp.createCalendar('Menus', { color: CalendarApp.Color.ORANGE });
+  d.jours.forEach(function (j) {
+    var p = j.date.split('-'), deb = new Date(+p[0], +p[1] - 1, +p[2]), fin = new Date(deb.getTime() + 86400000);
+    cal.getEvents(deb, fin).forEach(function (ev) { if (ev.getTag('mp') === '1') ev.deleteEvent(); });
+    j.repas.forEach(function (r) {
+      var h = r.h.split(':'), s = new Date(+p[0], +p[1] - 1, +p[2], +h[0], +h[1]), ev = cal.createEvent(r.t, s, new Date(s.getTime() + r.min * 60000), { description: r.d || '' });
+      ev.setTag('mp', '1'); ev.removeAllReminders();
+    });
+  });
+  return rep({ ok: true, n: d.jours.length, v: 2 });
 }`;
 const ecAgendaUrl = () => (foyer && typeof foyer.agenda === 'string' && /^https:\/\/script\.google(usercontent)?\.com\//.test(foyer.agenda)) ? foyer.agenda : '';
 async function ecAgendaLoad(force){
   const u = ecAgendaUrl(); if (!u){ EC.agenda = null; return; }
+  menuAgendaSync(); /* les menus partent dans l'agenda « Menus » (seulement s'ils ont changé ou une fois par jour) */
   if (!force && EC.agenda && Date.now() - EC.agendaAt < 15 * 60000) return;
   try{ const r = await Promise.race([fetch(u), new Promise((_, rej) => setTimeout(() => rej(new Error('délai dépassé')), 15000))]);
     if (!r.ok) throw new Error('réponse ' + r.status);
@@ -8953,6 +8971,44 @@ async function ecAgendaLoad(force){
     EC.agenda = j.ev.filter(x => x && x.t).slice(0, 40); EC.agendaAt = Date.now(); EC.agendaErr = false; ecRender(); }
   catch(e){ const was = EC.agendaErr; EC.agendaErr = (e && e.message) || 'erreur'; if (!EC.agenda || was !== EC.agendaErr) ecRender(); }
 }
+/* ---------- menus copiés dans l'agenda Google « Menus » (même script, doPost) : le brief du matin de Chris les lit ---------- */
+const MENU_H = { pdj: ['07:00', 30], dej: ['12:15', 45], col: ['16:30', 15], din: ['19:30', 45] };
+const menuNom = pid => pid === 'user1' ? 'Chris' : (PROFILES.find(p => p.id === pid) || { nom: pid }).nom;
+function menuDetail(rid, pid, meal, d, wk){
+  try{ const P = portion(rid, pid, meal, d, wk); if (!P) return '';
+    const L = P.ing.filter(([f, g]) => FOODS[f] && g > 0).map(([f, g]) => { const F = FOODS[f], nm = F.n.toLowerCase(); return F.unit && nm.startsWith(String(F.unit.u).toLowerCase().slice(0, 4)) ? qty(f, g) : `${qty(f, g)} ${nm}`; });
+    const ds = P.dr ? P.dr.n : P.dsf && FOODS[P.dsf] ? FOODS[P.dsf].n : '';
+    return `${menuNom(pid)} : ${L.join(', ')}${ds ? ` · dessert : ${ds.toLowerCase()}` : ''}`; }catch(e){ return ''; }
+}
+/* jours à venir de la semaine en cours et de la suivante (menus déjà faits seulement : on n'en fabrique pas ici) */
+function menuAgendaData(){
+  const wk0 = curWk(), today = ymd(new Date()), jours = [];
+  [wk0, wkShift(wk0, 1)].forEach(wk => { const plan = foyer && foyer.plans && foyer.plans[wk]; if (!plan || !plan.days) return; const D = wkDates(wk);
+    plan.days.forEach((day, d) => { if (!D[d] || D[d] < today) return; const repas = [];
+      MEALS.forEach(([meal, lab, ic]) => {
+        const per = PROFILES.map(p => ({ pid: p.id, rid: ridOf(plan, d, meal, p.id), away: isAway(p.id, d, meal, wk), off: meal === 'col' && dessertOn(ctxOf(p.id).nut) }));
+        const here = per.filter(x => x.rid && REC_BY[x.rid] && !x.away && !x.off); if (!here.length) return;
+        const noms = [...new Set(here.map(x => REC_BY[x.rid].n))], abs = per.filter(x => x.rid && x.away).map(x => menuNom(x.pid));
+        const t = `${ic} ${lab} : ${noms.length === 1 ? noms[0] : here.map(x => `${menuNom(x.pid)} ${REC_BY[x.rid].n}`).join(' · ')}${abs.length ? ` (sans ${abs.join(', ')})` : ''}`;
+        repas.push({ h: MENU_H[meal][0], min: MENU_H[meal][1], t, d: here.map(x => menuDetail(x.rid, x.pid, meal, d, wk)).filter(Boolean).join('\n') });
+      });
+      jours.push({ date: D[d], repas });
+    }); });
+  return jours;
+}
+let menuSyncBusy = false;
+async function menuAgendaSync(force){
+  const u = ecAgendaUrl(); if (!u || !foyerReady || menuSyncBusy) return;
+  let jours; try{ jours = menuAgendaData(); }catch(e){ return; } if (!jours.length) return;
+  const body = JSON.stringify({ type: 'menus', jours }), h = hashN(body) + ':' + ymd(new Date()), last = safeGet('mp_menuSync', {}) || {};
+  if (!force && last.h === h) return;
+  menuSyncBusy = true;
+  try{ const r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body }); const j = JSON.parse(await r.text());
+    if (!j || !j.ok) throw new Error('script à mettre à jour'); safeSet('mp_menuSync', { h, at: Date.now() }); }
+  catch(e){ safeSet('mp_menuSync', Object.assign({}, last, { err: (e && e.message && /mettre à jour/.test(e.message)) ? e.message : 'script à mettre à jour', errAt: Date.now() })); }
+  finally{ menuSyncBusy = false; }
+}
+function menuSyncInfo(){ const s = safeGet('mp_menuSync', {}) || {}; if (s.errAt && (!s.at || s.errAt > s.at)) return '⚠️ Menus pas encore envoyés à l’agenda : mets à jour le script (étape 5).'; if (s.at) return `✓ Menus envoyés dans l’agenda « Menus » le ${new Date(s.at).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}`; return ''; }
 function ecAgendaDay(off){
   const L = EC.agenda || [], d0 = new Date(); d0.setHours(0, 0, 0, 0); const a = d0.getTime() + off * 86400000, b = a + 86400000, now = Date.now();
   return L.filter(x => x.s < b && x.e > a && (off || x.j || x.e > now));
@@ -8976,7 +9032,9 @@ function sheetAgenda(){
       <li>Efface tout, colle le script (bouton ci-dessous), puis 💾 <b>Enregistrer</b>.</li>
       <li><b>Déployer → Nouveau déploiement</b> → type <b>Application Web</b> · Exécuter en tant que : <b>moi</b> · Accès : <b>Tout le monde</b> → <b>Déployer</b>, et autorise l’accès à l’agenda.</li>
       <li>Copie l’<b>URL de l’application Web</b> (elle finit par /exec) et colle-la ici.</li>
+      <li><b>Script déjà installé ?</b> Pour que les menus partent aussi dans un agenda Google « Menus » : ouvre ton projet sur script.google.com, remplace tout par le nouveau script (bouton ci-dessous), 💾 Enregistrer, puis <b>Déployer → Gérer les déploiements → ✏️ → Version : Nouvelle version → Déployer</b> et autorise. L’adresse ne change pas.</li>
     </ol>
+    ${menuSyncInfo() ? `<p style="font-size:13px;margin:6px 0">${esc(menuSyncInfo())}</p>` : ''}
     <p class="muted" style="font-size:12px">🔒 L’adresse est longue et secrète : ne la partage pas. Pour voir aussi l’agenda de Béa, qu’elle partage son agenda avec ton compte Google.</p>
     <button class="btn block" id="agCopy" style="margin-top:8px">📋 Copier le script</button>
     <input class="inp" id="agUrl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(u)}" style="width:100%;margin-top:10px" autocomplete="off">
