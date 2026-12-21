@@ -2070,6 +2070,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [181, [['🌙', 'Un peu de féculents le soir', 'à partir de la semaine prochaine, le dîner garde riz, pâtes ou pommes de terre en petite portion maîtrisée (moitié de la recette, déjà comptée dans tes calories), avec plus de légumes'], ['🐑', 'Agneau une semaine sur deux', 'plus d’agneau toutes les semaines : au plus un repas, et jamais deux semaines de suite']]],
   [180, [['🧊', 'Frigo, congélateur et placard', 'Nutrition → Courses ou Semaine → « 🧊 Frigo et placards » : note ce que vous avez (quantité, date limite si tu veux) ; chaque lundi, ce que les menus ont utilisé est retiré tout seul'], ['📷', 'Ranger en scannant', 'le scanner reconnaît l’aliment et la quantité du paquet, tu vérifies et c’est rangé'], ['🍳', 'Menus avec ce qu’on a', 'cette semaine ou la semaine prochaine : les recettes qui utilisent vos produits passent en priorité, d’abord ce qui est à finir vite'], ['🛒', 'Courses', 'la liste ne garde que ce qui manque, l’inventaire est déduit']]],
   [179, [['🍽️', 'Menus envoyés aussi depuis le téléphone', 'plus besoin que la tablette soit allumée : en ouvrant l’app sur ton téléphone, les menus des jours à venir partent aussi dans l’agenda « Menus » (une fois par jour, ou dès qu’ils changent)']]],
   [178, [['🍽️', 'Vos menus dans l’agenda Google', 'avec l’agenda de la tablette configuré, les repas des jours à venir (plat, portions de chacun, dessert) sont copiés dans un agenda Google « Menus » : mets à jour le script une fois (Accueil → ⚙️ Personnaliser l’accueil → 📅 Agenda Google → étape 5)']]],
@@ -4623,6 +4624,8 @@ const FEC_GRP = ['fec', 'cereale', 'pain'];
    il est gardé en petite portion au lieu d'être retiré, et les dîners proposés sont de préférence des plats où il s'enlève.
    Appliqué à partir de la semaine FC_FROM (les courses de la semaine en cours étaient déjà faites). */
 const FC_FROM = '2026-W50';
+/* à partir de FM_FROM (décision de décembre 2026) : le soir, féculents permis en portion maîtrisée (moitié de la recette, quantité fixe), plus aucun n'est retiré */
+const FM_FROM = '2026-W53';
 const FEC_CORE = { pdt:['pomme de terre','pommes de terre','tartiflette','gratin dauphinois','purée','hachis','frites','tortilla'], patate:['patate'], pates:['pâtes','spaghetti','lasagne','tagliatelle','penne','macaroni','coquillettes','carbonara','bolognaise','nouilles'], riz:['riz','risotto','paella'], semoule:['couscous','semoule','taboulé'], pain:['sandwich','croque','burger','tartine','bruschetta','bagnat','pain perdu'], tortilla:['wrap','tortillas','fajita','quesadilla','kebab','tacos','burrito','pizza tortilla'], farine:['crêpe','pizza','quiche','tarte'] };
 /* féculent en simple accompagnement (« Poulet, riz & brocoli », « Colin, pommes de terre & haricots verts ») : il s'enlève sans changer le plat, donc il n'est pas indispensable.
    Restent indispensables les plats dont le féculent EST le plat (pâtes bolognaise, risotto, tortilla, gratin, bowl, salade de riz…). */
@@ -4848,9 +4851,9 @@ function portion(rid, pid, meal, di, wk){
   });
   const share = mealShare(c.nut, meal);
   // pas de féculents le soir : on les retire et on les remplace par des légumes
-  let noFec = null, coreK = null;
+  let noFec = null, coreK = null, fecS = null;
   if (meal === 'din' && noFecSoir(c.nut) && ing.some(([f]) => FEC_GRP.includes(FOODS[f].grp))){
-    const core = String(wk || '') >= FC_FROM ? fecCore(r) : new Set(); coreK = core; /* féculent indispensable au plat : gardé, en demi-portion */
+    const fm = String(wk || '') >= FM_FROM, core = fm ? new Set([...r.ing, ...ing].map(([f]) => f).filter(f => FOODS[f] && FEC_GRP.includes(FOODS[f].grp))) : String(wk || '') >= FC_FROM ? fecCore(r) : new Set(); coreK = core; if (fm) fecS = [...core].filter(f => ing.some(([x]) => x === f)); /* féculent indispensable au plat : gardé, en demi-portion ; depuis FM_FROM tous les féculents le sont */
     noFec = ing.filter(([f]) => FEC_GRP.includes(FOODS[f].grp) && !core.has(f)).map(([f]) => f);
     ing = ing.filter(([f]) => !FEC_GRP.includes(FOODS[f].grp) || core.has(f)).map(([f, g]) => core.has(f) ? [f, g / 2] : [f, g]);
     const lg = ['haricotvert', 'courgette', 'brocoli', 'poelee', 'chou'].find(f => !excl.includes(f) && !ing.some(([x]) => x === f));
@@ -4887,7 +4890,7 @@ function portion(rid, pid, meal, di, wk){
   if (dess){ if (dess.l){ merged[dess.l] = roundG(dess.l, 125); side = dess.l; } if (dess.f) merged[dess.f] = roundG(dess.f, dess.fg); }
   if (dr) dr.ing.forEach(([f, g]) => { merged[f] = (merged[f] || 0) + g; });
   ing = Object.entries(merged).map(([f, g]) => [f, roundG(f, g)]);
-  return { r, ing, m: macrosOf(ing), noFec: noFec && noFec.length ? noFec : null, subs, side, dsf: dess && dess.f, dsx: dr ? dr.ing.map(([f]) => f) : null, dr, pT: t ? t.p * share : null };
+  return { r, ing, m: macrosOf(ing), noFec: noFec && noFec.length ? noFec : null, fecS: fecS && fecS.length ? fecS : null, subs, side, dsf: dess && dess.f, dsx: dr ? dr.ing.map(([f]) => f) : null, dr, pT: t ? t.p * share : null };
 }
 // favoris et plats écartés (pour le foyer)
 const favOf = () => foyer.fav || {}, banOf = () => foyer.ban || {};
@@ -4948,17 +4951,19 @@ function genPlan(wk, keep, from, opt){
   const mo = monthOfWk(wk);
   const pids = PROFILES.map(p => p.id), excls = pids.map(id => exclOf(ctxOf(id))), S = wk + '#' + (foyer.salt || 0);
   const days = [], used = [], ctx = { used: new Set(), recent: platsOf(wkShift(wk, -1)), old: platsOf(wkShift(wk, -2)), stock: (opt && opt.stock) || stockMap(), n: pids.length, boost: opt && opt.boost, urg: opt && opt.urg };
+  /* agneau : une semaine sur deux au plus (pas d'agneau si la semaine d'avant en avait) */
+  const agNo = [...ctx.recent].some(id => REC_BY[id] && mainProt(REC_BY[id]) === 'agneau'), prot0 = () => agNo ? { agneau: 9 } : {};
   /* menus spécial batch (repas en commun) : 6 plats mijotés, chacun mangé 2 fois, jamais 2 repas de suite.
      Dimanche après-midi : plats A, B, C pour lun midi → mer soir ; mercredi soir : D, E, F pour jeu midi → sam soir.
      Ordre des repas : A B C A B C. Le dimanche midi reste le repas plaisir. */
   const BT = foyer.batch === 1 && foyer.commun ? (() => { const L = protDense(seasonal(RECIPES.filter(r => r.type === 'plat' && !r.pl && isMix({ r }) && recipeOk(r, excls)), mo), 8), out = [];
     /* variété : au plus 2 plats avec le même féculent et 2 avec la même protéine (sinon 5 plats de pâtes) */
-    const key = (r, G) => (r.ing.find(([f]) => G.includes(FOODS[f].grp)) || [''])[0], FEC = ['fec', 'cereale', 'pain', 'legumineuse'], PRO = ['prot'], nF = {}, nP = {};
-    for (let i = 0; i < 6; i++){ const ok0 = L.filter(r => (nF[key(r, FEC)] || 0) < 2 && (nP[key(r, PRO)] || 0) < 2 && protOk(r, nP)), ag = i === 0 ? ok0.filter(r => mainProt(r) === 'agneau') : [], ok = ag.length ? ag : ok0, id = pickW(ok.length ? ok : L, rng(S + 'batch' + i), ctx); if (!id) return null;
+    const key = (r, G) => (r.ing.find(([f]) => G.includes(FOODS[f].grp)) || [''])[0], FEC = ['fec', 'cereale', 'pain', 'legumineuse'], PRO = ['prot'], nF = {}, nP = prot0();
+    for (let i = 0; i < 6; i++){ const ok0 = L.filter(r => (nF[key(r, FEC)] || 0) < 2 && (nP[key(r, PRO)] || 0) < 2 && protOk(r, nP)), ag = i === 0 && !agNo ? ok0.filter(r => mainProt(r) === 'agneau') : [], ok = ag.length ? ag : ok0, id = pickW(ok.length ? ok : L, rng(S + 'batch' + i), ctx); if (!id) return null;
       const r = REC_BY[id]; nF[key(r, FEC)] = (nF[key(r, FEC)] || 0) + 1; nP[key(r, PRO)] = (nP[key(r, PRO)] || 0) + 1; out.push(id); ctx.used.add(id); } return out; })() : null;
-  if (BT){ ctx.prot = {}; BT.forEach(id => { const mp = mainProt(REC_BY[id]); ctx.prot[mp] = (ctx.prot[mp] || 0) + 2; }); } /* batch : chaque plat = 2 repas */
+  if (BT){ ctx.prot = prot0(); BT.forEach(id => { const mp = mainProt(REC_BY[id]); ctx.prot[mp] = (ctx.prot[mp] || 0) + 2; }); } /* batch : chaque plat = 2 repas */
   for (let d = 0; d < 7; d++){
-    if (keep && d < from){ const day = keep.days[d]; days.push(day); ['dej','din'].forEach(m => { const v = day[m]; (typeof v === 'string' ? [v] : Object.values(v || {})).forEach(id => { used.push(id); ctx.used.add(id); }); }); continue; }
+    if (keep && d < from){ const day = keep.days[d]; days.push(day); ['dej','din'].forEach(m => { const v = day[m]; (typeof v === 'string' ? [v] : Object.values(v || {})).forEach(id => { used.push(id); ctx.used.add(id); }); if (typeof v === 'string' && REC_BY[v] && !BT){ const P = ctx.prot || (ctx.prot = prot0()), mp = mainProt(REC_BY[v]); P[mp] = (P[mp] || 0) + 1; } }); continue; } /* repas déjà passés : comptés dans les limites de viande */
     const day = {};
     ['pdj','col'].forEach(meal => { day[meal] = {}; pids.forEach((pid, k) => {
       const c = ctxOf(pid), train = sessionKcal(c, d) > 0, rnd = rng(S + meal + d + pid);
@@ -4973,20 +4978,20 @@ function genPlan(wk, keep, from, opt){
     ['dej','din'].forEach(meal => {
       const PLS = d === 6 && meal === 'dej'; /* dimanche midi : repas plaisir */
       if (BT && d < 6){ const sl = d * 2 + (meal === 'din' ? 1 : 0), id = BT[(sl < 6 ? 0 : 3) + (sl % 3)]; used.push(id); day[meal] = id; return; }
-      if (foyer.commun){ const L0 = PLS ? seasonal(RECIPES.filter(r => r.pl && recipeOk(r, excls)), mo) : protDense(seasonal(RECIPES.filter(r => r.type === 'plat' && !r.pl && recipeOk(r, excls)), mo), 14), cnt = ctx.prot || (ctx.prot = {}), L1 = L0.filter(r => protOk(r, cnt)), LA = !PLS && d === 2 && meal === 'din' && !cnt.agneau ? L1.filter(r => mainProt(r) === 'agneau') : [], L2 = LA.length ? LA : L1.length ? L1 : L0, LF = meal === 'din' && !PLS && wk >= FC_FROM && pids.some(id => noFecSoir(ctxOf(id).nut)) ? L2.filter(r => !fecCore(r).size) : [], L = LF.length >= (LA.length ? 1 : 8) ? LF : L2; /* pas de féculents le soir : de préférence des plats où le féculent s'enlève */ /* un repas d'agneau par semaine */ const id = pickW(L, rng(S + meal + d), ctx); used.push(id); ctx.used.add(id); day[meal] = id; const mp = mainProt(REC_BY[id] || { ing: [] }); cnt[mp] = (cnt[mp] || 0) + 1; }
+      if (foyer.commun){ const L0 = PLS ? seasonal(RECIPES.filter(r => r.pl && recipeOk(r, excls)), mo) : protDense(seasonal(RECIPES.filter(r => r.type === 'plat' && !r.pl && recipeOk(r, excls)), mo), 14), cnt = ctx.prot || (ctx.prot = prot0()), L1 = L0.filter(r => protOk(r, cnt)), LA = !PLS && d === 2 && meal === 'din' && !cnt.agneau ? L1.filter(r => mainProt(r) === 'agneau') : [], L2 = LA.length ? LA : L1.length ? L1 : L0, LF = meal === 'din' && !PLS && wk >= FC_FROM && wk < FM_FROM && pids.some(id => noFecSoir(ctxOf(id).nut)) ? L2.filter(r => !fecCore(r).size) : [], L = LF.length >= (LA.length ? 1 : 8) ? LF : L2; /* pas de féculents le soir : de préférence des plats où le féculent s'enlève */ /* agneau : un repas une semaine sur deux */ const id = pickW(L, rng(S + meal + d), ctx); used.push(id); ctx.used.add(id); day[meal] = id; const mp = mainProt(REC_BY[id] || { ing: [] }); cnt[mp] = (cnt[mp] || 0) + 1; }
       else { day[meal] = {}; pids.forEach((pid, k) => { const L = PLS ? seasonal(RECIPES.filter(r => r.pl && recipeOk(r, [excls[k]])), mo) : protDense(seasonal(RECIPES.filter(r => r.type === 'plat' && !r.pl && recipeOk(r, [excls[k]])), mo), 14); const id = pickW(L, rng(S + meal + d + pid), Object.assign({}, ctx, { n: 1 })); used.push(id); ctx.used.add(id); day[meal][pid] = id; }); }
     });
     days.push(day);
   }
-  return { days, commun: foyer.commun, v: 2, season: 1, rv: RECIPES.length, batch: BT ? 1 : 0, fc: 2 };
+  return { days, commun: foyer.commun, v: 2, season: 1, rv: RECIPES.length, batch: BT ? 1 : 0, fc: 3 };
 }
-const PROT_LIM = { poulet: 2, boeuf: 2, maquereau: 1, oeuf: 2, jambon: 2 }, mainProt = r => (r.ing.find(([f]) => FOODS[f] && FOODS[f].grp === 'prot') || [''])[0];
+const PROT_LIM = { poulet: 2, boeuf: 2, maquereau: 1, oeuf: 2, jambon: 2, agneau: 1 }, mainProt = r => (r.ing.find(([f]) => FOODS[f] && FOODS[f].grp === 'prot') || [''])[0];
 const protOk = (r, cnt) => !PROT_LIM[mainProt(r)] || (cnt[mainProt(r)] || 0) < PROT_LIM[mainProt(r)];
 const ridOf = (plan, d, meal, pid) => { const v = plan.days[d][meal]; return typeof v === 'string' ? v : v && v[pid]; };
 function planOf(wk){
   if (!foyer.plans[wk] || foyer.plans[wk].commun !== foyer.commun){ planBuild(wk); Object.keys(foyer.plans).sort().slice(0, -4).forEach(k => delete foyer.plans[k]); saveFoyer(); }
   // semaine pas encore commencée, menu créé avant l'arrivée de nouvelles recettes : on le refait pour en profiter
-  if (wk > curWk() && ((foyer.plans[wk].rv || 0) < RECIPES.length || (wk >= FC_FROM && (foyer.plans[wk].fc || 0) < 2))){ planBuild(wk); saveFoyer(); } /* fc : menu fait avec la règle des féculents du soir (2 = féculent d'accompagnement séparable, plus de choix le soir) */
+  if (wk > curWk() && ((foyer.plans[wk].rv || 0) < RECIPES.length || (wk >= FC_FROM && (foyer.plans[wk].fc || 0) < 2) || (wk >= FM_FROM && (foyer.plans[wk].fc || 0) < 3))){ planBuild(wk); saveFoyer(); } /* fc : menu fait avec la règle des féculents du soir (2 = féculent d'accompagnement séparable, plus de choix le soir) */
   // menu créé avant les produits de saison : les jours à venir (à partir de demain) sont refaits s'ils contiennent un produit hors saison
   const P0 = foyer.plans[wk];
   if (!P0.season && wk === curWk() && foyer.plans){ const from = todayIdx() + 1, mo = monthOfWk(wk), R0 = Object.fromEntries(RECIPES.map(r => [r.id, r]));
@@ -5022,14 +5027,15 @@ function budgetFit(wk){
   const nAg = () => new Set(plan.days.flatMap(day => ['dej', 'din'].map(m => day[m]).filter(v => typeof v === 'string' && REC_BY[v] && mainProt(REC_BY[v]) === 'agneau'))).size; /* plats d'agneau différents (en batch, un plat = 2 repas) */
   while (tot > B.max && n++ < 40){
     let worst = null;
-    for (let d = from; d < 7; d++) ['dej', 'din'].forEach(m => { const v = plan.days[d][m]; if (typeof v !== 'string' || tried.has(d + m) || !REC_BY[v] || REC_BY[v].pl || (mainProt(REC_BY[v]) === 'agneau' && nAg() <= 1)) return; /* un repas d'agneau par semaine est gardé */ /* le repas plaisir du dimanche est gardé */ const c = base(REC_BY[v]); if (!worst || c > worst.c) worst = { d, m, c }; });
+    for (let d = from; d < 7; d++) ['dej', 'din'].forEach(m => { const v = plan.days[d][m]; if (typeof v !== 'string' || tried.has(d + m) || !REC_BY[v] || REC_BY[v].pl || (mainProt(REC_BY[v]) === 'agneau' && nAg() <= 1)) return; /* le repas d'agneau prévu est gardé */ /* le repas plaisir du dimanche est gardé */ const c = base(REC_BY[v]); if (!worst || c > worst.c) worst = { d, m, c }; });
     if (!worst) break;
     const used = new Set(); plan.days.forEach(day => ['dej', 'din'].forEach(m => { const v = day[m]; if (typeof v === 'string') used.add(v); }));
     const fecOf = r => (r.ing.find(([f]) => ['fec', 'cereale', 'pain', 'legumineuse'].includes(FOODS[f].grp)) || [''])[0], wr = REC_BY[plan.days[worst.d][worst.m]];
     const nFec = f => [...used].filter(id => REC_BY[id] && REC_BY[id] !== wr && fecOf(REC_BY[id]) === f).length;
     const cntP = {}; plan.days.forEach(day => ['dej', 'din'].forEach(m => { const v = day[m]; if (typeof v === 'string' && REC_BY[v] && REC_BY[v] !== wr){ const mp = mainProt(REC_BY[v]); cntP[mp] = (cntP[mp] || 0) + 1; } })); /* repas déjà prévus par viande ; en batch, le nouveau plat compte pour 2 repas */
-    const altOk = r => !PROT_LIM[mainProt(r)] || (cntP[mainProt(r)] || 0) + (plan.batch ? 2 : 1) <= PROT_LIM[mainProt(r)];
-    const fcOk = r => worst.m !== 'din' || !(wk >= FC_FROM && PROFILES.some(p => noFecSoir(ctxOf(p.id).nut))) || !fecCore(r).size; /* pas de féculents le soir : le budget ne remet pas de pâtes au dîner */
+    const agNo = [...platsOf(wkShift(wk, -1))].some(id => REC_BY[id] && mainProt(REC_BY[id]) === 'agneau'); /* agneau une semaine sur deux */
+    const altOk = r => !(agNo && mainProt(r) === 'agneau') && (!PROT_LIM[mainProt(r)] || (cntP[mainProt(r)] || 0) + (plan.batch ? 2 : 1) <= PROT_LIM[mainProt(r)]);
+    const fcOk = r => worst.m !== 'din' || !(wk >= FC_FROM && wk < FM_FROM && PROFILES.some(p => noFecSoir(ctxOf(p.id).nut))) || !fecCore(r).size; /* pas de féculents le soir : le budget ne remet pas de pâtes au dîner */
     const alt = plats.find(r => !used.has(r.id) && base(r) < worst.c * .9 && altOk(r) && fcOk(r) && (!plan.batch || (isMix({ r }) && nFec(fecOf(r)) < 2)));
     if (!alt){ tried.add(worst.d + worst.m); continue; }
     if (plan.batch){ const old = plan.days[worst.d][worst.m]; for (let d2 = from; d2 < 6; d2++) ['dej', 'din'].forEach(m2 => { if (plan.days[d2][m2] === old) plan.days[d2][m2] = alt.id; }); } else plan.days[worst.d][worst.m] = alt.id;
@@ -5392,7 +5398,8 @@ function recTimes(r){
   const cook = r.min > 5 ? Math.min(sum, r.min - 5) : 0; return { prep: r.min - cook, cook };
 }
 const recTimeCell = r => { const t = recTimes(r); return `<div><b>${r.min} min</b><small>${t.cook ? `prépa ${t.prep} · cuisson ${t.cook}` : 'au total'}</small></div>`; };
-const noFecNote = P => { const F = [...new Set((P || []).filter(Boolean).flatMap(x => x.noFec || []))]; return F.length ? `<p class="nofec">🌙 Pas de féculents le soir : <b>${F.map(f => esc(FOODS[f].n.split(' (')[0].toLowerCase())).join(', ')}</b> ${F.length > 1 ? 'sont retirés' : 'est retiré'} de ${P.filter(x => x && x.noFec).length > 1 ? 'vos assiettes' : 'cette assiette'} (légumes à la place) : saute ${F.length > 1 ? 'les étapes qui en parlent' : 'l’étape qui en parle'}.</p>` : ''; };
+const noFecNote = P => { const S = [...new Set((P || []).filter(Boolean).flatMap(x => x.fecS || []))]; if (S.length) return `<p class="nofec">🌙 Le soir, féculents en portion maîtrisée : <b>${S.map(f => esc(FOODS[f].n.split(' (')[0].toLowerCase())).join(', ')}</b> en petite quantité (déjà comptée dans les portions), le reste de l'assiette en légumes.</p>`;
+  const F = [...new Set((P || []).filter(Boolean).flatMap(x => x.noFec || []))]; return F.length ? `<p class="nofec">🌙 Pas de féculents le soir : <b>${F.map(f => esc(FOODS[f].n.split(' (')[0].toLowerCase())).join(', ')}</b> ${F.length > 1 ? 'sont retirés' : 'est retiré'} de ${P.filter(x => x && x.noFec).length > 1 ? 'vos assiettes' : 'cette assiette'} (légumes à la place) : saute ${F.length > 1 ? 'les étapes qui en parlent' : 'l’étape qui en parle'}.</p>` : ''; };
 const recSteps = (r, ...P) => `${noFecNote(P)}<ol class="rsteps">${ecStepsOf(r.steps).map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
 function sheetRecette(meal){
   const wk = curWk(), rid = ridOf(planOf(wk), nutDay, meal, profile.id), p = portion(rid, profile.id, meal, nutDay, wk);
@@ -5805,7 +5812,7 @@ function nutProfil(){
   <h3 class="sec">Aliments que tu n’aimes pas</h3><div class="card"><p class="muted" style="font-size:12.5px;margin-bottom:8px">Ils sont remplacés automatiquement par un équivalent, et les quantités sont recalculées.</p>
     ${Object.entries(groupsF).map(([g, L]) => `<div class="exg"><small>${g}</small><div class="chips2 wrap">${L.map(f => `<button type="button" class="${(n.excl || []).includes(f.id) ? 'on no' : ''}" data-ex="${f.id}">${(n.excl || []).includes(f.id) ? '🚫 ' : ''}${esc(f.n)}</button>`).join('')}</div></div>`).join('')}</div>
   <h3 class="sec">Repas</h3><div class="card"><div class="toggle"><span>Déjeuner et dîner en commun<small>Même plat pour vous deux, portions adaptées à chacun</small></span><button type="button" class="sw ${foyer.commun ? 'on' : ''}" id="nCom" role="switch" aria-label="Déjeuner et dîner en commun" aria-checked="${foyer.commun}"></button></div>
-    <div class="toggle" style="margin-top:8px"><span>Pas de féculents le soir<small>Riz, pâtes, pommes de terre, pain… remplacés par des légumes au dîner</small></span><button type="button" class="sw ${noFecSoir(n) ? 'on' : ''}" id="nNF" role="switch" aria-label="Pas de féculents le soir" aria-checked="${noFecSoir(n)}"></button></div>
+    <div class="toggle" style="margin-top:8px"><span>Pas de féculents le soir<small>Au dîner, riz, pâtes, pommes de terre, pain… en petite portion maîtrisée, plus de légumes</small></span><button type="button" class="sw ${noFecSoir(n) ? 'on' : ''}" id="nNF" role="switch" aria-label="Pas de féculents le soir" aria-checked="${noFecSoir(n)}"></button></div>
     <div class="toggle" style="margin-top:8px"><span>Dessert au déjeuner et au dîner<small>Fromage blanc ou skyr + fruit, à la place de la collation</small></span><button type="button" class="sw ${dessertOn(n) ? 'on' : ''}" id="nDe" role="switch" aria-label="Dessert au déjeuner et au dîner" aria-checked="${dessertOn(n)}"></button></div></div>
   <button class="btn pri block" type="submit" style="margin-top:16px">💾 Enregistrer et calculer</button></form>
   ${t ? `<h3 class="sec">Tes besoins calculés</h3><div class="card"><div class="three"><div><b>${kc(t.bmr)}</b><small>Métabolisme de base (sans bouger)</small></div><div><b>${kc(Math.round(t.bmr * (+n.act || 1.35)))}</b><small>Dépense calorique sur la journée (activité comprise)</small></div><div><b>${kc(t.kcal)}</b><small>Objectif aujourd’hui</small></div></div>
@@ -8661,7 +8668,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 180;
+const APP_VERSION = 181;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
