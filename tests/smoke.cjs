@@ -277,6 +277,13 @@ const check = (name, ok, detail) => { n++; if (ok) console.log('  ok  ' + name);
     const w53 = wkDiff('2026-W52', '2026-W53') === 1 && wkDiff('2026-W53', '2027-W01') === 1 && wkDiff('2026-W40', '2027-W02') === 15;
     const cyc = cycleIdx({ start: '2026-W53' }, '2027-W01') === 1;
     return barre > 5 && !!kg && w53 && cyc && noTag('Pâtes <img src=x onerror=alert(1)>') === 'Pâtes img src=x onerror=alert(1)'; }));
+  check('Abats : 5 plats pour Chris, Béa a une autre viande, 2 repas d’abats par semaine au plus, reconnus au scanner', await p.evaluate(() => {
+    const ids = ['foie-veau-persillade', 'foies-volaille-lentilles', 'rognons-moutarde', 'brochettes-coeur', 'gesiers-poelee'];
+    const ok1 = ids.every(id => REC_BY[id] && REC_BY[id].ing.every(([f]) => FOODS[f] && PRICE[f] > 0) && ABATS.includes(mainProt(REC_BY[id])));
+    const bea = PROFILES.find(x => x.id === 'bea'), ex = exclOf(ctxOf('bea')), ok2 = !bea || (ABATS.every(f => ex.includes(f)) && ids.every(id => recipeOk(REC_BY[id], [ex])) && !portion('rognons-moutarde', 'bea', 'din', 2, curWk()).ing.some(([f]) => ABATS.includes(f)));
+    const cnt = { foieveau: 1, rognon: 1 }, ok3 = !protOk(REC_BY['gesiers-poelee'], cnt) && protOk(REC_BY['gesiers-poelee'], { foieveau: 1 }) && !protOk(REC_BY['foie-veau-persillade'], { foieveau: 1 });
+    const ok4 = offFood({ product_name: 'Foies de volaille' }) === 'foievolaille' && offFood({ product_name: 'Cœur de palmier' }) !== 'coeur' && offFood({ product_name: 'Rognons de veau' }) === 'rognon';
+    if (!(ok1 && ok2 && ok3 && ok4)) console.log(JSON.stringify({ ok1, ok2, ok3, ok4 })); return ok1 && ok2 && ok3 && ok4; }));
   check('Frigo et placards : scan reconnu, menus avec ce qu’on a, retrait du lundi', await p.evaluate(() => {
     const sv = { st: clone(foyer.stock || {}), sf: saveFoyer, pl: clone(foyer.plans), iw: foyer.invWk, ts: toast, nt: nutTab, sn: semNext }; let ok = false;
     try{ saveFoyer = () => {}; toast = () => {};
