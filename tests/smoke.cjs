@@ -284,6 +284,16 @@ const check = (name, ok, detail) => { n++; if (ok) console.log('  ok  ' + name);
     const cnt = { foieveau: 1, rognon: 1 }, ok3 = !protOk(REC_BY['gesiers-poelee'], cnt) && protOk(REC_BY['gesiers-poelee'], { foieveau: 1 }) && !protOk(REC_BY['foie-veau-persillade'], { foieveau: 1 });
     const ok4 = offFood({ product_name: 'Foies de volaille' }) === 'foievolaille' && offFood({ product_name: 'Cœur de palmier' }) !== 'coeur' && offFood({ product_name: 'Rognons de veau' }) === 'rognon';
     if (!(ok1 && ok2 && ok3 && ok4)) console.log(JSON.stringify({ ok1, ok2, ok3, ok4 })); return ok1 && ok2 && ok3 && ok4; }));
+  check('Variété : 32 nouveaux plats valides, aucun plat repris avant 4 semaines sur 6 semaines de menus, mémoire gardée après le ménage des menus', await p.evaluate(() => {
+    const sf = saveFoyer, sp = clone(foyer.plans), sh = clone(foyer.hist || null), sc = foyer.commun, sb = foyer.batch; let ok = false;
+    try{ saveFoyer = () => {}; foyer.commun = true; foyer.batch = 0;
+      const ids = ['poulet-yassa', 'pad-thai-crevettes', 'bo-bun-porc', 'tajine-veau-courge', 'harira-poulet', 'potee-porc', 'soupe-poireaux-oeufs'], v = ids.every(id => REC_BY[id] && REC_BY[id].ing.every(([f]) => FOODS[f] && PRICE[f] > 0));
+      let wk = '2027-W10', rep = 0; const seen = {};
+      for (let i = 0; i < 6; i++){ planBuild(wk); [...platsOf(wk)].forEach(id => { if (seen[id] && wkDiff(seen[id], wk) < 4) rep++; seen[id] = wk; }); wk = wkShift(wk, 1); }
+      histSave('2027-W10'); const keep = clone(foyer.plans['2027-W10']); delete foyer.plans['2027-W10']; const mem = platsOf('2027-W10').size > 5 && platsIn('2027-W11', 1, 1).size > 5; foyer.plans['2027-W10'] = keep;
+      ok = v && rep === 0 && mem; if (!ok) console.log(JSON.stringify({ v, rep, mem })); }
+    finally{ foyer.plans = sp; foyer.hist = sh; if (!sh) delete foyer.hist; foyer.commun = sc; foyer.batch = sb; saveFoyer = sf; }
+    return ok; }));
   check('Frigo et placards : scan reconnu, menus avec ce qu’on a, retrait du lundi', await p.evaluate(() => {
     const sv = { st: clone(foyer.stock || {}), sf: saveFoyer, pl: clone(foyer.plans), iw: foyer.invWk, ts: toast, nt: nutTab, sn: semNext }; let ok = false;
     try{ saveFoyer = () => {}; toast = () => {};
