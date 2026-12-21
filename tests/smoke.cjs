@@ -274,12 +274,28 @@ const check = (name, ok, detail) => { n++; if (ok) console.log('  ok  ' + name);
     const w53 = wkDiff('2026-W52', '2026-W53') === 1 && wkDiff('2026-W53', '2027-W01') === 1 && wkDiff('2026-W40', '2027-W02') === 15;
     const cyc = cycleIdx({ start: '2026-W53' }, '2027-W01') === 1;
     return barre > 5 && !!kg && w53 && cyc && noTag('Pâtes <img src=x onerror=alert(1)>') === 'Pâtes img src=x onerror=alert(1)'; }));
-  check('Courses : « J’en ai » avec quantité (17 œufs sur la liste = ce qui manque), seulement pour la semaine en cours', await p.evaluate(() => {
+  check('Frigo et placards : scan reconnu, menus avec ce qu’on a, retrait du lundi', await p.evaluate(() => {
+    const sv = { st: clone(foyer.stock || {}), sf: saveFoyer, pl: clone(foyer.plans), iw: foyer.invWk, ts: toast, nt: nutTab, sn: semNext }; let ok = false;
+    try{ saveFoyer = () => {}; toast = () => {};
+      const g1 = offFood({ product_name: 'Œufs frais de poules élevées en plein air', quantity: '12' }) === 'oeuf' && offQty({ quantity: '12' }, 'oeuf') === 12 * FOODS.oeuf.unit.g;
+      const g2 = offFood({ product_name: 'Haricots verts extra-fins', quantity: '1 kg' }) === 'haricotvert' && offQty({ quantity: '1 kg' }, 'haricotvert') === 1000 && offQty({ quantity: '4 x 125 g' }, 'yaourt') === 500;
+      const g3 = offFood({ product_name: 'Beurre de cacahuète' }) === 'cacahuete' && offFood({ product_name: 'Pommes de terre' }) === 'pdt' && offFood({ product_name: 'Truc inconnu' }) === '';
+      foyer.stock = { agneau: { g: 900, d: today(), z: 'congel' }, courgette: { g: 600, d: today(), z: 'frigo', dl: dayPlus(1) } };
+      sheetStock(); const shown = /Congélateur/.test($('#sheet').textContent) && /Agneau/.test($('#sheet').textContent); closeSheet();
+      stockReplan(true); const nx = foyer.plans[wkShift(curWk(), 1)], ids = nx.days.flatMap(d => ['dej', 'din'].map(m => d[m])).flat().map(v => typeof v === 'string' ? v : Object.values(v || {})).flat();
+      const uses = ids.some(id => REC_BY[id] && REC_BY[id].ing.some(([f]) => f === 'agneau' || f === 'courgette'));
+      const wk = curWk(), prev = wkShift(wk, -1); foyer.plans[prev] = genPlan(prev); foyer.invWk = prev; foyer.stock = { riz: { g: 5000, d: wkDates(prev)[0], z: 'placard' } };
+      const use = weekUse(prev, 0).riz || 0, fr0 = foyerReady; foyerReady = true; invRollOnce(); foyerReady = fr0; const roll = foyer.invWk === wk && (use ? foyer.stock.riz.g === Math.round(5000 - use) : foyer.stock.riz.g === 5000);
+      ok = g1 && g2 && g3 && shown && uses && roll; if (!ok) console.log(JSON.stringify({ g1, g2, g3, shown, uses, roll })); }
+    finally{ foyer.stock = sv.st; saveFoyer = sv.sf; foyer.plans = sv.pl; foyer.invWk = sv.iw; toast = sv.ts; nutTab = sv.nt; semNext = sv.sn; closeSheet(); }
+    return ok; }));
+  check('Courses : « J’en ai » avec quantité (17 œufs sur la liste = ce qui manque), frigo 7 jours, congélateur plus longtemps', await p.evaluate(() => {
     const sv = { st: clone(foyer.stock || {}), sf: saveFoyer }; let ok = false;
     try{ saveFoyer = () => {}; foyer.stock = {}; const { raw } = coursesList(), f = Object.keys(raw).find(x => FOODS[x].unit && raw[x] > FOODS[x].unit.g * 3); if (!f) return true;
       const U = FOODS[f].unit.g; foyer.stock = { [f]: { g: U * 2, d: today() } }; const L1 = Object.values(coursesList().groups).flat().find(x => x.f === f);
-      const old = new Date(wkDates(curWk())[0] + 'T12:00'); old.setDate(old.getDate() - 2); foyer.stock = { [f]: { g: U * 2, d: ymd(old) } }; const L2 = Object.values(coursesList().groups).flat().find(x => x.f === f);
-      ok = !!L1 && !!L1.hq && !!L2 && !L2.hq; }
+      foyer.stock = { [f]: { g: U * 2, d: dayPlus(-10), z: 'frigo' } }; const L2 = Object.values(coursesList().groups).flat().find(x => x.f === f);
+      foyer.stock = { [f]: { g: U * 2, d: dayPlus(-10), z: 'congel' } }; const L3 = Object.values(coursesList().groups).flat().find(x => x.f === f);
+      ok = !!L1 && !!L1.hq && !!L2 && !L2.hq && !!L3 && !!L3.hq; }
     finally{ foyer.stock = sv.st; saveFoyer = sv.sf; }
     return ok; }));
   check('Budget : ajustement sans toucher au repas plaisir ni en mettre en semaine', await p.evaluate(() => { const sf = saveFoyer, sb = clone(foyer.budget || null), wk = wkShift(curWk(), 1), sp = foyer.plans[wk]; saveFoyer = () => {};
