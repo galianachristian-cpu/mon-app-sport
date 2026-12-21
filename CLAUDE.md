@@ -47,6 +47,7 @@
 - Poulet et viande hachée : 2 repas chacun par semaine au plus ; agneau une semaine sur deux (un repas au plus, jamais deux semaines de suite, décidé en décembre 2026).
 - Féculents du soir (décembre 2026, à partir de la semaine 2026-W53, `FM_FROM`) : avec l'option, tous les féculents du dîner sont gardés en portion maîtrisée (moitié de la recette, quantité fixe) et les dîners ne sont plus filtrés. Avant cette semaine s'appliquait l'ancienne règle :
 - Option « pas de féculents le soir » (décidé en décembre 2026, appliqué à partir de la semaine 2026-W50, `FC_FROM`) : un féculent indispensable au plat (`fecCore()` : pâtes d'une carbonara, pommes de terre d'une tortilla, pain des tartines…) est gardé en petite portion, prise sur le reste de l'assiette ; les autres féculents sont retirés et la fiche recette le signale (`noFecNote()`) ; les dîners proposés, y compris par l'ajustement au budget, évitent les plats à féculent indispensable (sauf le repas d'agneau).
+- Abats (décembre 2026) : Chris aime tous les abats, Béa n'en mange pas. Plats d'abats (`ABATS`) au plus 2 repas par semaine ; `exclOf()` les retire toujours pour Béa, sa portion prend une autre viande (`SUBS`).
 - Scanner de produits : note maison sur 100 à partir d'Open Food Facts, sans copier Yuka (ni nom, ni note, ni apparence).
 
 ## Projets en cours (hors de ce dépôt)

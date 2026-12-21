@@ -2070,6 +2070,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [182, [['🫀', 'Des abats pour toi', '5 nouveaux plats : foie de veau en persillade, foies de volaille aux lentilles, rognons à la moutarde, brochettes de cœur, gésiers poêlés. Deux repas par semaine au plus. Béa n’en mange pas : dans son assiette, une autre viande (poulet, veau ou porc) cuite à part']]],
   [181, [['🌙', 'Un peu de féculents le soir', 'à partir de la semaine prochaine, le dîner garde riz, pâtes ou pommes de terre en petite portion maîtrisée (moitié de la recette, déjà comptée dans tes calories), avec plus de légumes'], ['🐑', 'Agneau une semaine sur deux', 'plus d’agneau toutes les semaines : au plus un repas, et jamais deux semaines de suite']]],
   [180, [['🧊', 'Frigo, congélateur et placard', 'Nutrition → Courses ou Semaine → « 🧊 Frigo et placards » : note ce que vous avez (quantité, date limite si tu veux) ; chaque lundi, ce que les menus ont utilisé est retiré tout seul'], ['📷', 'Ranger en scannant', 'le scanner reconnaît l’aliment et la quantité du paquet, tu vérifies et c’est rangé'], ['🍳', 'Menus avec ce qu’on a', 'cette semaine ou la semaine prochaine : les recettes qui utilisent vos produits passent en priorité, d’abord ce qui est à finir vite'], ['🛒', 'Courses', 'la liste ne garde que ce qui manque, l’inventaire est déduit']]],
   [179, [['🍽️', 'Menus envoyés aussi depuis le téléphone', 'plus besoin que la tablette soit allumée : en ouvrant l’app sur ton téléphone, les menus des jours à venir partent aussi dans l’agenda « Menus » (une fois par jour, ou dès qu’ils changent)']]],
@@ -4334,6 +4335,12 @@ const FOODS = Object.fromEntries([
   ['porc','Filet mignon de porc',120,22,0,3.5,'viande','prot'],
   ['agneau','Agneau (gigot ou épaule dégraissés)',180,20,0,11,'viande','prot'],
   ['lapin','Lapin (cuisses ou râble)',135,21,0,5.5,'viande','prot'],
+  /* abats (Chris seulement : Béa n'en mange pas, sa portion prend une autre viande) */
+  ['foievolaille','Foies de volaille',119,18,0.7,4.8,'viande','prot'],
+  ['foieveau','Foie de veau',128,20,3.5,3.6,'viande','prot'],
+  ['rognon','Rognons (porc ou veau)',97,16.5,0,3.3,'viande','prot'],
+  ['coeur','Cœur de bœuf',112,17.7,0.1,3.9,'viande','prot'],
+  ['gesier','Gésiers de volaille (frais)',94,18,0,2.1,'viande','prot'],
   ['maquereau','Filets de maquereau (rayon poisson frais)',200,19,0,14,'viande','prot'],
   ['sarrasin','Farine de sarrasin',340,13,68,3,'epicerie','fec'],
   ['chevre','Fromage de chèvre (bûche)',300,18,2,25,'cremerie','fromage'],
@@ -4363,7 +4370,7 @@ const FOODS = Object.fromEntries([
   ['charcuterie','Jambon cru et charcuterie',250,26,0.5,16,'viande','prot']
 ].map(([id, n, k, p, g, l, ray, grp, unit]) => [id, { id, n, k, p, g, l, ray, grp, unit }]));
 // poids cuit ≈ poids cru × facteur (les quantités des menus sont pesées crues)
-const CUIT = { veau:.75, porc:.75, agneau:.7, lapin:.75, maquereau:.8, riz:2.6, pates:2.3, semoule:2.3, lentille:2.5, poulet:.75, dinde:.75, boeuf:.75, colin:.8, saumon:.8 };
+const CUIT = { foievolaille:.75, foieveau:.75, rognon:.7, coeur:.75, gesier:.7, veau:.75, porc:.75, agneau:.7, lapin:.75, maquereau:.8, riz:2.6, pates:2.3, semoule:2.3, lentille:2.5, poulet:.75, dinde:.75, boeuf:.75, colin:.8, saumon:.8 };
 const cuitG = (f, g) => Math.round(g * CUIT[f] / 10) * 10;
 /* plats où tout cuit ensemble : poids de l'assiette une fois cuit (pain et salade servis à côté non comptés) */
 const MIX = new Set(['navarin-agneau', 'curry-agneau', 'lapin-carottes', 'soupe-oignon', 'coquillettes-risotto', 'poelee-pc-epinards', 'lasagnes-legeres', 'carbonara-legere', 'tartiflette-legere', 'parmentier-colin', 'shakshuka', 'quiche-jambon-courgette', 'bowl-semoule-pc', 'pates-poulet-brocoli', 'bolo', 'chili', 'dahl', 'pates-thon', 'curry-pc', 'riz-cantonais', 'gratin-courgette', 'tofu-wok', 'poulet-chou', 'couscous-poulet', 'flan-epinard', 'colin-tomate', 'dinde-champi', 'boeuf-poivron', 'hachis-patate', 'salade-thon', 'salade-lentilles', 'minestrone', 'gratin-pates-thon', 'poulet-tikka', 'pates-sardines', 'tajine-poulet', 'wok-dinde', 'soupe-lentilles', 'pates-poulet-champi', 'boulettes-semoule', 'oeufs-epinards', 'salade-pdt-thon', 'chili-vege', 'gratin-chou-jambon', 'pates-saumon-epinard', 'boeuf-pdt-carottes', 'salade-pc-feta', 'soupe-poulet', 'riz-sardines', 'salade-pates-poulet']);
@@ -4379,6 +4386,7 @@ const cuitTxt = (f, g) => CUIT[f] ? ` · cru, ≈ ${cuitG(f, g)} g cuit` : '';
 const RAYONS = { legumes:'🥦 Fruits & légumes frais', fruits:'🥦 Fruits & légumes frais', viande:'🥩 Boucherie & charcuterie', cremerie:'🥛 Crémerie & œufs', surgele:'🧊 Surgelés', epicerie:'🥫 Épicerie', boulangerie:'🥖 Boulangerie' };
 // remplacements possibles (même famille), dans l'ordre de préférence
 const SUBS = {
+  foievolaille:['poulet','dinde'], foieveau:['veau','dinde'], rognon:['porc','veau'], coeur:['veau','porc'], gesier:['poulet','dinde'],
   agneau:['boeuf','porc','dinde','poulet'], lapin:['poulet','dinde','porc'], porc:['dinde','poulet','veau'], veau:['dinde','poulet','porc'], maquereau:['sardine','saumon','thon'],
   poulet:['dinde','jambon','oeuf','tofu'], dinde:['poulet','jambon','oeuf','tofu'], boeuf:['dinde','poulet','haricotrouge','tofu'], jambon:['dinde','poulet','oeuf','thon'],
   crevette:['colin','saumon','thon','poulet'], thon:['sardine','poulet','oeuf','poischiche'], sardine:['thon','oeuf','poulet'], colin:['saumon','thon','poulet','oeuf'], saumon:['colin','sardine','thon','poulet'],
@@ -4599,6 +4607,12 @@ const RECIPES = [
   R('veau-champignons','Sauté de veau aux champignons & haricots verts','plat',35,[['veau',150],['champignon',150],['haricotvert',150],['creme',20],['oignon',30]],'Dorer le veau avec l’oignon, ajouter les champignons et un peu d’eau, mijoter 20 min. Crème en fin de cuisson. Servir avec les haricots verts.','🥩'),
   R('maquereau-poelee','Maquereau grillé & poêlée de légumes','plat',20,[['maquereau',140],['poelee',200],['huile',3]],'Griller les filets côté peau 4 min puis 2 min de l’autre côté. Réchauffer la poêlée à la poêle, citron.','🐟'),
   R('salade-sardines-endives','Salade de sardines, endives & œuf dur','plat',15,[['sardine',110],['endive',150],['oeuf',60],['salade',50],['yaourt',40]],'Émietter les sardines sur les endives et la salade, ajouter l’œuf dur en quartiers. Sauce : yaourt, moutarde, citron.','🥗'),
+  /* abats pour Chris ; Béa n'en mange pas : sa portion remplace l'abat par une autre viande (SUBS) */
+  R('foie-veau-persillade','Foie de veau en persillade, haricots verts & carottes','plat',25,[['foieveau',140],['haricotvert',200],['carotte',150],['pdt',100],['huile',5],['oignon',20]],'Cuire pommes de terre, carottes et haricots verts à la vapeur 20 min. Fariner très légèrement le foie, le saisir 1 à 2 min par face dans la poêle chaude avec l’huile (rosé à cœur). Hors du feu : ail haché, persil, un trait de vinaigre de vin. Pour Béa : sa viande (indiquée dans sa portion) cuit à part dans une petite poêle, même assaisonnement.','🫀'),
+  R('foies-volaille-lentilles','Salade tiède de foies de volaille, lentilles & champignons','plat',30,[['foievolaille',150],['lentille',50],['champignon',150],['salade',80],['oignon',20],['huile',5]],'Cuire les lentilles 20 min. Poêler les champignons avec l’oignon. Saisir les foies 3 à 4 min (encore rosés), déglacer avec un trait de vinaigre balsamique. Servir sur la salade avec les lentilles tièdes. Pour Béa : sa viande (indiquée dans sa portion) cuit à part dans une petite poêle, même assaisonnement.','🥗'),
+  R('rognons-moutarde','Rognons à la moutarde, riz & champignons','plat',30,[['rognon',150],['champignon',150],['riz',60],['creme',20],['oignon',20],['haricotvert',150]],'Couper les rognons en morceaux en retirant le centre blanc, les blanchir 1 min à l’eau bouillante et égoutter. Les saisir 3 min à feu vif, réserver. Faire revenir oignon et champignons, ajouter 1 c. à soupe de moutarde et la crème, remettre les rognons 1 min. Riz et haricots verts à côté. Pour Béa : sa viande (indiquée dans sa portion) cuit à part dans une petite poêle, même assaisonnement.','🍄'),
+  R('brochettes-coeur','Brochettes de cœur de bœuf mariné, poivrons & semoule','plat',30,[['coeur',150],['poivron',150],['oignon',40],['semoule',60],['courgette',150],['huile',5]],'Parer le cœur (retirer graisse et nerfs) et le couper en cubes. Mariner 15 min : huile, ail, paprika, thym, citron. Embrocher avec poivrons et oignon, griller 6 à 8 min (rosé). Courgettes poêlées et semoule à côté. Pour Béa : sa viande (indiquée dans sa portion) cuit à part dans une petite poêle, même assaisonnement.','🍢'),
+  R('gesiers-poelee','Gésiers poêlés à l’ail, pommes de terre & haricots verts','plat',75,[['gesier',140],['pdt',150],['haricotvert',150],['oignon',20],['huile',5]],'Cuire les gésiers frais 1 h à l’eau frémissante avec thym et laurier (ou à l’autocuiseur 25 min). Les égoutter, les trancher et les dorer 5 min à la poêle avec l’ail. Pommes de terre sautées et haricots verts à côté. Pour Béa : sa viande (indiquée dans sa portion) cuit à part dans une petite poêle, même assaisonnement.','🍳'),
   R('lapin-champignons','Lapin aux champignons & haricots verts','plat',40,[['lapin',170],['champignon',150],['haricotvert',150],['oignon',30],['creme',20]],'Dorer le lapin avec l’oignon, ajouter champignons et un verre d’eau, mijoter 30 min. Crème en fin de cuisson. Haricots verts à la vapeur.','🐇'),
   R('gratin-courgettes-thon','Gratin de courgettes au thon','plat',30,[['thon',120],['courgette',250],['mozza',30],['concassee',80]],'Poêler les courgettes en rondelles. Dans un plat : courgettes, thon émietté, tomate, mozzarella. 15 min à 200 °C.','🥒'),
   R('brochettes-dinde-poivrons','Brochettes de dinde, poivrons & courgettes','plat',25,[['dinde',150],['poivron',120],['courgette',120],['huile',5]],'Enfiler dinde, poivron et courgette en alternance, huile, paprika. 12 min au four ou à la poêle grill.','🍢'),
@@ -4780,7 +4794,8 @@ function nutCoachCard(){
    NUTRITION — MENUS ET PORTIONS
    ============================================================ */
 /* Béa n'aime pas les kiwis : appliqué tout de suite sur tous les appareils (sans attendre qu'elle ouvre son appli) */
-const exclOf = c => { const e = (c.nut && c.nut.excl) || []; return c.pid === 'bea' && !e.includes('kiwi') ? e.concat('kiwi') : e; };
+const ABATS = ['foievolaille', 'foieveau', 'rognon', 'coeur', 'gesier'];
+const exclOf = c => { const e = (c.nut && c.nut.excl) || []; return c.pid === 'bea' ? [...new Set(e.concat('kiwi', ABATS))] : e; }; /* Béa : pas de kiwi ni d'abats */
 function subFor(fid, excl){ if (!excl.includes(fid)) return fid; for (const s of SUBS[fid] || []) if (!excl.includes(s)) return s; return null; }
 function convert(from, to, g){
   const A = FOODS[from], B = FOODS[to];
@@ -4985,8 +5000,8 @@ function genPlan(wk, keep, from, opt){
   }
   return { days, commun: foyer.commun, v: 2, season: 1, rv: RECIPES.length, batch: BT ? 1 : 0, fc: 3 };
 }
-const PROT_LIM = { poulet: 2, boeuf: 2, maquereau: 1, oeuf: 2, jambon: 2, agneau: 1 }, mainProt = r => (r.ing.find(([f]) => FOODS[f] && FOODS[f].grp === 'prot') || [''])[0];
-const protOk = (r, cnt) => !PROT_LIM[mainProt(r)] || (cnt[mainProt(r)] || 0) < PROT_LIM[mainProt(r)];
+const PROT_LIM = { poulet: 2, boeuf: 2, maquereau: 1, oeuf: 2, jambon: 2, agneau: 1, foievolaille: 1, foieveau: 1, rognon: 1, coeur: 1, gesier: 1 }, mainProt = r => (r.ing.find(([f]) => FOODS[f] && FOODS[f].grp === 'prot') || [''])[0];
+const protOk = (r, cnt) => !(ABATS.includes(mainProt(r)) && ABATS.reduce((a, f) => a + (cnt[f] || 0), 0) >= 2) && (!PROT_LIM[mainProt(r)] || (cnt[mainProt(r)] || 0) < PROT_LIM[mainProt(r)]); /* abats : 2 repas par semaine au plus, chaque abat une fois */
 const ridOf = (plan, d, meal, pid) => { const v = plan.days[d][meal]; return typeof v === 'string' ? v : v && v[pid]; };
 function planOf(wk){
   if (!foyer.plans[wk] || foyer.plans[wk].commun !== foyer.commun){ planBuild(wk); Object.keys(foyer.plans).sort().slice(0, -4).forEach(k => delete foyer.plans[k]); saveFoyer(); }
@@ -5004,7 +5019,7 @@ function dayPortions(pid, d, wk){ const plan = planOf(wk), dn = dessertOn(ctxOf(
 /* ============================================================
    BUDGET — prix moyens en supermarché (€ par kg, poids acheté), modifiables avec les prix de son magasin
    ============================================================ */
-const PRICE = { crevette:16, aubergine:3.5, fenouil:3.5, courge:2.2, agneau:16, lapin:12, maquereau:10, farine:1.5, beurre:9, sucre:1.3, creme:5, mascarpone:9, biscuit:8, frites:3, pizza:6, fondu:14, lardons:11, merguez:11, charcuterie:22, veau:22, porc:13, sarrasin:4, chevre:14, avocat:6, poireau:2.5, endive:3, kiwi:4, clementine:3, poire:3, compote:3.5, chocolat:12, cacao:12, oeuf:6, poulet:13, dinde:12, boeuf:13, jambon:14, thon:14, sardine:11, colin:11, saumon:20, tofu:9, riz:2.2, pates:2.5, semoule:2.2, pdt:1.5, patate:3, pain:4.5, tortilla:5, galette:11, avoine:2.2,
+const PRICE = { foievolaille:6, foieveau:25, rognon:10, coeur:9, gesier:8, crevette:16, aubergine:3.5, fenouil:3.5, courge:2.2, agneau:16, lapin:12, maquereau:10, farine:1.5, beurre:9, sucre:1.3, creme:5, mascarpone:9, biscuit:8, frites:3, pizza:6, fondu:14, lardons:11, merguez:11, charcuterie:22, veau:22, porc:13, sarrasin:4, chevre:14, avocat:6, poireau:2.5, endive:3, kiwi:4, clementine:3, poire:3, compote:3.5, chocolat:12, cacao:12, oeuf:6, poulet:13, dinde:12, boeuf:13, jambon:14, thon:14, sardine:11, colin:11, saumon:20, tofu:9, riz:2.2, pates:2.5, semoule:2.2, pdt:1.5, patate:3, pain:4.5, tortilla:5, galette:11, avoine:2.2,
   lentille:3.5, poischiche:3.5, haricotrouge:3.5, brocoli:3.2, haricotvert:2.8, poelee:3, epinard:2.8, courgette:2.8, carotte:1.6, tomate:3.2, poivron:4.5, champignon:5, chou:3, concombre:2.5, salade:4, oignon:2,
   concassee:2.5, banane:2, pomme:2.6, orange:2.5, fruitrouge:7, fblanc:2.6, skyr:4.5, yaourt:2.5, lait:1.1, emmental:11, mozza:9, feta:12, huile:9, cacahuete:9, amande:16, miel:13, soja:7 };
 const STORES = { moyen:['Prix moyens',1], promo:['Promos et discount (−15 %)',.85], leclerc:['Leclerc',.95], inter:['Intermarché',.98], superu:['Super U',.99], carrefour:['Carrefour',1], auchan:['Auchan',.97], lidl:['Lidl',.85], aldi:['Aldi',.84] };
@@ -5211,7 +5226,7 @@ function sheetInvAdd(o){
     toast(`${INV_ZONES[z][0]} ${FOODS[f].n} : ${qty(f, g)} au ${INV_ZONES[z][1].toLowerCase()}`); sheetStock(); if (view === 'nutrition') viewNutrition(); };
 }
 /* produit scanné → aliment de l'appli (nom du produit, puis catégories) et quantité de l'emballage */
-const OFF_MAP = [[/beurre de cacahu|cacahu/, 'cacahuete'], [/(^|[^a-zà-ÿœ])(oeufs?|œufs?)([^a-zà-ÿœ]|$)/, 'oeuf'], [/poulet/, 'poulet'], [/dinde/, 'dinde'], [/jambon cru|chorizo|saucisson|rosette|coppa|bresaola/, 'charcuterie'], [/jambon/, 'jambon'], [/lardon/, 'lardons'], [/merguez/, 'merguez'],
+const OFF_MAP = [[/foies? de (volaille|poulet|canard|dinde)/, 'foievolaille'], [/foie de (veau|g[ée]nisse|b(oe|œ)uf|porc|agneau)/, 'foieveau'], [/rognon/, 'rognon'], [/c(oe|œ)urs? de (b(oe|œ)uf|veau|porc|volaille|poulet|canard|dinde)/, 'coeur'], [/g[ée]siers?/, 'gesier'], [/beurre de cacahu|cacahu/, 'cacahuete'], [/(^|[^a-zà-ÿœ])(oeufs?|œufs?)([^a-zà-ÿœ]|$)/, 'oeuf'], [/poulet/, 'poulet'], [/dinde/, 'dinde'], [/jambon cru|chorizo|saucisson|rosette|coppa|bresaola/, 'charcuterie'], [/jambon/, 'jambon'], [/lardon/, 'lardons'], [/merguez/, 'merguez'],
   [/(steak|viande) hach|b(oe|œ)uf/, 'boeuf'], [/agneau/, 'agneau'], [/lapin/, 'lapin'], [/veau/, 'veau'], [/porc|filet mignon/, 'porc'], [/thon/, 'thon'], [/sardine/, 'sardine'], [/maquereau/, 'maquereau'], [/cabillaud|colin|merlu|\blieu\b/, 'colin'], [/saumon/, 'saumon'], [/crevette/, 'crevette'], [/tofu/, 'tofu'],
   [/galette.{0,12}riz|riz souffl/, 'galette'], [/\briz\b/, 'riz'], [/p[âa]tes\b|spaghetti|penne|fusilli|tagliatelle|macaroni|coquillette/, 'pates'], [/semoule|couscous/, 'semoule'], [/patate douce/, 'patate'], [/frites/, 'frites'], [/pommes? de terre/, 'pdt'], [/tortilla|wrap/, 'tortilla'], [/p[âa]te (à|a) pizza|pizza/, 'pizza'],
   [/\bpain\b/, 'pain'], [/avoine/, 'avoine'], [/lentille/, 'lentille'], [/pois chiche/, 'poischiche'], [/haricots? rouge/, 'haricotrouge'], [/haricots? vert/, 'haricotvert'], [/brocoli/, 'brocoli'], [/po[êe]l[ée]e/, 'poelee'], [/[ée]pinard/, 'epinard'], [/courgette/, 'courgette'], [/carotte/, 'carotte'],
@@ -8668,7 +8683,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 181;
+const APP_VERSION = 182;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
