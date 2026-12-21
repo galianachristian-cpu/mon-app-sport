@@ -202,10 +202,11 @@ const check = (name, ok, detail) => { n++; if (ok) console.log('  ok  ' + name);
     foyer.plans[wk] = genPlan(wk); const r6 = REC_BY[ridOf(foyer.plans[wk], 6, 'dej', profile.id)], ok1 = !!(r6 && r6.pl) && ![0, 1, 2, 3, 4, 5].some(d => ['dej', 'din'].some(m => REC_BY[ridOf(foyer.plans[wk], d, m, profile.id)].pl));
     const ok2 = RECIPES.filter(r => r.pl).length >= 8 && RECIPES.filter(r => r.type === 'dp').length >= 5;
     if (sv) foyer.plans[wk] = sv; else delete foyer.plans[wk]; saveFoyer = sf; return ok1 && ok2; }));
-  check('Viandes variées : poulet et viande hachée ≤ 2 repas, un repas d’agneau par semaine (avec budget)', await p.evaluate(() => { const sf = saveFoyer, sb = clone(foyer.budget || null), sc = foyer.commun, sbt = foyer.batch, ss = foyer.salt, wk = wkShift(curWk(), 1), sp = foyer.plans[wk]; saveFoyer = () => {};
+  check('Viandes variées : poulet et viande hachée ≤ 2 repas, agneau une semaine sur deux (avec budget)', await p.evaluate(() => { const sf = saveFoyer, sb = clone(foyer.budget || null), sc = foyer.commun, sbt = foyer.batch, ss = foyer.salt, wk = wkShift(curWk(), 1), sp = foyer.plans[wk]; saveFoyer = () => {};
     foyer.budget = { max: 90, store: 'promo' }; foyer.commun = true; foyer.batch = 0; let ok = true;
     try{ for (let s = 0; s < 5; s++){ foyer.salt = s; delete foyer.plans[wk]; const P = planOf(wk), c = {}; P.days.forEach(day => ['dej', 'din'].forEach(m => { const mp = mainProt(REC_BY[day[m]]); c[mp] = (c[mp] || 0) + 1; }));
-      if ((c.poulet || 0) > 2 || (c.boeuf || 0) > 2 || !c.agneau) ok = false; } }
+      const prevAg = [...platsOf(wkShift(wk, -1))].some(id => REC_BY[id] && mainProt(REC_BY[id]) === 'agneau');
+      if ((c.poulet || 0) > 2 || (c.boeuf || 0) > 2 || (c.agneau || 0) > (prevAg ? 0 : 1) || (!prevAg && !c.agneau)) ok = false; } }
     finally{ foyer.plans[wk] = sp; if (!sp) delete foyer.plans[wk]; foyer.budget = sb; foyer.commun = sc; foyer.batch = sbt; foyer.salt = ss; saveFoyer = sf; }
     return ok; }));
   check('Scanner : note sur 100 (plafonds E/D et additif à risque), alertes exclus sans faux positif lécithine de soja', await p.evaluate(() => {
@@ -257,12 +258,14 @@ const check = (name, ok, detail) => { n++; if (ok) console.log('  ok  ' + name);
       const pa = c1.ing.find(([f]) => f === 'pates'), rz = RECIPES.find(r => r.type === 'plat' && !fecCore(r).size && r.ing.some(([f]) => f === 'riz'));
       const x = portion(rz.id, profile.id, 'din', 2, nw);
       ok = !!pa && pa[1] >= 30 && !c1.noFec && !c0.ing.some(([f]) => f === 'pates') && !x.ing.some(([f]) => f === 'riz') && /riz/.test(noFecNote([x]));
+      const y = portion(rz.id, profile.id, 'din', 2, FM_FROM), yr = y.ing.find(([f]) => f === 'riz'), rb = rz.ing.find(([f]) => f === 'riz')[1];
+      ok = ok && !!yr && yr[1] <= rb * .55 && yr[1] >= rb * .35 && !y.noFec && /maîtrisée/.test(noFecNote([y])); /* depuis FM_FROM : féculent gardé en portion maîtrisée */
     } finally { nut = sv; }
     return ok; }));
   check('Dîners sans féculents : un féculent d’accompagnement (poulet-riz-brocoli) ne bloque plus le plat, un plat de pâtes oui, plus de 45 plats possibles le soir, 2 œufs et 2 jambons par semaine au plus', await p.evaluate(() => {
     const a = RECIPES.find(r => r.n === 'Poulet, riz & brocoli'), b = RECIPES.find(r => r.n === 'Pâtes bolognaise'), c = RECIPES.find(r => r.n === 'Riz cantonais maison');
     const pool = RECIPES.filter(r => r.type === 'plat' && !r.pl && !fecCore(r).size).length;
-    return !!a && !!b && !!c && !fecCore(a).size && fecCore(b).size > 0 && fecCore(c).size > 0 && pool >= 45 && PROT_LIM.oeuf === 2 && PROT_LIM.jambon === 2 && genPlan('2027-W03').fc === 2; }));
+    return !!a && !!b && !!c && !fecCore(a).size && fecCore(b).size > 0 && fecCore(c).size > 0 && pool >= 45 && PROT_LIM.oeuf === 2 && PROT_LIM.jambon === 2 && genPlan('2027-W03').fc === 3; }));
   check('Dîners variés : les 27 nouvelles recettes sans féculent ont des ingrédients connus, assez de protéines, aucun féculent indispensable, et les nouveaux produits ont un prix', await p.evaluate(() => {
     const N = ['crevettes-poelee','wok-crevettes','papillote-colin','colin-gratine-epinards','saumon-brocoli-yaourt','saumon-epinards-creme','poulet-farci-epinards','poulet-champignons-creme','poulet-tandoori-chou','dinde-moutarde-chou','boulettes-dinde-tomate','oeufs-cocotte-epinards','frittata-chevre','tofu-cacahuete','curry-tofu-chou','porc-endives','veau-champignons','maquereau-poelee','salade-sardines-endives','lapin-champignons','gratin-courgettes-thon','brochettes-dinde-poivrons','crevettes-aubergines','aubergines-farcies-boeuf','saumon-fenouil','poulet-courge-feta','dinde-courge-epinards'];
     const R = N.map(id => REC_BY[id]);
@@ -280,10 +283,10 @@ const check = (name, ok, detail) => { n++; if (ok) console.log('  ok  ' + name);
       const g1 = offFood({ product_name: 'Œufs frais de poules élevées en plein air', quantity: '12' }) === 'oeuf' && offQty({ quantity: '12' }, 'oeuf') === 12 * FOODS.oeuf.unit.g;
       const g2 = offFood({ product_name: 'Haricots verts extra-fins', quantity: '1 kg' }) === 'haricotvert' && offQty({ quantity: '1 kg' }, 'haricotvert') === 1000 && offQty({ quantity: '4 x 125 g' }, 'yaourt') === 500;
       const g3 = offFood({ product_name: 'Beurre de cacahuète' }) === 'cacahuete' && offFood({ product_name: 'Pommes de terre' }) === 'pdt' && offFood({ product_name: 'Truc inconnu' }) === '';
-      foyer.stock = { agneau: { g: 900, d: today(), z: 'congel' }, courgette: { g: 600, d: today(), z: 'frigo', dl: dayPlus(1) } };
+      foyer.stock = { agneau: { g: 900, d: today(), z: 'congel' }, dinde: { g: 800, d: today(), z: 'congel' }, courgette: { g: 600, d: today(), z: 'frigo', dl: dayPlus(1) } };
       sheetStock(); const shown = /Congélateur/.test($('#sheet').textContent) && /Agneau/.test($('#sheet').textContent); closeSheet();
       stockReplan(true); const nx = foyer.plans[wkShift(curWk(), 1)], ids = nx.days.flatMap(d => ['dej', 'din'].map(m => d[m])).flat().map(v => typeof v === 'string' ? v : Object.values(v || {})).flat();
-      const uses = ids.some(id => REC_BY[id] && REC_BY[id].ing.some(([f]) => f === 'agneau' || f === 'courgette'));
+      const uses = ids.some(id => REC_BY[id] && REC_BY[id].ing.some(([f]) => f === 'agneau' || f === 'dinde' || f === 'courgette'));
       const wk = curWk(), prev = wkShift(wk, -1); foyer.plans[prev] = genPlan(prev); foyer.invWk = prev; foyer.stock = { riz: { g: 5000, d: wkDates(prev)[0], z: 'placard' } };
       const use = weekUse(prev, 0).riz || 0, fr0 = foyerReady; foyerReady = true; invRollOnce(); foyerReady = fr0; const roll = foyer.invWk === wk && (use ? foyer.stock.riz.g === Math.round(5000 - use) : foyer.stock.riz.g === 5000);
       ok = g1 && g2 && g3 && shown && uses && roll; if (!ok) console.log(JSON.stringify({ g1, g2, g3, shown, uses, roll })); }
