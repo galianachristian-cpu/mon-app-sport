@@ -2071,6 +2071,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [185, [['🎄', 'Le réveillon est dans les menus', 'jeudi 24 au soir, ton menu de fête (sushis, blinis, foie gras, Saint-Jacques, royal chocolat…) remplace le dîner prévu, hors calories et hors courses. Vendredi 25 à midi : « Restes du réveillon », avec un plan B s’il ne reste rien']]],
   [184, [['🚪', 'Porte de garage', 'un bouton sur l’écran de l’iPad ouvre Home Assistant sur la page du garage, pour voir la porte, l’ouvrir ou la fermer (l’application Home Assistant doit être installée sur l’iPad)']]],
   [183, [['🌍', '32 nouveaux plats', 'cuisines du monde et légumes d’hiver : poulet yassa, teriyaki, pad thaï aux crevettes, bò bún, tajine de veau à la courge, harira, chili de dinde à la courge, potée, lasagnes saumon-poireaux, cottage pie, enchiladas…'], ['🔁', 'Moins de répétitions', 'un plat mangé ne revient pas avant 4 semaines, et reste plus rare jusqu’à 7 semaines (avant : 2 semaines)']]],
   [182, [['🫀', 'Des abats pour toi', '5 nouveaux plats : foie de veau en persillade, foies de volaille aux lentilles, rognons à la moutarde, brochettes de cœur, gésiers poêlés. Deux repas par semaine au plus. Béa n’en mange pas : dans son assiette, une autre viande (poulet, veau ou porc) cuite à part']]],
@@ -4413,7 +4414,7 @@ const SUBS = {
 const R = (id, n, type, min, ing, steps, e) => ({ id, n, type, min, ing, steps, e });
 /* Photo d’un plat : img/plats/<id>.jpg (facultative, sinon le visuel coloré + émoji reste) */
 const phImg = r => `<img class="phimg" src="img/plats/${r.id}.jpg" alt="" loading="lazy" onerror="this.remove()">`;
-const recHero = r => { let h = 0; for (const c of r.id) h = (h * 31 + c.charCodeAt(0)) % 360; return `<div class="rhero" style="--h:${h}"><span class="big">${r.e}</span>${phImg(r)}<div class="tags"><span>⏱ ${r.min} min</span><span>${r.type === 'pdj' ? 'Petit-déj' : r.type === 'col' ? 'Collation' : 'Plat'}</span></div></div>`; };
+const recHero = r => { let h = 0; for (const c of r.id) h = (h * 31 + c.charCodeAt(0)) % 360; return `<div class="rhero" style="--h:${h}"><span class="big">${r.e}</span>${phImg(r)}<div class="tags"><span>⏱ ${r.min} min</span><span>${r.type === 'pdj' ? 'Petit-déj' : r.type === 'col' ? 'Collation' : r.type === 'fete' ? 'Fête' : 'Plat'}</span></div></div>`; };
 const RECIPES = [
   // Petits-déjeuners
   R('porridge','Porridge banane & cacahuète','pdj',8,[['avoine',60],['lait',200],['banane',120],['cacahuete',10]],'Faire chauffer l’avoine dans le lait 3-4 min en remuant. Ajouter la banane en rondelles et le beurre de cacahuète.','🥣'),
@@ -4643,6 +4644,9 @@ const RECIPES = [
   R('poulet-fenouil','Poulet rôti au paprika, fenouil & pommes de terre','plat',45,[['poulet',150],['fenouil',200],['pdt',130],['huile',5]],'Mettre sur une plaque le fenouil en quartiers, les pommes de terre et le poulet frotté de paprika, ail et citron, huile. 35 min à 200 °C en retournant à mi-cuisson.','🍗'),
   R('dinde-orange-endives','Dinde à l’orange, endives braisées & riz','plat',30,[['dinde',150],['endive',200],['orange',100],['riz',50]],'Braiser les endives coupées en deux 15 min à couvert avec un fond d’eau. Dorer la dinde en lanières, déglacer avec le jus d’orange et un peu de zeste, laisser réduire. Riz à côté.','🍊'),
   R('soupe-poireaux-oeufs','Soupe poireaux-pommes de terre & œufs mollets','plat',35,[['oeuf',120],['poireau',250],['pdt',150],['lait',50],['pain',30]],'Cuire poireaux et pommes de terre 25 min dans l’eau salée, mixer avec le lait. Œufs mollets : 6 min dans l’eau bouillante, puis eau froide. Servir 2 œufs dans chaque bol, pain grillé à côté.','🥣'),
+  /* repas de fête (type 'fete') : placés à une date par FETES, sans ingrédients (achetés à part, hors liste de courses et hors calories) */
+  R('reveillon-2026','Réveillon de Noël 🎄','fete',120,[],'Sushis maison : makis saumon fumé-avocat, California rolls crevettes-avocat, nigiris au thon et à la Vache qui rit. Mini blinis au saumon fumé, crème citronnée, aneth et œufs de truite. Toasts de brioche maison au foie gras et chutney de figues. Bouchées de magret fumé, poire et fromage bleu. Jambon ibérique Bellota. Mini toasts à la coppa et au chèvre frais. Saint-Jacques poêlées, fondue de poireaux et girolles. Mini feuilletés aux cèpes. Dessert : royal chocolat Dulcey et son insert caramel au beurre salé. Soirée de fête : pas comptée dans les calories ni dans la liste de courses. Bon appétit et joyeux Noël !','🎄'),
+  R('restes-reveillon','Restes du réveillon','fete',10,[],'Regardez ce qui reste du réveillon : sushis, blinis, toasts, Saint-Jacques, feuilletés, dessert. Les sushis et le poisson cru se mangent dans les 24 heures, gardés au frigo : sinon, ne pas les garder. Les Saint-Jacques et les feuilletés se réchauffent doucement à la poêle ou au four. Ajoutez une grande salade verte pour alléger. S’il ne reste rien : une omelette ou un plat avec ce qu’il y a dans « 🧊 Frigo et placards ».','🎁'),
   /* abats pour Chris ; Béa n'en mange pas : sa portion remplace l'abat par une autre viande (SUBS) */
   R('foie-veau-persillade','Foie de veau en persillade, haricots verts & carottes','plat',25,[['foieveau',140],['haricotvert',200],['carotte',150],['pdt',100],['huile',5],['oignon',20]],'Cuire pommes de terre, carottes et haricots verts à la vapeur 20 min. Fariner très légèrement le foie, le saisir 1 à 2 min par face dans la poêle chaude avec l’huile (rosé à cœur). Hors du feu : ail haché, persil, un trait de vinaigre de vin. Pour Béa : sa viande (indiquée dans sa portion) cuit à part dans une petite poêle, même assaisonnement.','🫀'),
   R('foies-volaille-lentilles','Salade tiède de foies de volaille, lentilles & champignons','plat',30,[['foievolaille',150],['lentille',50],['champignon',150],['salade',80],['oignon',20],['huile',5]],'Cuire les lentilles 20 min. Poêler les champignons avec l’oignon. Saisir les foies 3 à 4 min (encore rosés), déglacer avec un trait de vinaigre balsamique. Servir sur la salade avec les lentilles tièdes. Pour Béa : sa viande (indiquée dans sa portion) cuit à part dans une petite poêle, même assaisonnement.','🥗'),
@@ -4917,9 +4921,9 @@ function portion(rid, pid, meal, di, wk){
   /* repas plaisir (dimanche midi) : +400 kcal, repris par −400/12 kcal sur chaque déjeuner et dîner du lundi au samedi */
   const plWk = (() => { try{ const x = REC_BY[ridOf(planOf(wk), 6, 'dej', pid)]; return !!(x && x.pl); }catch(e){ return false; } })();
   const bonus = r.pl && di === 6 && meal === 'dej' ? 400 : plWk && di < 6 && (meal === 'dej' || meal === 'din') ? -400 / 12 : 0;
-  if (r.pl && dessertOn(c.nut) && meal === 'dej'){ const have = new Set(ing.map(([f]) => f)), D = RECIPES.filter(x => x.type === 'dp' && recipeOk(x, [excl]) && !x.ing.some(([f]) => have.has(f)));
+  if (r.pl && r.type !== 'fete' && dessertOn(c.nut) && meal === 'dej'){ const have = new Set(ing.map(([f]) => f)), D = RECIPES.filter(x => x.type === 'dp' && recipeOk(x, [excl]) && !x.ing.some(([f]) => have.has(f)));
     if (D.length){ dr = D[(+String(wk).slice(-2) || 0) % D.length]; } }
-  if (!dr && dessertOn(c.nut) && (meal === 'dej' || meal === 'din')){
+  if (!dr && r.type !== 'fete' && dessertOn(c.nut) && (meal === 'dej' || meal === 'din')){
     const used = f => !FOODS[f] || excl.includes(f) || ing.some(([x]) => x === f);
     let mo = new Date().getMonth() + 1; try{ mo = +String(wkDates(wk)[di]).slice(5, 7) || mo; }catch(e){}
     const FR = ['clementine', 'kiwi', 'poire', 'pomme', 'orange', 'banane', 'fruitrouge'].filter(f => !used(f) && (!SEASON[f] || SEASON[f].includes(mo)) && !(f === 'fruitrouge' && budgetCfg().max)); /* budget fixé : pas de fruits rouges surgelés (chers) */
@@ -4934,7 +4938,7 @@ function portion(rid, pid, meal, di, wk){
   if (nutReady(c.nut)){ t = targets(c, di); const fixK = kcalOf(Object.entries(coreG)), rest = ing.filter(([f]) => coreG[f] == null); factor = Math.max(.5, Math.min(2.5, (t.kcal * share + bonus - dessK - fixK) / Math.max(1, kcalOf(rest)))); }
   const merged = {}; ing.forEach(([f, g]) => { merged[f] = (merged[f] || 0) + (coreG[f] != null ? coreG[f] : g * factor); });
   let side = null;
-  if (t && !r.pl) side = macroFix(merged, { k: t.kcal * share + bonus - dessK, p: Math.max(0, t.p * share - dessP), l: t.l * share }, excl, !dess, meal); /* repas plaisir : la vraie recette, juste mise à la bonne taille */
+  if (t && !r.pl && r.type !== 'fete') side = macroFix(merged, { k: t.kcal * share + bonus - dessK, p: Math.max(0, t.p * share - dessP), l: t.l * share }, excl, !dess, meal); /* repas plaisir : la vraie recette, juste mise à la bonne taille */
   Object.keys(merged).forEach(f => { if (MAXG[f]) merged[f] = Math.min(merged[f], MAXG[f]); });
   /* féculent gardé le soir : au moins 40 % de la recette de base (sinon une tortilla avec 30 g de pommes de terre) */
   if (coreK && coreK.size) r.ing.forEach(([f, g]) => { if (coreK.has(f) && merged[f] != null) merged[f] = Math.max(merged[f], g * .4); });
@@ -5042,6 +5046,10 @@ function genPlan(wk, keep, from, opt){
 const PROT_LIM = { poulet: 2, boeuf: 2, maquereau: 1, oeuf: 2, jambon: 2, agneau: 1, foievolaille: 1, foieveau: 1, rognon: 1, coeur: 1, gesier: 1 }, mainProt = r => (r.ing.find(([f]) => FOODS[f] && FOODS[f].grp === 'prot') || [''])[0];
 const protOk = (r, cnt) => !(ABATS.includes(mainProt(r)) && ABATS.reduce((a, f) => a + (cnt[f] || 0), 0) >= 2) && (!PROT_LIM[mainProt(r)] || (cnt[mainProt(r)] || 0) < PROT_LIM[mainProt(r)]); /* abats : 2 repas par semaine au plus, chaque abat une fois */
 const ridOf = (plan, d, meal, pid) => { const v = plan.days[d][meal]; return typeof v === 'string' ? v : v && v[pid]; };
+/* repas de fête : à cette date et ce repas, le plat prévu est remplacé (pour tout le foyer) */
+const FETES = [['2026-12-24', 'din', 'reveillon-2026'], ['2026-12-25', 'dej', 'restes-reveillon']];
+function feteApply(wk, plan){ if (!plan || !plan.days) return false; const D = wkDates(wk); let ch = false;
+  FETES.forEach(([dt, m, id]) => { const i = D.indexOf(dt); if (i < 0 || !REC_BY[id] || !plan.days[i] || plan.days[i][m] === id) return; plan.days[i][m] = id; ch = true; }); return ch; }
 function planOf(wk){
   if (!foyer.plans[wk] || foyer.plans[wk].commun !== foyer.commun){ planBuild(wk); Object.keys(foyer.plans).sort().slice(0, -4).forEach(k => { histSave(k); delete foyer.plans[k]; }); saveFoyer(); }
   // semaine pas encore commencée, menu créé avant l'arrivée de nouvelles recettes : on le refait pour en profiter
@@ -5051,6 +5059,7 @@ function planOf(wk){
   if (!P0.season && wk === curWk() && foyer.plans){ const from = todayIdx() + 1, mo = monthOfWk(wk), R0 = Object.fromEntries(RECIPES.map(r => [r.id, r]));
     const off = P0.days.slice(from).some(day => Object.values(day).some(v => (typeof v === 'string' ? [v] : Object.values(v || {})).some(id => R0[id] && !seasonOk(R0[id], mo))));
     foyer.plans[wk] = off && from < 7 ? genPlan(wk, P0, from) : Object.assign(P0, { season: 1 }); saveFoyer(); }
+  if (feteApply(wk, foyer.plans[wk])) saveFoyer();
   return foyer.plans[wk];
 }
 function dayPortions(pid, d, wk){ const plan = planOf(wk), dn = dessertOn(ctxOf(pid).nut); return MEALS.filter(([m]) => !(dn && m === 'col')).map(([meal]) => { const rid = ridOf(plan, d, meal, pid), away = isAway(pid, d, meal, wk); return { meal, rid, away, por: rid && !away ? portion(rid, pid, meal, d, wk) : null, shared: typeof plan.days[d][meal] === 'string' }; }); }
@@ -5462,7 +5471,7 @@ function sheetRecette(meal){
   const op = otherProfile(); let ox = null; try{ ox = op ? Object.assign(dayPortions(op.id, nutDay, wk).find(z => z.meal === meal) || {}, { op }) : null; }catch(e){ ox = null; }
   const duo = sameDish({ por: p, meal, away: false }, ox), B = duo ? ox.por : null;
   openSheet(`${recHero(p.r)}<h2>${esc(p.r.n)}</h2>
-    ${duo ? `<div class="three"><div><b>${kc(p.m.k)} · ${kc(B.m.k)}</b><small>kcal ${esc(profile.nom)} · ${esc(op.nom)}</small></div><div><b>${Math.round(p.m.p)} · ${Math.round(B.m.p)} g</b><small>Protéines</small></div>${recTimeCell(p.r)}</div>
+    ${p.r.type === 'fete' ? `<p class="nofec">🎉 Repas de fête : pas de portions ni de courses, et il ne compte pas dans les calories. On en profite !</p>` : duo ? `<div class="three"><div><b>${kc(p.m.k)} · ${kc(B.m.k)}</b><small>kcal ${esc(profile.nom)} · ${esc(op.nom)}</small></div><div><b>${Math.round(p.m.p)} · ${Math.round(B.m.p)} g</b><small>Protéines</small></div>${recTimeCell(p.r)}</div>
     <div class="box">${duoTable({ por: p, meal }, ox, true)}</div>` : `<div class="three"><div><b>${kc(p.m.k)}</b><small>kcal</small></div><div><b>${Math.round(p.m.p)} g</b><small>Protéines</small></div>${recTimeCell(p.r)}</div>
     ${ox && op ? (ox.away ? `<p class="duo-por" style="--c2:${op.a1}">🧳 <b>${esc(op.nom)}</b> n’est pas à la maison : seule ta portion est à préparer.</p>` : ox.por ? `<p class="duo-por" style="--c2:${op.a1}">🍽️ <b>${esc(op.nom)}</b> mange autre chose : ${ox.por.r.e} ${esc(ox.por.r.n)}</p>` : '') : ''}`}
     ${duo ? '' : `<div class="box"><h4>🛒 Ingrédients (ta portion)</h4><p class="ring-l">${p.ing.map(([f, g]) => `${foodIco(f)} ${qty(f, g)}${FOODS[f].unit ? '' : ' ' + esc(FOODS[f].n.toLowerCase())}${cuitTxt(f, g)}${f === p.side ? (meal === 'col' ? ' (en plus, pour les protéines)' : ' (en dessert, pour les protéines)') : isDs(p, f) ? ' (en dessert)' : ''}`).join('\n')}</p>${p.ing.some(([f]) => CUIT[f]) ? '<p class="muted" style="font-size:12px;margin-top:6px">⚖️ Pèse cru, ou utilise le poids cuit indiqué si tu pèses après cuisson.</p>' : ''}</div>`}
@@ -8723,7 +8732,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 184;
+const APP_VERSION = 185;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
