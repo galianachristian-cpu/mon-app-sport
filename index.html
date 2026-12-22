@@ -1027,9 +1027,10 @@ body.ecran-away #ecBack{display:block}
 body:not(.ecran-on) #livre{z-index:95}
 body.lv-on{overflow:hidden}
 .lv-top{display:flex;align-items:center;gap:12px;padding:6px 28px 8px;flex-wrap:wrap}
-.lv-h1{font-family:'Playfair Display',Georgia,serif;font-size:32px;font-weight:800;color:#f7d9a8;letter-spacing:.4px;line-height:1.1;margin-right:auto}
+.lv-h1{font-family:'Playfair Display',Georgia,serif;font-size:32px;font-weight:800;color:#f7d9a8;letter-spacing:.4px;line-height:1.1;margin-right:auto;flex:0 1 auto;min-width:0}
+.lv-top{flex-wrap:nowrap}.lv-top>button{flex:0 0 auto}
 .lv-h1 small{display:block;font-family:Caveat,cursive;font-size:21px;color:#d9b58a;font-weight:500;letter-spacing:0}
-.lv-q{display:flex;align-items:center;gap:8px;width:min(380px,100%);height:52px;border-radius:26px;background:rgba(255,245,230,.12);border:1px solid rgba(247,217,168,.35);padding:0 18px;font-size:18px}
+.lv-q{display:flex;align-items:center;gap:8px;flex:1 1 200px;max-width:380px;min-width:0;height:52px;border-radius:26px;background:rgba(255,245,230,.12);border:1px solid rgba(247,217,168,.35);padding:0 18px;font-size:18px}
 .lv-q input{all:unset;flex:1;font-size:18px;color:#fbefd9;min-width:0}
 .lv-q input::placeholder{color:#cdb08a}
 .lv-ic{all:unset;cursor:pointer;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;background:rgba(255,245,230,.1);border:1px solid rgba(247,217,168,.3)}
@@ -1048,7 +1049,7 @@ body.lv-on{overflow:hidden}
 .lv-wall{padding-top:0;margin-top:14px;flex-wrap:wrap;row-gap:30px;align-content:flex-start;background:repeating-linear-gradient(180deg,transparent 0 186px,#a16d42 186px 190px,#7a4e2c 190px 202px,#5e3a20 202px 208px,transparent 208px 216px) 0 0/100% 216px repeat-y;background-origin:content-box}
 .lv-wall>.lv-b{margin-top:calc(186px - var(--h))}
 .lv-b{all:unset;cursor:pointer;flex:0 0 auto;width:50px;border-radius:4px 4px 2px 2px;position:relative;display:flex;align-items:center;justify-content:center;background:var(--bc);box-shadow:inset -6px 0 10px rgba(0,0,0,.28),inset 4px 0 6px rgba(255,255,255,.16),2px 0 4px rgba(0,0,0,.45);scroll-snap-align:center;transition:transform .35s cubic-bezier(.2,.9,.3,1.3),box-shadow .3s}
-.lv-b span{writing-mode:vertical-rl;transform:rotate(180deg);font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:14.5px;color:rgba(255,248,235,.96);letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:calc(100% - 38px);line-height:1.15}
+.lv-b span{position:absolute;left:50%;top:50%;width:calc(var(--h) - 40px);transform:translate(-50%,-50%) rotate(-90deg);-webkit-transform:translate(-50%,-50%) rotate(-90deg);text-align:center;font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:14.5px;color:rgba(255,248,235,.96);letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
 .lv-b.lg{width:62px}.lv-b.lg span{white-space:normal;font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .lv-b:before,.lv-b:after{content:'';position:absolute;left:6px;right:6px;height:3px;background:rgba(255,215,140,.7);border-radius:2px}
 .lv-b:before{top:13px}.lv-b:after{bottom:13px}
@@ -2203,6 +2204,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [190, [['📚', 'Titres des livres corrigés', 'sur les anciens iPad, les titres sur la tranche des livres s’affichaient à l’envers : ils se lisent maintenant de bas en haut, comme sur une vraie étagère. Le 🎲 et le ✕ restent sur la même ligne que la recherche']]],
   [189, [['📚', 'Bibliothèque plus facile à trouver', 'sur l’iPad, un bouton tout en haut, à côté de « Porte de garage », et un autre dans la colonne « En cuisine » (jusqu’au 25 décembre, ils ouvrent « 🎄 Recettes du réveillon »). Le bouton du bas de l’écran reste là aussi']]],
   [188, [['🎄', 'Les recettes du réveillon', 'tes 11 préparations (makis, California rolls, nigiris, blinis, brioche foie gras, Saint-Jacques, feuilletés aux cèpes, Royal…) sont dans la bibliothèque de l’iPad, étagère « 🎄 Réveillon », avec le mode cuisine étape par étape. Une fiche « Organisation » dit quoi faire le 23, le 24 et au dernier moment. Le repas du 24 sur l’iPad y mène directement']]],
   [187, [['📚', 'La bibliothèque de Béa', 'sur l’iPad, « 📚 Recettes de Béa » : une étagère par famille, glisse au doigt et touche un livre pour l’ouvrir. Recherche par nom ou ingrédient, nombre de parts réglable, ❤️ préférées, mode cuisine (une étape en grand, l’écran reste allumé, minuteur), « Ajouter à la semaine » et 🎲 recette au hasard (ou secoue l’iPad). « 📷 Ajouter une fiche » range la photo d’une recette papier avec le petit mot de Béa']]],
@@ -8868,7 +8870,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 189;
+const APP_VERSION = 190;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
