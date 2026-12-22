@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon-v2.png">
 <meta name="apple-mobile-web-app-title" content="Mon Programme">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Caveat:wght@500;700&family=Playfair+Display:wght@700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <!-- Firebase SDK (sauvegarde en ligne) : fichiers officiels 9.22.0 hébergés avec l'appli (un appareil qui ne joint pas www.gstatic.com fonctionne quand même) -->
 <script src="vendor/firebase-app-compat-9.22.0.js"></script>
 <script src="vendor/firebase-firestore-compat-9.22.0.js"></script>
@@ -1019,6 +1019,135 @@ body.ecran-away #ecBack{display:block}
 .ec-tmin button{width:96px;height:84px;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:18px;font:800 30px 'Outfit',system-ui,sans-serif}
 .ec-tmin button small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
 #ecTimers{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--safe-b));z-index:75;gap:10px;flex-wrap:wrap;justify-content:center;width:calc(100% - 24px);max-width:900px;pointer-events:none}
+/* bibliothèque de recettes (iPad) */
+#livre{display:none;position:fixed;inset:0;z-index:65;background:radial-gradient(ellipse at 30% 0%,#3b2a1e 0%,#1d140e 70%);color:#f5e9d8;font-family:Nunito,Outfit,system-ui,sans-serif;flex-direction:column;padding:calc(14px + var(--sat,env(safe-area-inset-top))) 0 0}
+#livre.on{display:flex}
+body.lv-on{overflow:hidden}
+.lv-top{display:flex;align-items:center;gap:12px;padding:6px 28px 8px;flex-wrap:wrap}
+.lv-h1{font-family:'Playfair Display',Georgia,serif;font-size:32px;font-weight:800;color:#f7d9a8;letter-spacing:.4px;line-height:1.1;margin-right:auto}
+.lv-h1 small{display:block;font-family:Caveat,cursive;font-size:21px;color:#d9b58a;font-weight:500;letter-spacing:0}
+.lv-q{display:flex;align-items:center;gap:8px;width:min(380px,100%);height:52px;border-radius:26px;background:rgba(255,245,230,.12);border:1px solid rgba(247,217,168,.35);padding:0 18px;font-size:18px}
+.lv-q input{all:unset;flex:1;font-size:18px;color:#fbefd9;min-width:0}
+.lv-q input::placeholder{color:#cdb08a}
+.lv-ic{all:unset;cursor:pointer;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;background:rgba(255,245,230,.1);border:1px solid rgba(247,217,168,.3)}
+.lv-ic:active{transform:scale(.92)}
+.lv-chips{display:flex;gap:8px;padding:4px 28px 12px;overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.lv-chips::-webkit-scrollbar{display:none}
+.lv-chips button{all:unset;cursor:pointer;white-space:nowrap;padding:9px 16px;border-radius:20px;background:rgba(255,245,230,.08);border:1px solid rgba(247,217,168,.25);font-weight:800;font-size:15px;color:#e8cfa8}
+.lv-chips button.on{background:#f7d9a8;color:#3b2a1e}
+.lv-add{all:unset;cursor:pointer;white-space:nowrap;height:52px;padding:0 20px;border-radius:26px;background:#c0612f;color:#fff6ea;font-weight:800;font-size:16px;display:flex;align-items:center;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.lv-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 0 calc(30px + var(--safe-b,0px))}
+.lv-sh{font-family:'Playfair Display',Georgia,serif;font-size:20px;font-weight:700;color:#f0cf9b;padding:14px 30px 2px;margin:0}
+.lv-sh small{font-family:Nunito,sans-serif;font-size:13px;color:#b8956c;font-weight:700;margin-left:8px}
+.lv-shelf,.lv-wall{display:flex;align-items:flex-end;gap:6px;padding:14px 28px 22px;position:relative}
+.lv-shelf{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;min-height:212px;background:linear-gradient(180deg,#a16d42,#7a4e2c 60%,#5e3a20) left bottom/100% 22px no-repeat}
+.lv-shelf::-webkit-scrollbar{display:none}
+.lv-wall{padding-top:0;margin-top:14px;flex-wrap:wrap;row-gap:30px;align-content:flex-start;background:repeating-linear-gradient(180deg,transparent 0 186px,#a16d42 186px 190px,#7a4e2c 190px 202px,#5e3a20 202px 208px,transparent 208px 216px) 0 0/100% 216px repeat-y;background-origin:content-box}
+.lv-wall>.lv-b{margin-top:calc(186px - var(--h))}
+.lv-b{all:unset;cursor:pointer;flex:0 0 auto;width:50px;border-radius:4px 4px 2px 2px;position:relative;display:flex;align-items:center;justify-content:center;background:var(--bc);box-shadow:inset -6px 0 10px rgba(0,0,0,.28),inset 4px 0 6px rgba(255,255,255,.16),2px 0 4px rgba(0,0,0,.45);scroll-snap-align:center;transition:transform .35s cubic-bezier(.2,.9,.3,1.3),box-shadow .3s}
+.lv-b span{writing-mode:vertical-rl;transform:rotate(180deg);font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:14.5px;color:rgba(255,248,235,.96);letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:calc(100% - 38px);line-height:1.15}
+.lv-b.lg{width:62px}.lv-b.lg span{white-space:normal;font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.lv-b:before,.lv-b:after{content:'';position:absolute;left:6px;right:6px;height:3px;background:rgba(255,215,140,.7);border-radius:2px}
+.lv-b:before{top:13px}.lv-b:after{bottom:13px}
+.lv-b i{position:absolute;top:-11px;right:9px;width:9px;height:20px;background:#d33b3b;clip-path:polygon(0 100%,100% 100%,100% 0,50% 24%,0 0);z-index:1}
+.lv-b.bea{box-shadow:inset -6px 0 10px rgba(0,0,0,.28),inset 4px 0 6px rgba(255,255,255,.16),2px 0 4px rgba(0,0,0,.45),0 0 0 2px rgba(255,217,138,.55)}
+.lv-b em{position:absolute;top:22px;font-style:normal;font-size:11px}
+.lv-b.tilt{transform:rotate(-6deg) translateX(4px);transform-origin:bottom left}
+.lv-b:active,.lv-b.out{transform:translateY(-24px);box-shadow:0 18px 26px rgba(0,0,0,.5),inset -6px 0 10px rgba(0,0,0,.25);outline:3px solid #ffd98a}
+.lv-deco{flex:0 0 auto;font-size:50px;margin:0 10px -4px 18px;align-self:flex-end}
+.lv-wait{align-self:center;max-width:560px;font-family:Caveat,cursive;font-size:25px;line-height:1.2;color:#e9cb9d;padding:0 8px 36px}
+.lv-wait b{font-family:Nunito,sans-serif;font-size:16px;color:#ffd9a8}
+.lv-empty{padding:60px 30px;text-align:center;font-family:Caveat,cursive;font-size:28px;color:#d9b58a}
+.lv-hint{text-align:center;font-family:Caveat,cursive;font-size:21px;color:#b8956c;margin:18px 0 0}
+/* livre ouvert */
+.lv-ov{position:absolute;inset:0;z-index:2;background:rgba(12,8,5,.72);display:flex;align-items:center;justify-content:center;padding:18px;animation:lvFade .25s}
+@keyframes lvFade{from{opacity:0}}
+.lv-bk{position:relative;display:flex;width:min(1080px,100%);height:min(720px,calc(100% - 10px));filter:drop-shadow(0 26px 34px rgba(0,0,0,.6));animation:lvOpen .45s cubic-bezier(.2,.8,.3,1.1);perspective:1600px}
+@keyframes lvOpen{from{transform:scale(.55) rotateY(-28deg);opacity:0}}
+.lv-bk.turnN .lv-pg.r{animation:lvTurnN .28s ease-in forwards;transform-origin:left center}
+.lv-bk.turnP .lv-pg.l{animation:lvTurnP .28s ease-in forwards;transform-origin:right center}
+@keyframes lvTurnN{to{transform:perspective(1600px) rotateY(-100deg);filter:brightness(.7)}}
+@keyframes lvTurnP{to{transform:perspective(1600px) rotateY(100deg);filter:brightness(.7)}}
+.lv-pg{flex:1;padding:28px 30px 40px;color:#4a3524;position:relative;overflow-y:auto;-webkit-overflow-scrolling:touch;min-width:0}
+.lv-pg.l{border-radius:12px 0 0 12px;background:linear-gradient(90deg,#fbf3e3 0%,#fbf3e3 82%,#e2d0ad 100%)}
+.lv-pg.r{border-radius:0 12px 12px 0;background:linear-gradient(90deg,#e2d0ad 0%,#fbf3e3 12%,#fbf3e3 100%)}
+.lv-ph{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:230px;border-radius:8px;overflow:hidden;background:var(--bc);background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--bc) 45%,#f7e3c0) 0 40%,var(--bc) 100%);box-shadow:inset 0 0 0 6px #fff,0 3px 8px rgba(0,0,0,.22);margin-bottom:16px;position:relative;transform:rotate(-1deg)}
+.lv-ph img{width:100%;height:100%;object-fit:cover}
+.lv-ph small{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-family:Caveat,cursive;font-size:18px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.lv-noph span{font-size:90px}
+.lv-noph button{all:unset;cursor:pointer;margin-top:6px;padding:7px 14px;border-radius:16px;background:rgba(255,250,240,.9);color:#6b3e1e;font-weight:800;font-size:14px}
+.lv-ti{font-family:'Playfair Display',Georgia,serif;font-size:30px;font-weight:800;line-height:1.12}
+.lv-note{font-family:Caveat,cursive;font-size:24px;color:#9a5b2e;margin-top:6px;line-height:1.15}
+.lv-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;font-size:15px;font-weight:800;color:#7a5a3e}
+.lv-meta b{background:#f1e2c4;padding:6px 12px;border-radius:14px;display:inline-flex;align-items:center;gap:6px}
+.lv-parts button{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;background:#fffaf0;text-align:center;line-height:30px;font-size:20px;color:#8a4b1e;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.lv-fav{all:unset;cursor:pointer;background:#f1e2c4;padding:6px 12px;border-radius:14px;font-size:15px}
+.lv-fav.on{background:#ffe1df;color:#a23a3a}
+.lv-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.lv-acts button{all:unset;cursor:pointer;padding:11px 16px;border-radius:22px;background:#efe0c2;color:#5a3a22;font-weight:800;font-size:15px}
+.lv-acts .pri{background:#3d2b1f;color:#fff5e6}
+.lv-acts .del{background:#f7d4cf;color:#9b2c2c;margin-right:auto}
+.lv-tag{position:absolute;bottom:12px;left:30px;font-size:12px;font-weight:800;color:#a07c58;text-transform:uppercase;letter-spacing:.5px}
+.lv-pg h4{font-family:'Playfair Display',Georgia,serif;font-size:19px;margin:4px 0 10px;color:#8a4b1e}
+.lv-pg h4 small{font-family:Nunito,sans-serif;font-size:13px;color:#a8845e}
+.lv-pg ul{list-style:none;font-size:17px;line-height:1.75;margin:0 0 18px;padding:0}
+.lv-pg ul li:before{content:'•';color:#c0763a;margin-right:9px}
+.lv-pg ol{font-size:16.5px;line-height:1.5;padding-left:22px;margin:0}
+.lv-pg ol li{margin-bottom:9px}
+.lv-todo{font-family:Caveat,cursive;font-size:24px;line-height:1.25;color:#7a5a3e}
+.lv-num{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-family:Caveat,cursive;font-size:18px;color:#a88866}
+.lv-x{all:unset;cursor:pointer;position:absolute;top:-14px;right:-10px;width:44px;height:44px;border-radius:50%;background:#3d2b1f;color:#fff5e6;text-align:center;line-height:44px;font-size:18px;box-shadow:0 4px 12px rgba(0,0,0,.4);z-index:3}
+.lv-nav{all:unset;cursor:pointer;position:absolute;top:50%;margin-top:-28px;width:46px;height:56px;border-radius:12px;background:rgba(61,43,31,.82);color:#fff5e6;text-align:center;line-height:54px;font-size:34px;z-index:3}
+.lv-nav.p{left:-22px}.lv-nav.n{right:-22px}
+.lv-plan{margin-top:14px;background:#f6ead2;border-radius:12px;padding:12px}
+.lv-plan p{margin:0 0 8px;font-size:13.5px;color:#7a5a3e;font-weight:700}
+.lv-days{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.lv-days div{display:flex;flex-direction:column;gap:5px;background:#fffaf0;border-radius:10px;padding:8px}
+.lv-days b{font-size:13px;color:#5a3a22}
+.lv-days button{all:unset;cursor:pointer;text-align:center;padding:7px 0;border-radius:9px;background:#efe0c2;font-weight:800;font-size:14px;color:#5a3a22}
+.lv-days button:active{background:#c0612f;color:#fff}
+.lv-zoom{position:absolute;inset:0;z-index:9;background:rgba(8,5,3,.94);display:flex;align-items:center;justify-content:center;padding:16px}
+.lv-zoom img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+.lv-zoom button{all:unset;position:absolute;top:calc(14px + var(--sat,env(safe-area-inset-top)));right:18px;padding:10px 16px;border-radius:20px;background:#f7d9a8;color:#3b2a1e;font-weight:800}
+/* mode cuisine */
+.lv-cook{position:absolute;inset:0;z-index:5;background:#1d140e;display:flex;flex-direction:column;padding:calc(16px + var(--sat,env(safe-area-inset-top))) 34px calc(20px + var(--safe-b,0px));animation:lvFade .25s}
+.lv-ck-top{display:flex;align-items:center;gap:12px;font-size:18px;color:#e8cfa8}
+.lv-ck-top b{font-family:'Playfair Display',Georgia,serif;font-size:22px;color:#f7d9a8;margin-right:auto}
+.lv-ck-top button,.lv-ck-bot button{all:unset;cursor:pointer;padding:12px 20px;border-radius:24px;background:rgba(255,245,230,.1);border:1px solid rgba(247,217,168,.3);font-weight:800;font-size:17px;color:#f5e9d8}
+.lv-dots{display:flex;gap:6px;margin:14px 0 0}
+.lv-dots i{flex:1;height:6px;border-radius:3px;background:rgba(255,245,230,.14)}
+.lv-dots i.ok{background:#b8682c}.lv-dots i.on{background:#f7d9a8}
+.lv-step{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:clamp(28px,4.2vw,48px);line-height:1.3;font-weight:700;color:#fbf3e3;max-width:1000px;margin:0 auto;width:100%}
+.lv-step small{font-family:'Playfair Display',Georgia,serif;font-size:80px;color:#b8682c;line-height:1;margin-bottom:10px}
+.lv-ingp{background:rgba(255,245,230,.08);border-radius:14px;padding:14px 18px;font-size:18px;line-height:1.5;color:#e8cfa8;margin-bottom:12px}
+.lv-ck-bot{display:flex;gap:12px;justify-content:center}
+.lv-ck-bot button{padding:18px 30px;font-size:20px}
+.lv-ck-bot button[disabled]{opacity:.35}
+.lv-ck-bot .pri{background:#c0612f;border-color:#e08a55;color:#fff}
+.lv-ck-bot .tm{background:#2f5d50;border-color:#4f8a78}
+/* nouvelle fiche */
+.lv-form{width:min(820px,100%);max-height:100%;overflow-y:auto;background:#fbf3e3;color:#4a3524;border-radius:16px;padding:22px 24px;display:grid;grid-template-columns:260px 1fr;gap:16px 20px;align-content:start;box-shadow:0 26px 40px rgba(0,0,0,.5)}
+.lv-form h3{grid-column:1/-1;margin:0;font-family:'Playfair Display',Georgia,serif;font-size:24px;color:#5a3a22}
+.lv-shot{cursor:pointer;border-radius:12px;border:2px dashed #c9a57a;min-height:300px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#f4e6cb}
+.lv-shot img{width:100%;height:100%;object-fit:cover}
+.lv-shot span{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:54px;text-align:center;padding:10px}
+.lv-shot b{font-size:16px;color:#5a3a22}.lv-shot small{font-size:13px;color:#8a6a4a}
+.lv-fg{display:flex;flex-direction:column;gap:10px;min-width:0}
+.lv-fg input,.lv-fg textarea{font:inherit;font-size:16px;padding:11px 13px;border-radius:10px;border:1px solid #d9c3a0;background:#fffaf0;color:#3b2a1e;width:100%;box-sizing:border-box}
+.lv-row{display:flex;gap:10px}
+.lv-row label{display:flex;align-items:center;gap:6px;font-weight:800;color:#6b4a2e}
+.lv-row input{width:90px}
+.lv-seg{display:flex;flex-wrap:wrap;gap:6px}
+.lv-seg button{all:unset;cursor:pointer;padding:8px 12px;border-radius:16px;background:#efe0c2;font-weight:800;font-size:14px;color:#5a3a22}
+.lv-seg button.on{background:#3d2b1f;color:#fff5e6}
+.lv-form .lv-acts{grid-column:1/-1;justify-content:flex-end;margin-top:0}
+@media (max-width:760px){
+  .lv-bk{flex-direction:column;overflow-y:auto;height:100%}.lv-pg{flex:none;overflow:visible}
+  .lv-pg.l{border-radius:12px 12px 0 0;background:#fbf3e3}.lv-pg.r{border-radius:0 0 12px 12px;background:#fbf3e3}
+  .lv-nav{display:none}.lv-x{top:6px;right:6px}
+  .lv-form{grid-template-columns:1fr}.lv-shot{min-height:180px}
+  .lv-h1{font-size:25px}.lv-top,.lv-chips{padding-left:14px;padding-right:14px}
+}
 #ecTimers.on{display:flex}
 .ec-tm{pointer-events:auto;position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;background:#1f2a40;border:1px solid #fb923c;color:#fff;border-radius:16px;padding:10px 40px 10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.45);font:600 15px system-ui,sans-serif}
 .ec-tm b{font:800 26px 'Outfit',system-ui,sans-serif;font-variant-numeric:tabular-nums}
@@ -2071,6 +2200,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [187, [['📚', 'La bibliothèque de Béa', 'sur l’iPad, « 📚 Recettes de Béa » : une étagère par famille, glisse au doigt et touche un livre pour l’ouvrir. Recherche par nom ou ingrédient, nombre de parts réglable, ❤️ préférées, mode cuisine (une étape en grand, l’écran reste allumé, minuteur), « Ajouter à la semaine » et 🎲 recette au hasard (ou secoue l’iPad). « 📷 Ajouter une fiche » range la photo d’une recette papier avec le petit mot de Béa']]],
   [186, [['➕', 'Ajouter un exercice après le HIIT', 'un jour de HIIT, « ➕ Ajouter » ou la Bibliothèque mettent l’exercice (SkiErg, rameur…) dans « En plus de la séance », sous la séance guidée, pour noter ce que tu fais. Avant, une machine ajoutée était prise comme machine du HIIT et rangée dans « Modifier les machines »']]],
   [185, [['🎄', 'Le réveillon est dans les menus', 'jeudi 24 au soir, ton menu de fête (sushis, blinis, foie gras, Saint-Jacques, royal chocolat…) remplace le dîner prévu, hors calories et hors courses. Vendredi 25 à midi : « Restes du réveillon », avec un plan B s’il ne reste rien']]],
   [184, [['🚪', 'Porte de garage', 'un bouton sur l’écran de l’iPad ouvre Home Assistant sur la page du garage, pour voir la porte, l’ouvrir ou la fermer (l’application Home Assistant doit être installée sur l’iPad)']]],
@@ -8733,7 +8863,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 186;
+const APP_VERSION = 187;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
@@ -8797,6 +8927,265 @@ async function seDeconnecter(){
   try{ await auth.signOut(); }catch(e){}
   location.reload();
 }
+/* ============================================================
+   BIBLIOTHÈQUE DE RECETTES (iPad) : les fiches papier de Béa rangées comme des livres
+   Une étagère par famille, glisser au doigt, recherche, livre ouvert, mode cuisine,
+   nombre de parts, ajout à la semaine, recette au hasard (🎲 ou secouer), petit mot de Béa.
+   Fiches de Béa : collection « livre » (texte), photos à part dans « livreph » (1 photo = 1 fiche).
+   ============================================================ */
+const LIV_CAT = [['plat', '🍲', 'Plats'], ['dessert', '🍰', 'Desserts'], ['soupe', '🥣', 'Soupes'], ['entree', '🥗', 'Entrées'], ['apero', '🥂', 'Apéro']];
+const LIV_COL = ['#8e2c2c', '#2f5d50', '#b8682c', '#3b4a7a', '#6b3a5e', '#9a7b2f', '#4f6b2e', '#7a2f3a', '#2c5a7a', '#a0522d', '#5a4a8a', '#2f6a5e', '#8a3a2a', '#4a5d23'];
+/* fiches papier recopiées (texte seulement, jamais de photo ni de nom ici) : { id, n, cat, min, parts, ing:[…], steps:[…], note, e } */
+const LIVRE_SEED = [];
+const LIV = { q: '', f: 'tout', open: null, parts: 0, cook: -1, list: safeGet('mp_livre', []), ph: {}, lock: null, shakeAt: 0, plan: false, form: null };
+const livNorm = s => String(s || '').toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const livHash = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
+const livFrac = { '½': .5, '¼': .25, '¾': .75, '⅓': 1 / 3, '⅔': 2 / 3 };
+/* quantité en tête de ligne multipliée : « 200 g de farine » × 2 → « 400 g de farine », « ½ pot » × 2 → « 1 pot » */
+function livScale(line, k){
+  const s = String(line || ''); if (!k || k === 1) return s;
+  const m = s.match(/^\s*(\d+(?:[.,]\d+)?\s*\/\s*\d+|\d+(?:[.,]\d+)?\s*[½¼¾⅓⅔]?|[½¼¾⅓⅔])/); if (!m) return s;
+  let t = m[1].replace(/\s/g, ''), v;
+  if (t.includes('/')){ const [a, b] = t.split('/').map(x => parseFloat(x.replace(',', '.'))); v = b ? a / b : a; }
+  else { const fr = t.slice(-1); v = livFrac[fr] != null ? (parseFloat(t.slice(0, -1).replace(',', '.')) || 0) + livFrac[fr] : parseFloat(t.replace(',', '.')); }
+  if (!(v > 0)) return s;
+  const r = v * k, out = r >= 10 ? String(Math.round(r)) : String(+(Math.round(r * 2) / 2).toFixed(1)).replace('.', ',');
+  return s.slice(0, m.index) + out + s.slice(m.index + m[0].length).replace(/^(?=\S)/, ' ');
+}
+/* toutes les recettes de la bibliothèque : d'abord les fiches de Béa, puis les plats et desserts de l'appli */
+function livItems(){
+  const own = new Map();
+  LIVRE_SEED.forEach(r => own.set(r.id, r)); (LIV.list || []).forEach(r => r && r.id && own.set(r.id, r));
+  const bea = [...own.values()].filter(r => !r._del).map(r => ({ id: r.id, n: r.n || 'Recette', cat: LIV_CAT.some(c => c[0] === r.cat) ? r.cat : 'plat', min: +r.min || 0, parts: +r.parts || 4,
+    ing: (r.ing || []).filter(Boolean), steps: (r.steps || []).filter(Boolean), note: r.note || '', e: r.e || (LIV_CAT.find(c => c[0] === r.cat) || LIV_CAT[0])[1], bea: 1, ph: !!r.ph, seed: LIVRE_SEED.some(x => x.id === r.id) }));
+  let app = [];
+  try{
+    app = RECIPES.filter(r => r.type === 'plat' || r.type === 'dp').map(r => ({ id: r.id, n: r.n, cat: r.type === 'dp' ? 'dessert' : /soupe|velout|potage|minestrone|gaspacho|bouillon|garbure/i.test(r.n) ? 'soupe' : 'plat',
+      min: r.min, parts: 2, base: r.ing, ing: r.ing.map(([f]) => FOODS[f] ? FOODS[f].n : f), steps: ecStepsOf(r.steps), note: '', e: r.e, app: 1 }));
+  }catch(e){ app = []; }
+  return bea.sort((a, b) => a.n.localeCompare(b.n, 'fr')).concat(app.sort((a, b) => a.n.localeCompare(b.n, 'fr')));
+}
+const livFav = id => !!favOf()[id];
+function livFilter(L){
+  const q = livNorm(LIV.q).trim(), f = LIV.f;
+  return L.filter(r => (f === 'tout' || (f === 'bea' ? r.bea : f === 'rapide' ? r.min && r.min <= 30 : f === 'fav' ? livFav(r.id) : r.cat === f))
+    && (!q || q.split(/\s+/).every(w => livNorm([r.n, r.note, ...r.ing].join(' ')).includes(w))));
+}
+/* ingrédients pour le nombre de parts choisi */
+function livIng(r, parts){
+  if (r.app) return r.base.map(([f, g]) => FOODS[f] ? `${qty(f, g * parts)} · ${FOODS[f].n.toLowerCase()}` : f);
+  return r.ing.map(x => livScale(x, parts / (r.parts || parts)));
+}
+/* ---------- base en ligne ---------- */
+const livOnline = () => { try{ return !!(db && auth && auth.currentUser); }catch(e){ return false; } };
+async function livLoad(){
+  if (!livOnline()) return;
+  try{
+    const snap = await Promise.race([db.collection('livre').get(), new Promise((_, rej) => setTimeout(() => rej(new Error('t')), 12000))]);
+    const on = snap.docs.map(d => Object.assign({ id: d.id }, d.data())), ids = new Set(on.map(r => r.id));
+    const pend = (LIV.list || []).filter(r => r._pend && !ids.has(r.id));
+    LIV.list = on.concat(pend); safeSet('mp_livre', LIV.list);
+    pend.forEach(r => livPut(r));
+  }catch(e){}
+}
+async function livPut(r){
+  const i = LIV.list.findIndex(x => x.id === r.id); if (i >= 0) LIV.list[i] = r; else LIV.list.push(r);
+  r._pend = 1; safeSet('mp_livre', LIV.list);
+  if (!livOnline()) return;
+  try{ const o = clone(r); delete o._pend; delete o.id; o.t = Date.now(); await db.collection('livre').doc(r.id).set(o); delete r._pend; safeSet('mp_livre', LIV.list); }catch(e){}
+}
+async function livDel(id){
+  LIV.list = LIV.list.filter(x => x.id !== id); safeSet('mp_livre', LIV.list);
+  try{ if (livOnline()){ await db.collection('livre').doc(id).delete(); await db.collection('livreph').doc(id).delete(); } }catch(e){}
+  try{ (await caches.open('mp-livre-ph')).delete('/livre-ph/' + id); }catch(e){}
+}
+/* photo de la fiche papier : mémoire, puis copie sur l'appareil, puis base en ligne */
+async function livPhoto(id){
+  if (LIV.ph[id]) return LIV.ph[id];
+  try{ const hit = await (await caches.open('mp-livre-ph')).match('/livre-ph/' + id); if (hit) return LIV.ph[id] = await hit.text(); }catch(e){}
+  if (!livOnline()) return '';
+  try{ const d = await db.collection('livreph').doc(id).get(); const img = d.exists ? d.data().img : ''; if (img){ LIV.ph[id] = img; try{ (await caches.open('mp-livre-ph')).put('/livre-ph/' + id, new Response(img)); }catch(e){} } return img || ''; }catch(e){ return ''; }
+}
+async function livPhotoPut(id, img){
+  LIV.ph[id] = img;
+  try{ (await caches.open('mp-livre-ph')).put('/livre-ph/' + id, new Response(img)); }catch(e){}
+  if (livOnline()) try{ await db.collection('livreph').doc(id).set({ img, t: Date.now() }); }catch(e){ toast('⚠️ Photo gardée sur l’iPad, envoi en ligne plus tard'); }
+}
+/* photo réduite (une fiche Firestore ne dépasse pas 1 Mo) */
+function livShrink(file){
+  return new Promise((ok, ko) => { const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { let W = 1600, q = .72, out = '';
+      for (let i = 0; i < 6; i++){ const s = Math.min(1, W / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); out = c.toDataURL('image/jpeg', q); if (out.length < 850000) break; W *= .8; q -= .06; }
+      URL.revokeObjectURL(u); ok(out); };
+    im.onerror = () => { URL.revokeObjectURL(u); ko(new Error('img')); }; im.src = u; });
+}
+/* ---------- affichage ---------- */
+function livEl(){ let el = $('#livre'); if (!el){ el = document.createElement('div'); el.id = 'livre'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Bibliothèque de recettes'); document.body.appendChild(el); el.addEventListener('click', livClick); livSwipe(el); } return el; }
+function livBook(r, i){
+  const h = livHash(r.id), col = LIV_COL[h % LIV_COL.length], H = 150 + h % 36, long = r.n.length > 20;
+  return `<button class="lv-b${long ? ' lg' : ''}${r.bea ? ' bea' : ''}${h % 9 === 0 && !r.bea ? ' tilt' : ''}" style="height:${H}px;--h:${H}px;--bc:${col}" data-lv="open" data-id="${esc(r.id)}" aria-label="${esc(r.n)}"><span>${esc(r.n)}</span>${r.bea ? '<i></i>' : ''}${livFav(r.id) ? '<em>❤️</em>' : ''}</button>`;
+}
+const livDeco = i => ['🪴', '🫖', '🕯️', '🧂', '🍯', '🌿'][i % 6];
+function livShelves(L){
+  if (!L.length) return `<div class="lv-empty">${LIV.q ? `Aucune recette pour « ${esc(LIV.q)} ».` : 'Aucune recette dans ce rayon pour l’instant.'}</div>`;
+  if (LIV.q || LIV.f !== 'tout') return `<p class="lv-sh">${L.length} recette${L.length > 1 ? 's' : ''}</p><div class="lv-wall">${L.map(livBook).join('')}</div>`;
+  const G = [['bea', '✍️', 'Les fiches de Béa', L.filter(r => r.bea)]].concat(LIV_CAT.map(([k, e, n]) => [k, e, n, L.filter(r => !r.bea && r.cat === k)]));
+  return G.filter(g => g[3].length || g[0] === 'bea').map(([k, e, n, B], i) => `<p class="lv-sh">${e} ${n} <small>${B.length ? `${B.length} · glisse ⇢` : ''}</small></p>
+    <div class="lv-shelf">${B.length ? B.map(livBook).join('') + `<span class="lv-deco">${livDeco(i)}</span>` : `<div class="lv-wait">La place est prête pour les recettes papier de Béa. Touche <b>📷 Ajouter une fiche</b> pour photographier la première.</div>`}</div>`).join('');
+}
+function livRender(){
+  const el = livEl(), sc = (el.querySelector('.lv-body') || {}).scrollTop || 0, all = livItems(), L = livFilter(all), nB = all.filter(r => r.bea).length;
+  const chips = [['tout', 'Tout'], ['bea', '✍️ Béa'], ...LIV_CAT.map(([k, e, n]) => [k, `${e} ${n}`]), ['rapide', '⏱️ Rapide'], ['fav', '❤️ Préférées']];
+  el.innerHTML = `<div class="lv-top"><div class="lv-h1">La bibliothèque de Béa<small>${nB} fiche${nB > 1 ? 's' : ''} de famille · ${all.length - nB} recettes de l’appli</small></div>
+    <label class="lv-q">🔍<input id="lvQ" type="search" placeholder="Que veux-tu cuisiner ?" value="${esc(LIV.q)}" autocomplete="off" enterkeyhint="search"></label>
+    <button class="lv-add" data-lv="new">📷 Ajouter une fiche</button><button class="lv-ic" data-lv="dice" aria-label="Une recette au hasard">🎲</button><button class="lv-ic" data-lv="close" aria-label="Fermer">✕</button></div>
+    <div class="lv-chips">${chips.map(([k, l]) => `<button class="${LIV.f === k ? 'on' : ''}" data-lv="f" data-f="${k}">${l}</button>`).join('')}</div>
+    <div class="lv-body">${livShelves(L)}<p class="lv-hint">👆 glisse pour parcourir · touche un livre pour l’ouvrir · secoue l’iPad pour une idée</p></div>
+    ${LIV.open ? livOpenHtml(all) : ''}${LIV.form ? livFormHtml() : ''}${LIV.cook >= 0 && LIV.open ? livCookHtml(all) : ''}`;
+  const b = el.querySelector('.lv-body'); if (b) b.scrollTop = sc;
+  const q = $('#lvQ'); if (q){ q.oninput = () => { LIV.q = q.value; const B = el.querySelector('.lv-body'); B.innerHTML = livShelves(livFilter(livItems())) + '<p class="lv-hint">👆 touche un livre pour l’ouvrir</p>'; }; }
+  if (LIV.open) livPhotoFill();
+  if (LIV.form) livFormBind();
+}
+function livCur(all){ return (all || livItems()).find(r => r.id === LIV.open); }
+function livOpenHtml(all){
+  const r = livCur(all); if (!r){ LIV.open = null; return ''; }
+  const P = LIV.parts || r.parts, ing = livIng(r, P), cat = LIV_CAT.find(c => c[0] === r.cat) || LIV_CAT[0], col = LIV_COL[livHash(r.id) % LIV_COL.length];
+  const pic = r.bea && r.ph ? `<button class="lv-ph" data-lv="zoom" style="--bc:${col}"><img id="lvImg" alt="Fiche papier de Béa"><small>la fiche de Béa · touche pour agrandir</small></button>`
+    : `<div class="lv-ph lv-noph" style="--bc:${col}"><span>${r.e}</span>${r.bea ? '<button data-lv="photo">📷 Ajouter la photo de la fiche</button>' : ''}</div>`;
+  const todo = r.bea && !r.ing.length && !r.steps.length;
+  return `<div class="lv-ov" data-lv="shut"><div class="lv-bk" data-lv="stay">
+    <div class="lv-pg l">${pic}<div class="lv-ti">${esc(r.n)}</div>${r.note ? `<div class="lv-note">« ${esc(r.note)} »</div>` : r.app ? '<div class="lv-note">une recette de l’appli</div>' : ''}
+      <div class="lv-meta">${r.min ? `<b>⏱️ ${r.min} min</b>` : ''}<b class="lv-parts"><button data-lv="pm" data-d="-1" aria-label="Moins de parts">−</button>👥 ${P} part${P > 1 ? 's' : ''}<button data-lv="pm" data-d="1" aria-label="Plus de parts">+</button></b><button class="lv-fav${livFav(r.id) ? ' on' : ''}" data-lv="fav" aria-label="Préférée">${livFav(r.id) ? '❤️ Préférée' : '🤍'}</button></div>
+      <div class="lv-acts">${r.steps.length ? '<button class="pri" data-lv="cook">👩‍🍳 Mode cuisine</button>' : ''}<button data-lv="plan">📅 Ajouter à la semaine</button>${r.bea && !r.seed ? '<button data-lv="edit">✏️ Modifier</button>' : ''}</div>
+      ${LIV.plan ? livPlanHtml(r) : ''}<span class="lv-tag">${cat[1]} ${cat[2]}</span></div>
+    <div class="lv-pg r">${todo ? `<h4>📸 Recette à recopier</h4><p class="lv-todo">${r.ph ? 'La photo de la fiche est gardée. Envoie-la à Claude : il tapera les ingrédients et les étapes, et ils apparaîtront ici.' : 'Ajoute la photo de la fiche (📷 à gauche), puis envoie-la à Claude : il tapera les ingrédients et les étapes.'}</p>` : `
+      <h4>Ingrédients <small>pour ${P}</small></h4><ul>${ing.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      ${r.steps.length ? `<h4>Préparation</h4><ol>${r.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}`}
+      <div class="lv-num">— ${livFilter(livItems()).findIndex(x => x.id === r.id) + 1 || '·'} —</div></div>
+    <button class="lv-x" data-lv="shut" aria-label="Fermer le livre">✕</button><button class="lv-nav p" data-lv="turn" data-d="-1" aria-label="Recette précédente">‹</button><button class="lv-nav n" data-lv="turn" data-d="1" aria-label="Recette suivante">›</button>
+  </div></div>`;
+}
+function livPhotoFill(){ const r = livCur(); if (!r || !r.ph) return; livPhoto(r.id).then(src => { const im = $('#lvImg'); if (im && src && LIV.open === r.id) im.src = src; else if (im && !src) im.closest('.lv-ph').classList.add('lv-noimg'); }); }
+/* jours à venir (aujourd'hui + 6) pour ranger la recette dans la semaine */
+function livDays(){ const out = [], d0 = new Date(); for (let i = 0; i < 7; i++){ const d = new Date(d0); d.setDate(d0.getDate() + i); const wk = isoWeek(d), idx = (d.getDay() + 6) % 7; out.push({ wk, idx, lbl: i === 0 ? 'Aujourd’hui' : i === 1 ? 'Demain' : DAY_NAMES[idx] }); } return out; }
+function livPlanHtml(r){
+  const wkL = (foyer.livreWk || {}), done = Object.entries(wkL).flatMap(([wk, L]) => (L || []).filter(x => x.id === r.id).map(x => `${DAY_NAMES[x.d]} ${x.m === 'dej' ? 'midi' : 'soir'}`));
+  return `<div class="lv-plan"><p>${r.app && r.cat !== 'dessert' ? 'Le plat remplace celui prévu dans les menus, pour vous deux.' : 'Les ingrédients partent dans la liste de courses.'}${done.length ? ` Déjà prévu : ${done.join(', ')}.` : ''}</p>
+    <div class="lv-days">${livDays().map(D => `<div><b>${D.lbl}</b><button data-lv="put" data-wk="${D.wk}" data-d="${D.idx}" data-m="dej">Midi</button><button data-lv="put" data-wk="${D.wk}" data-d="${D.idx}" data-m="din">Soir</button></div>`).join('')}</div></div>`;
+}
+async function livPutWeek(r, wk, d, m){
+  const P = LIV.parts || r.parts;
+  await ecFoyerEdit(() => {
+    if (r.app && r.cat !== 'dessert'){ const plan = planOf(wk), v = plan.days[d][m]; if (typeof v === 'string' || !v) plan.days[d][m] = r.id; else PROFILES.forEach(p => { v[p.id] = r.id; }); }
+    else { foyer.extra[wk] = (foyer.extra[wk] || []).concat(livIng(r, P).map(x => `${x} (${r.n})`));
+      foyer.livreWk = Object.assign({}, foyer.livreWk); foyer.livreWk[wk] = (foyer.livreWk[wk] || []).filter(x => !(x.id === r.id && x.d === d && x.m === m)).concat([{ id: r.id, n: r.n, e: r.e, d, m }]);
+      Object.keys(foyer.livreWk).forEach(k => { if (k < wkShift(curWk(), -2)) delete foyer.livreWk[k]; }); }
+  });
+  LIV.plan = false; toast(`📅 ${r.n} : ${DAY_NAMES[d]} ${m === 'dej' ? 'midi' : 'soir'}${r.app && r.cat !== 'dessert' ? '' : ' · courses ajoutées 🛒'}`); livRender();
+  try{ if (EC.on) ecRender(); }catch(e){}
+}
+/* recettes de la bibliothèque prévues aujourd'hui (colonne « En cuisine » de l'iPad) */
+function livToday(){ try{ const L = ((foyer.livreWk || {})[curWk()] || []).filter(x => x.d === todayIdx()); return L.length ? `<p class="ec-lbl">📚 De la bibliothèque</p><div class="ec-dm">${L.map(x => `<button data-ec="livre" data-id="${esc(x.id)}">${esc((x.e || '📖') + ' ' + x.n)} · ${x.m === 'dej' ? 'midi' : 'soir'}</button>`).join('')}</div>` : ''; }catch(e){ return ''; } }
+/* ---------- mode cuisine : une étape en très grand, l'écran reste allumé ---------- */
+function livCookHtml(all){
+  const r = livCur(all); if (!r || !r.steps.length) return '';
+  const i = Math.min(LIV.cook, r.steps.length - 1), s = r.steps[i], mn = (s.match(/(\d+)\s*(?:min|minutes)\b/i) || [])[1], last = i === r.steps.length - 1;
+  return `<div class="lv-cook"><div class="lv-ck-top"><b>${r.e} ${esc(r.n)}</b><span>Étape ${i + 1} sur ${r.steps.length}</span><button data-lv="ing">🛒 Ingrédients</button><button data-lv="cookx">✕ Quitter</button></div>
+    <div class="lv-dots">${r.steps.map((_, j) => `<i class="${j < i ? 'ok' : j === i ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="lv-step"><small>${i + 1}</small>${esc(s)}</div>
+    ${LIV.ingShow ? `<div class="lv-ingp"><b>Pour ${LIV.parts || r.parts} :</b> ${livIng(r, LIV.parts || r.parts).map(esc).join(' · ')}</div>` : ''}
+    <div class="lv-ck-bot"><button data-lv="cs" data-d="-1"${i ? '' : ' disabled'}>‹ Avant</button>${mn ? `<button class="tm" data-lv="tmr" data-min="${mn}">⏱️ Minuteur ${mn} min</button>` : ''}<button class="pri" data-lv="${last ? 'cookx' : 'cs'}" data-d="1">${last ? '✓ Bon appétit !' : 'Suivante ›'}</button></div>
+    <p class="lv-hint">glisse le doigt pour changer d’étape · l’écran reste allumé</p></div>`;
+}
+function livAwake(on){
+  try{ if (on && !LIV.lock && navigator.wakeLock) navigator.wakeLock.request('screen').then(l => LIV.lock = l).catch(() => {}); if (!on && LIV.lock){ LIV.lock.release(); LIV.lock = null; } }catch(e){}
+}
+/* ---------- ajouter ou modifier une fiche ---------- */
+function livFormHtml(){
+  const F = LIV.form;
+  return `<div class="lv-ov"><form class="lv-form" id="lvForm"><h3>${F.id ? '✏️ Modifier la fiche' : '📷 Nouvelle fiche de Béa'}</h3>
+    <label class="lv-shot">${F.img || F.hasPh ? `<img id="lvPrev" ${F.img ? `src="${F.img}"` : ''} alt="">` : '<span>📸<b>Prendre la fiche en photo</b><small>bien à plat, avec de la lumière</small></span>'}<input id="lvFile" type="file" accept="image/*" hidden></label>
+    <div class="lv-fg"><input id="lvN" placeholder="Nom de la recette *" value="${esc(F.n || '')}" required>
+      <div class="lv-seg">${LIV_CAT.map(([k, e, n]) => `<button type="button" class="${(F.cat || 'plat') === k ? 'on' : ''}" data-cat="${k}">${e} ${n}</button>`).join('')}</div>
+      <div class="lv-row"><label>⏱️ <input id="lvMin" type="number" inputmode="numeric" min="0" value="${F.min || ''}" placeholder="min"></label><label>👥 <input id="lvP" type="number" inputmode="numeric" min="1" value="${F.parts || 4}"> parts</label></div>
+      <input id="lvNote" placeholder="Le petit mot de Béa (facultatif)" value="${esc(F.note || '')}">
+      <textarea id="lvIng" rows="4" placeholder="Ingrédients, un par ligne (facultatif : Claude peut les recopier depuis la photo)">${esc((F.ing || []).join('\n'))}</textarea>
+      <textarea id="lvSt" rows="4" placeholder="Étapes, une par ligne (facultatif)">${esc((F.steps || []).join('\n'))}</textarea></div>
+    <div class="lv-acts">${F.id ? '<button type="button" class="del" data-lv="delf">🗑️ Supprimer</button>' : ''}<button type="button" data-lv="formx">Annuler</button><button class="pri" type="submit">💾 Ranger dans la bibliothèque</button></div></form></div>`;
+}
+function livFormBind(){
+  const F = LIV.form, f = $('#lvForm'); if (!f) return;
+  if (F.hasPh && !F.img) livPhoto(F.id).then(src => { const p = $('#lvPrev'); if (p && src) p.src = src; });
+  $('#lvFile').onchange = async e => { const file = e.target.files[0]; if (!file) return; try{ livFormKeep(); F.img = await livShrink(file); livRender(); }catch(err){ toast('⚠️ Photo illisible, réessaie'); } };
+  f.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { livFormKeep(); F.cat = b.dataset.cat; livRender(); });
+  f.onsubmit = async e => { e.preventDefault(); livFormKeep(); if (!F.n.trim()) return toast('Donne un nom à la recette');
+    const id = F.id || 'b' + Date.now().toString(36), old = (LIV.list || []).find(x => x.id === id) || {};
+    const r = Object.assign({}, old, { id, n: F.n.trim(), cat: F.cat || 'plat', min: +F.min || 0, parts: +F.parts || 4, note: F.note.trim(), ing: F.ing, steps: F.steps, ph: !!(F.img || old.ph) });
+    if (F.img) await livPhotoPut(id, F.img);
+    await livPut(r); LIV.form = null; LIV.open = id; LIV.parts = r.parts; toast('📚 Fiche rangée dans la bibliothèque'); livRender(); };
+}
+function livFormKeep(){ const F = LIV.form, v = id => ($('#' + id) || {}).value || '', lines = s => s.split('\n').map(x => x.trim()).filter(Boolean);
+  Object.assign(F, { n: v('lvN'), min: v('lvMin'), parts: v('lvP'), note: v('lvNote'), ing: lines(v('lvIng')), steps: lines(v('lvSt')) }); }
+/* ---------- gestes et boutons ---------- */
+function livGo(d){ const L = livFilter(livItems()), i = L.findIndex(x => x.id === LIV.open); if (!L.length) return; const r = L[(i + d + L.length) % L.length];
+  const bk = document.querySelector('#livre .lv-bk'); if (bk){ bk.classList.add(d > 0 ? 'turnN' : 'turnP'); setTimeout(() => livOpen(r.id), 260); } else livOpen(r.id); }
+function livOpen(id){ const r = livItems().find(x => x.id === id); if (!r) return; LIV.open = id; LIV.parts = r.parts; LIV.plan = false; LIV.cook = -1; livRender(); }
+function livDice(){
+  const L = livFilter(livItems()).filter(r => r.bea || !LIV.f || LIV.f !== 'tout' || Math.random() < .5), A = L.length ? L : livItems(); if (!A.length) return;
+  const r = A[Math.floor(Math.random() * A.length)], b = document.querySelector(`#livre .lv-b[data-id="${CSS.escape(r.id)}"]`);
+  if (b && !LIV.open){ b.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' }); setTimeout(() => b.classList.add('out'), 350); setTimeout(() => livOpen(r.id), 900); } else livOpen(r.id);
+}
+function livShake(e){
+  const a = e.accelerationIncludingGravity || e.acceleration; if (!a || !$('#livre') || !$('#livre').classList.contains('on') || LIV.cook >= 0 || LIV.form) return;
+  const g = Math.hypot(a.x || 0, a.y || 0, a.z || 0); if (g > 26 && Date.now() - LIV.shakeAt > 2500){ LIV.shakeAt = Date.now(); livDice(); }
+}
+function livSwipe(el){
+  let x0 = null, y0 = 0;
+  el.addEventListener('touchstart', e => { const t = e.touches[0]; x0 = (LIV.open && !LIV.form) ? t.clientX : null; y0 = t.clientY; }, { passive: true });
+  el.addEventListener('touchend', e => { if (x0 == null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
+    if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx)) return;
+    if (LIV.cook >= 0) livCookStep(dx < 0 ? 1 : -1); else if (!LIV.plan) livGo(dx < 0 ? 1 : -1); }, { passive: true });
+}
+function livCookStep(d){ const r = livCur(); if (!r) return; const n = LIV.cook + d; if (n < 0) return; if (n >= r.steps.length){ livCookEnd(); return; } LIV.cook = n; livRender(); }
+function livCookEnd(){ LIV.cook = -1; LIV.ingShow = false; livAwake(false); livRender(); }
+async function livClick(e){
+  const b = e.target.closest('[data-lv]'); if (!b) return; const a = b.dataset.lv;
+  if (a === 'stay') return;
+  if (a === 'shut' && e.target !== b && b.classList.contains('lv-ov')) return; /* un toucher dans le livre ne le ferme pas */
+  const r = livCur();
+  if (a === 'close') livClose();
+  else if (a === 'f'){ LIV.f = b.dataset.f; livRender(); }
+  else if (a === 'open') livOpen(b.dataset.id);
+  else if (a === 'shut'){ LIV.open = null; LIV.plan = false; livRender(); }
+  else if (a === 'turn') livGo(+b.dataset.d);
+  else if (a === 'pm' && r){ LIV.parts = Math.max(1, Math.min(20, (LIV.parts || r.parts) + +b.dataset.d)); livRender(); }
+  else if (a === 'fav' && r){ await ecFoyerEdit(() => { const F = Object.assign({}, favOf()); if (F[r.id]) delete F[r.id]; else F[r.id] = 1; foyer.fav = F; }); livRender(); }
+  else if (a === 'plan'){ LIV.plan = !LIV.plan; livRender(); }
+  else if (a === 'put' && r) livPutWeek(r, b.dataset.wk, +b.dataset.d, b.dataset.m);
+  else if (a === 'cook'){ LIV.cook = 0; livAwake(true); livRender(); }
+  else if (a === 'cs') livCookStep(+b.dataset.d);
+  else if (a === 'cookx') livCookEnd();
+  else if (a === 'ing'){ LIV.ingShow = !LIV.ingShow; livRender(); }
+  else if (a === 'tmr' && r){ try{ ecTimerAdd(+b.dataset.min, `${r.e} ${r.n}`); toast(`⏱️ Minuteur ${b.dataset.min} min lancé`); }catch(err){} }
+  else if (a === 'dice'){ try{ if (window.DeviceMotionEvent && DeviceMotionEvent.requestPermission && !LIV.motionAsked){ LIV.motionAsked = 1; DeviceMotionEvent.requestPermission().catch(() => {}); } }catch(err){} livDice(); }
+  else if (a === 'zoom'){ const im = $('#lvImg'); if (im && im.src){ const z = document.createElement('div'); z.className = 'lv-zoom'; z.innerHTML = `<img src="${im.src}" alt=""><button>✕ Fermer</button>`; z.onclick = () => z.remove(); livEl().appendChild(z); } }
+  else if (a === 'new'){ LIV.form = { cat: LIV_CAT.some(c => c[0] === LIV.f) ? LIV.f : 'plat', parts: 4 }; livRender(); }
+  else if (a === 'photo' && r){ const R0 = (LIV.list || []).find(x => x.id === r.id) || r; LIV.form = Object.assign({ hasPh: !!R0.ph }, clone(R0)); livRender(); setTimeout(() => { const f = $('#lvFile'); if (f) f.click(); }, 50); }
+  else if (a === 'edit' && r){ const R0 = (LIV.list || []).find(x => x.id === r.id); if (!R0) return; LIV.form = Object.assign({ hasPh: !!R0.ph }, clone(R0)); livRender(); }
+  else if (a === 'formx'){ LIV.form = null; livRender(); }
+  else if (a === 'delf' && LIV.form && LIV.form.id){ if (!confirm(`Supprimer la fiche « ${LIV.form.n || 'recette'} » de la bibliothèque ?`)) return; await livDel(LIV.form.id); LIV.form = null; LIV.open = null; toast('🗑️ Fiche supprimée'); livRender(); }
+}
+function livShow(id){
+  const el = livEl(); LIV.cook = -1; LIV.form = null; LIV.plan = false; LIV.open = null;
+  livRender(); el.classList.add('on'); document.body.classList.add('lv-on');
+  window.addEventListener('devicemotion', livShake);
+  livLoad().then(() => { if (el.classList.contains('on')){ if (id) livOpen(id); else livRender(); } });
+  if (id) livOpen(id);
+}
+function livClose(){ const el = $('#livre'); if (el) el.classList.remove('on'); document.body.classList.remove('lv-on'); LIV.open = null; LIV.form = null; livAwake(false); LIV.cook = -1; window.removeEventListener('devicemotion', livShake); }
+
 /* ============================================================
    MODE ÉCRAN : tablette posée à la maison (cuisine, salon)
    Brief du matin, séance du jour de chacun, prochain repas à préparer, horloge de nuit.
@@ -8885,6 +9274,7 @@ function ecCookCol(){
   return `<section class="ec-col ec-cook"><h3>👩‍🍳 En cuisine</h3>${ecThawHtml()}
     ${nx ? ecMealBtn(nx.d, nx.meal, nx.when) : '<p class="ec-more">Nouvelle semaine demain : les menus seront prêts dans l’appli.</p>'}
     ${menu ? `<p class="ec-lbl">Menu du jour</p><ul class="ec-day">${menu}</ul>` : ''}
+    ${livToday()}
     ${ecTomorrowMenu()}
     <button class="ec-shopbtn" data-ec="shop">🛒 Courses : ${nShop ? `${nShop} article${nShop > 1 ? 's' : ''} à acheter` : 'tout est coché ✅'} ›</button>
     <p class="ec-more">Touchez un plat pour la recette en grand, avec les portions de chacun.</p></section>`;
@@ -9349,7 +9739,7 @@ function ecRender(){
     ${ecBrief()}
     <div class="ec-grid">${ecPersonCol('user1')}${ecPersonCol('bea')}${ecCookCol()}</div>
     ${(() => { const g = ecDuoCol() + ecBilanCol(); return g ? `<div class="ec-grid2">${g}</div>` : ''; })()}
-    <div class="ec-bot"><button data-ec="timers">⏱️ Minuteurs</button><button data-ec="shop">🛒 Courses</button><button data-ec="frigo">🧊 Ce soir ?</button><button data-ec="go" data-v="nutrition">🍽️ Menus</button><button data-ec="go" data-v="seance">📱 Ouvrir l’appli</button><button data-ec="sync">🔄 Actualiser</button></div>
+    <div class="ec-bot"><button data-ec="timers">⏱️ Minuteurs</button><button data-ec="shop">🛒 Courses</button><button data-ec="livre">📚 Recettes de Béa</button><button data-ec="frigo">🧊 Ce soir ?</button><button data-ec="go" data-v="nutrition">🍽️ Menus</button><button data-ec="go" data-v="seance">📱 Ouvrir l’appli</button><button data-ec="sync">🔄 Actualiser</button></div>
     <p class="ec-upd">${!remoteReady || !foyerReady ? `<button data-ec="diag" style="all:unset;cursor:pointer;color:#fbbf24;font-weight:700">⚠️ Données non synchronisées · Diagnostic</button> · ` : ''}${upd} · ${EC_LIEU.nom} · <button data-ec="quit" style="all:unset;cursor:pointer;text-decoration:underline">Quitter le mode écran</button></p>
   </div>`;
   el.scrollTop = sc;
@@ -9387,6 +9777,7 @@ document.addEventListener('click', e => {
   else if (a === 'recx') ecCloseRec();
   else if (a === 'avent') ecFoyerEdit(() => aventToggle(b.dataset.pid)).then(ecRender);
   else if (a === 'frigo') ecOpenFrigo();
+  else if (a === 'livre') livShow(b.dataset.id);
   else if (a === 'frigock' || a === 'frigoclr' || a === 'frigogo') frigoAct(a, b, true);
   else if (a === 'voiceadd') voiceAdd(true);
   else if (a === 'swapf') ecOpenSwap(b.dataset.f);
