@@ -426,6 +426,7 @@ const check = (name, ok, detail) => { n++; if (ok) console.log('  ok  ' + name);
     try{ const b = ecRunSlot(), A = ecAlerts(); return b && b.h === 15 && A.some(x => /Orages/.test(x)) && A.some(x => /Rafales/.test(x)) && A.some(x => /Gel/.test(x)) && A.some(x => /Fortes pluies/.test(x)) && /Alerte météo/.test(ecAlertHtml()); }
     finally { Date.prototype.getHours = H; Date.prototype.getMinutes = M; EC.meteo = null; } }));
   check('rappel du soir, bouton lancer, pesée, menu de demain : aucun plantage', await e3.p.evaluate(() => { ecRender(); return !!$('#ecran [data-ec="guide"]') && !!$('#ecran [data-ec="weigh"]'); }));
+  check('bouton Porte de garage : ouvre Home Assistant, sans clé d’accès', await e3.p.evaluate(() => { ecRender(); const a = $('#ecran a.ec-porte'); return !!a && a.getAttribute('href') === 'homeassistant://navigate/dashboard-trajet/retour'; }));
   check('quitter le mode écran', await e3.p.evaluate(() => { ecStop(); render(); return !document.body.classList.contains('ecran-on') && !EC.on; }));
   check('aucune erreur', !e3.errs.length, e3.errs.join(' | '));
 
