@@ -1022,6 +1022,8 @@ body.ecran-away #ecBack{display:block}
 /* bibliothèque de recettes (iPad) */
 #livre{display:none;position:fixed;inset:0;z-index:65;background:radial-gradient(ellipse at 30% 0%,#3b2a1e 0%,#1d140e 70%);color:#f5e9d8;font-family:Nunito,Outfit,system-ui,sans-serif;flex-direction:column;padding:calc(14px + var(--sat,env(safe-area-inset-top))) 0 0}
 #livre.on{display:flex}
+.ec-porte.lv-ectop{cursor:pointer;margin-left:8px;background:linear-gradient(90deg,#3b2a1e,#5a3a22);border-color:#8a5a34;color:#f7d9a8}
+.ec-shopbtn.lv-ecbtn{margin-top:8px;background:linear-gradient(90deg,#3b2a1e,#5a3a22);border-color:#8a5a34;color:#f7d9a8}
 body:not(.ecran-on) #livre{z-index:95}
 body.lv-on{overflow:hidden}
 .lv-top{display:flex;align-items:center;gap:12px;padding:6px 28px 8px;flex-wrap:wrap}
@@ -2201,6 +2203,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [189, [['📚', 'Bibliothèque plus facile à trouver', 'sur l’iPad, un bouton tout en haut, à côté de « Porte de garage », et un autre dans la colonne « En cuisine » (jusqu’au 25 décembre, ils ouvrent « 🎄 Recettes du réveillon »). Le bouton du bas de l’écran reste là aussi']]],
   [188, [['🎄', 'Les recettes du réveillon', 'tes 11 préparations (makis, California rolls, nigiris, blinis, brioche foie gras, Saint-Jacques, feuilletés aux cèpes, Royal…) sont dans la bibliothèque de l’iPad, étagère « 🎄 Réveillon », avec le mode cuisine étape par étape. Une fiche « Organisation » dit quoi faire le 23, le 24 et au dernier moment. Le repas du 24 sur l’iPad y mène directement']]],
   [187, [['📚', 'La bibliothèque de Béa', 'sur l’iPad, « 📚 Recettes de Béa » : une étagère par famille, glisse au doigt et touche un livre pour l’ouvrir. Recherche par nom ou ingrédient, nombre de parts réglable, ❤️ préférées, mode cuisine (une étape en grand, l’écran reste allumé, minuteur), « Ajouter à la semaine » et 🎲 recette au hasard (ou secoue l’iPad). « 📷 Ajouter une fiche » range la photo d’une recette papier avec le petit mot de Béa']]],
   [186, [['➕', 'Ajouter un exercice après le HIIT', 'un jour de HIIT, « ➕ Ajouter » ou la Bibliothèque mettent l’exercice (SkiErg, rameur…) dans « En plus de la séance », sous la séance guidée, pour noter ce que tu fais. Avant, une machine ajoutée était prise comme machine du HIIT et rangée dans « Modifier les machines »']]],
@@ -8865,7 +8868,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 188;
+const APP_VERSION = 189;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
@@ -9127,6 +9130,10 @@ async function livPutWeek(r, wk, d, m){
   LIV.plan = false; toast(`📅 ${r.n} : ${DAY_NAMES[d]} ${m === 'dej' ? 'midi' : 'soir'}${r.app && r.cat !== 'dessert' ? '' : ' · courses ajoutées 🛒'}`); livRender();
   try{ if (EC.on) ecRender(); }catch(e){}
 }
+/* bouton de la bibliothèque dans la colonne « En cuisine » (du 20 au 25 décembre : directement l'étagère du réveillon) */
+function livEcBtn(top){ const d = new Date(), noel = d.getMonth() === 11 && d.getDate() >= 20 && d.getDate() <= 25;
+  if (top) return `<button class="ec-porte lv-ectop" data-ec="livre"${noel ? ' data-f="fete"' : ''}>${noel ? '🎄 Recettes du réveillon' : '📚 Recettes de Béa'}</button>`;
+  return `<button class="ec-shopbtn lv-ecbtn" data-ec="livre"${noel ? ' data-f="fete"' : ''}>${noel ? '🎄 Recettes du réveillon, pas à pas' : '📚 Bibliothèque de recettes'} ›</button>`; }
 /* recettes de la bibliothèque prévues aujourd'hui (colonne « En cuisine » de l'iPad) */
 function livToday(){ try{ const L = ((foyer.livreWk || {})[curWk()] || []).filter(x => x.d === todayIdx()); return L.length ? `<p class="ec-lbl">📚 De la bibliothèque</p><div class="ec-dm">${L.map(x => `<button data-ec="livre" data-id="${esc(x.id)}">${esc((x.e || '📖') + ' ' + x.n)} · ${x.m === 'dej' ? 'midi' : 'soir'}</button>`).join('')}</div>` : ''; }catch(e){ return ''; } }
 /* ---------- mode cuisine : une étape en très grand, l'écran reste allumé ---------- */
@@ -9318,6 +9325,7 @@ function ecCookCol(){
     ${livToday()}
     ${ecTomorrowMenu()}
     <button class="ec-shopbtn" data-ec="shop">🛒 Courses : ${nShop ? `${nShop} article${nShop > 1 ? 's' : ''} à acheter` : 'tout est coché ✅'} ›</button>
+    ${livEcBtn()}
     <p class="ec-more">Touchez un plat pour la recette en grand, avec les portions de chacun.</p></section>`;
 }
 function ecStepsOf(txt){ return String(txt || '').replace(/\.\s+(?=[A-ZÀ-ÖØ-Ý])/g, '.\n').split('\n').map(s => s.trim()).filter(Boolean); }
@@ -9772,7 +9780,7 @@ function ecRender(){
   const sc = el.scrollTop;
   el.innerHTML = `<div class="ec-night" data-ec="wake"><b>${hh}</b><p>${n.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>${tmr ? `<p style="font-size:16px">${tmr}</p>` : ''}${fete ? `<p class="ec-fete">${fete}</p>` : ''}${(() => { let L = []; try{ L = ecThaw(); }catch(e){} return L.length ? `<p style="font-size:15px;color:#4b6a80">🧊 Pense à sortir du congélateur : ${L.map(x => esc(FOODS[x.f].n.toLowerCase())).join(', ')}</p>` : ''; })()}<small>Touchez l’écran pour l’allumer</small></div>
   <div class="ec-day-v">
-    <div class="ec-top"><div><div class="ec-clock">${hh}</div><div class="ec-date">${n.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</div><div class="ec-hello">${hello} ${esc(names)} ${fete ? '🎄' : '👋'}</div>${fete ? `<div class="ec-fete">${fete}</div>` : ''}<a class="ec-porte" href="${GARAGE_LIEN}">🚪 Porte de garage</a></div>${ecMeteoHtml()}</div>
+    <div class="ec-top"><div><div class="ec-clock">${hh}</div><div class="ec-date">${n.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</div><div class="ec-hello">${hello} ${esc(names)} ${fete ? '🎄' : '👋'}</div>${fete ? `<div class="ec-fete">${fete}</div>` : ''}<a class="ec-porte" href="${GARAGE_LIEN}">🚪 Porte de garage</a> ${livEcBtn(1)}</div>${ecMeteoHtml()}</div>
     ${ecNoelHtml(n)}
     ${aventHtml(true)}
     ${ecAlertHtml()}
