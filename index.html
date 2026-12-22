@@ -2071,6 +2071,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [186, [['➕', 'Ajouter un exercice après le HIIT', 'un jour de HIIT, « ➕ Ajouter » ou la Bibliothèque mettent l’exercice (SkiErg, rameur…) dans « En plus de la séance », sous la séance guidée, pour noter ce que tu fais. Avant, une machine ajoutée était prise comme machine du HIIT et rangée dans « Modifier les machines »']]],
   [185, [['🎄', 'Le réveillon est dans les menus', 'jeudi 24 au soir, ton menu de fête (sushis, blinis, foie gras, Saint-Jacques, royal chocolat…) remplace le dîner prévu, hors calories et hors courses. Vendredi 25 à midi : « Restes du réveillon », avec un plan B s’il ne reste rien']]],
   [184, [['🚪', 'Porte de garage', 'un bouton sur l’écran de l’iPad ouvre Home Assistant sur la page du garage, pour voir la porte, l’ouvrir ou la fermer (l’application Home Assistant doit être installée sur l’iPad)']]],
   [183, [['🌍', '32 nouveaux plats', 'cuisines du monde et légumes d’hiver : poulet yassa, teriyaki, pad thaï aux crevettes, bò bún, tajine de veau à la courge, harira, chili de dinde à la courge, potée, lasagnes saumon-poireaux, cottage pie, enchiladas…'], ['🔁', 'Moins de répétitions', 'un plat mangé ne revient pas avant 4 semaines, et reste plus rare jusqu’à 7 semaines (avant : 2 semaines)']]],
@@ -2536,7 +2537,7 @@ function viewSeance(){
   ${fm && fm.id !== 'ok' ? `<div class="advice ${fm.id === 'top' ? 'up' : ''}" style="margin-top:10px"><span>${fm.ico} <b>${fm.t}</b> · ${fm.d}</span>${fm.id === 'light' ? '<button class="btn sm" data-x="lightoff">Arrêter</button>' : ''}</div>` : ''}
   ${homeCfg().low ? '' : social}
   ${s && s.end ? `<div class="row" style="margin-top:12px"><button class="btn" data-act="bilan" style="flex:1">🏁 Bilan</button>${coach && coach.noEtir ? '' : '<button class="btn pri" data-x="stretch" data-z="auto" style="flex:1">🧘 Étirements (5 min)</button>'}</div>` : ''}
-  ${fpH ? fplList(currentDay, fpH) : ''}<${fpH ? 'details class="fpl-raw"><summary>⚙️ Modifier les machines et les exercices à éviter</summary><div' : 'div'} class="list">${list.length ? list.map((e, i) => exCard(k, e, i)).join('') : `<div class="empty"><div class="e">😴</div><b>Jour de repos ?</b><p>Ajoute un exercice pour ce jour si tu veux t’entraîner.</p><button class="btn pri" data-x="wwopen" style="margin-top:10px">📅 Faire le WOD de la semaine</button></div>`}</div>${fpH ? '</details>' : ''}
+  ${fpH ? fplList(currentDay, fpH) : ''}${fpH && list.some(e => e && e.x) ? `<h3 class="sec">➕ En plus de la séance</h3><div class="list">${list.map((e, i) => e && e.x ? exCard(k, e, i) : '').join('')}</div>` : ''}<${fpH ? 'details class="fpl-raw"><summary>⚙️ Modifier les machines et les exercices à éviter</summary><div' : 'div'} class="list">${list.length ? list.map((e, i) => fpH && e && e.x ? '' : exCard(k, e, i)).join('') : `<div class="empty"><div class="e">😴</div><b>Jour de repos ?</b><p>Ajoute un exercice pour ce jour si tu veux t’entraîner.</p><button class="btn pri" data-x="wwopen" style="margin-top:10px">📅 Faire le WOD de la semaine</button></div>`}</div>${fpH ? '</details>' : ''}
   <div class="row" style="margin-top:14px"><button class="add" data-act="add" style="margin:0;flex:1">➕ Ajouter</button><button class="add" data-act="lib" style="margin:0;flex:1">📚 Bibliothèque</button></div>
   ${homeCfg().low ? social : ''}
   <button class="homecfg" data-x="homecfg">⚙️ Personnaliser l’accueil</button>
@@ -2549,7 +2550,7 @@ function sessStarted(k){ const L = data[k] || []; return L.some((_, i) => (done[
 const exInfo = e => typ(e) === 'c' ? esc(e.r) : `${effS(e)} × ${esc(e.r)}${typ(e) === 'f' && sugW(e) ? ' · ' + fr(sugW(e)) + ' kg' : ''}`;
 /* jour HIIT guidé : la liste montre les exercices que la séance guidée fait vraiment (la liste « modifiable » sert à choisir les machines) */
 function fplList(di, P){
-  const k = 'day' + di, all = (data[k] || []).length && (data[k] || []).every((e, i) => (done[k] || [])[i] || isSkip(e));
+  const k = 'day' + di, all = (data[k] || []).some(e => e && !e.x) && (data[k] || []).every((e, i) => !e || e.x || (done[k] || [])[i] || isSkip(e));
   const ph = x => /^Échauffement/.test(x.l) ? '🔥 Échauffement' : /^Abdos/.test(x.l) ? '🧱 Abdos' : /^Étirement/.test(x.l) ? '🧘 Étirements' : '⚡ HIIT', G = [];
   P.S.filter(x => x.k === 'work' && x.nm).forEach(x => { const g = ph(x); let grp = G.find(y => y.g === g); if (!grp) G.push(grp = { g, L: [] });
     let it = grp.L.find(y => y.n === x.nm); if (!it) grp.L.push(it = { n: x.nm, c: 0, s: [] }); it.c++; it.s.push(x.s); });
@@ -4083,7 +4084,7 @@ function sheetEdit(i, preset){
     if (!ne.n) return;
     if (!data[k]) data[k] = [];
     if (i >= 0){ Object.assign(data[k][i], ne); if (ty === 'f') delete data[k][i].t; else data[k][i].t = ty; }
-    else { if (ty !== 'f') ne.t = ty; data[k].push(ne); if (!done[k]) done[k] = []; done[k][data[k].length - 1] = false; }
+    else { if (ty !== 'f') ne.t = ty; if (isHiitDay(currentDay)) ne.x = 1; /* jour de HIIT : exercice ajouté en plus de la séance guidée */ data[k].push(ne); if (!done[k]) done[k] = []; done[k][data[k].length - 1] = false; }
     closeSheet(); render(); save(); toast(i >= 0 ? 'Exercice modifié ✓' : '✅ ' + ne.n + ' ajouté');
   };
 }
@@ -6106,11 +6107,11 @@ function tabSessCard(di){
 const FULL_COOL = ['Étirement du psoas', 'Étirement des ischios', 'Étirement des pectoraux au mur', 'Posture de l’enfant'];
 const FULL_WARM = ['Jumping jacks', 'Cercles de hanches', 'Balancés de jambes']; /* mobilité debout, sans passer par le sol : l’échauffement ne se coupe pas */
 function fullPlan(di){
-  const L = (data['day' + di] || []).filter(e => e && !isSkip(e)), hiit = isHiitDay(di), T = L.filter(e => e.tab);
+  const hiit = isHiitDay(di), L = (data['day' + di] || []).filter(e => e && !isSkip(e) && !(hiit && e.x)), T = L.filter(e => e.tab); /* e.x : ajouté en plus, hors séance guidée */
   if (!hiit && !T.length) return null;
   const l = settings.hiitLvl ?? 1;
   /* la séance guidée suit la liste du jour : machines prévues (non grisées) en priorité, exercices grisés évités */
-  const ALL = (data['day' + di] || []).filter(Boolean), SK = new Set(ALL.filter(isSkip).map(e => e.n)), MD = L.filter(e => HM.includes(e.n)).map(e => e.n);
+  const ALL = (data['day' + di] || []).filter(e => e && !(hiit && e.x)), SK = new Set(ALL.filter(isSkip).map(e => e.n)), MD = L.filter(e => HM.includes(e.n)).map(e => e.n);
   HPICK = { m: MD.length ? MD : HM.filter(n => !SK.has(n)), sk: SK };
   let H = null, hs = null;
   try { H = hiit ? hiitOfDay(di) : null; hs = hiit ? hiitSeq(H, l) : null; } finally { HPICK = null; }
@@ -8732,7 +8733,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 185;
+const APP_VERSION = 186;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
