@@ -945,6 +945,7 @@ body.ecran-on #mini.show{bottom:calc(16px + var(--safe-b))}
 .ec-day li>span{color:var(--muted);flex:0 0 92px}
 .ec-day li.past{opacity:.45}
 .ec-day li button{all:unset;cursor:pointer;flex:1}
+.ec-porte{display:inline-flex;align-items:center;gap:8px;margin-top:12px;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:13px 18px;font:600 17px 'Outfit',system-ui,sans-serif;text-decoration:none}
 .ec-bot{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
 .ec-bot button{flex:1;min-width:110px;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:14px 10px;font:600 16px 'Outfit',system-ui,sans-serif;cursor:pointer}
 .ec-upd{color:var(--muted);font-size:12px;text-align:center;margin-top:10px}
@@ -2070,6 +2071,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [184, [['🚪', 'Porte de garage', 'un bouton sur l’écran de l’iPad ouvre Home Assistant sur la page du garage, pour voir la porte, l’ouvrir ou la fermer (l’application Home Assistant doit être installée sur l’iPad)']]],
   [183, [['🌍', '32 nouveaux plats', 'cuisines du monde et légumes d’hiver : poulet yassa, teriyaki, pad thaï aux crevettes, bò bún, tajine de veau à la courge, harira, chili de dinde à la courge, potée, lasagnes saumon-poireaux, cottage pie, enchiladas…'], ['🔁', 'Moins de répétitions', 'un plat mangé ne revient pas avant 4 semaines, et reste plus rare jusqu’à 7 semaines (avant : 2 semaines)']]],
   [182, [['🫀', 'Des abats pour toi', '5 nouveaux plats : foie de veau en persillade, foies de volaille aux lentilles, rognons à la moutarde, brochettes de cœur, gésiers poêlés. Deux repas par semaine au plus. Béa n’en mange pas : dans son assiette, une autre viande (poulet, veau ou porc) cuite à part']]],
   [181, [['🌙', 'Un peu de féculents le soir', 'à partir de la semaine prochaine, le dîner garde riz, pâtes ou pommes de terre en petite portion maîtrisée (moitié de la recette, déjà comptée dans tes calories), avec plus de légumes'], ['🐑', 'Agneau une semaine sur deux', 'plus d’agneau toutes les semaines : au plus un repas, et jamais deux semaines de suite']]],
@@ -8721,7 +8723,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 183;
+const APP_VERSION = 184;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
@@ -9315,6 +9317,8 @@ function ecDeco(){
   el.innerHTML = `<div class="ec-guirl">${'<i></i>'.repeat(26)}</div><div class="ec-snow">${F}</div>`;
   document.body.appendChild(el);
 }
+// ouvre l'application Home Assistant (installée sur l'iPad) sur la page de la porte de garage ; aucun accès n'est gardé ici
+const GARAGE_LIEN = 'homeassistant://navigate/dashboard-trajet/retour';
 function ecRender(){
   if (!EC.on) return;
   const el = $('#ecran'), n = new Date(), hh = n.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }), h = n.getHours();
@@ -9327,7 +9331,7 @@ function ecRender(){
   const sc = el.scrollTop;
   el.innerHTML = `<div class="ec-night" data-ec="wake"><b>${hh}</b><p>${n.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>${tmr ? `<p style="font-size:16px">${tmr}</p>` : ''}${fete ? `<p class="ec-fete">${fete}</p>` : ''}${(() => { let L = []; try{ L = ecThaw(); }catch(e){} return L.length ? `<p style="font-size:15px;color:#4b6a80">🧊 Pense à sortir du congélateur : ${L.map(x => esc(FOODS[x.f].n.toLowerCase())).join(', ')}</p>` : ''; })()}<small>Touchez l’écran pour l’allumer</small></div>
   <div class="ec-day-v">
-    <div class="ec-top"><div><div class="ec-clock">${hh}</div><div class="ec-date">${n.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</div><div class="ec-hello">${hello} ${esc(names)} ${fete ? '🎄' : '👋'}</div>${fete ? `<div class="ec-fete">${fete}</div>` : ''}</div>${ecMeteoHtml()}</div>
+    <div class="ec-top"><div><div class="ec-clock">${hh}</div><div class="ec-date">${n.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</div><div class="ec-hello">${hello} ${esc(names)} ${fete ? '🎄' : '👋'}</div>${fete ? `<div class="ec-fete">${fete}</div>` : ''}<a class="ec-porte" href="${GARAGE_LIEN}">🚪 Porte de garage</a></div>${ecMeteoHtml()}</div>
     ${ecNoelHtml(n)}
     ${aventHtml(true)}
     ${ecAlertHtml()}
