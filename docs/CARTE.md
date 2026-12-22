@@ -28,30 +28,30 @@ Fonctions : `setStatus`, `savePillTap`, `diagTest`, `sheetDiag`, `snapshot`, `pl
 
 Fonctions : `otherProfile`, `loadOther`, `applyProfileTheme`, `switchProfile`, `sheetNews`, `newsCheck`, `sheetProfiles`
 
-## CALCULS : séries, volume, records, progression · ligne 2215
+## CALCULS : séries, volume, records, progression · ligne 2216
 
 Fonctions : `keyOf`, `okVal`, `setsOf`, `volOf`, `bodyKg`, `kcalEst`, `kcalOfH`, `kcalVal`, `bestKcal`, `sugK`, `adviceK`, `adviceC`, `scoreOf`, `unitOf`, `histOf`, `lastOf`, `bestOf`, `lastTxt`, `advice`, `weekStats`, `fmtVol`
 
-## OUTILS D'AFFICHAGE · ligne 2315
+## OUTILS D'AFFICHAGE · ligne 2316
 
 Fonctions : `toast`, `ring`, `mcol`, `fmtD`, `lineChart`
 
-## VUE SÉANCE · ligne 2343
+## VUE SÉANCE · ligne 2344
 
 Fonctions : `duoLine`
 
-## DEPUIS LA DERNIÈRE SÉANCE : jours écoulés, séances prévues manquées (les jours de repos ne comptent pas), · ligne 2354
+## DEPUIS LA DERNIÈRE SÉANCE : jours écoulés, séances prévues manquées (les jours de repos ne comptent pas), · ligne 2355
 - accueil personnalisable : cartes à afficher ou masquer (réglage gardé sur ce téléphone)
 
 Fonctions : `planDayOf`, `lastSessDate`, `pauseInfo`, `pauseTxt`, `pauseSub`, `weekMiss`, `repriseCheck`, `repriseOn`, `pauseCard`, `streakDays`, `rings3`, `cumulOf`, `weekHero`, `homeCfg`, `hOn`, `sheetHome`, `todayCard`, `dayMuscles`, `dayMusCard`, `viewSeance`, `sessStarted`, `exInfo`, `fplList`, `storyRow`, `stripRow`, `elapsed`, `stepper`, `openIdx`, `exCard`
 
-## LECTURE DE L'ÉCRAN DES MACHINES : photo → chiffres (Tesseract, dans le téléphone) · ligne 2621
+## LECTURE DE L'ÉCRAN DES MACHINES : photo → chiffres (Tesseract, dans le téléphone) · ligne 2622
 - IMPORT D'UNE CAPTURE FEELFIT (« Détails des indicateurs ») : chaque valeur est cherchée juste sous son intitul
 - équilibre musculaire et fatigue
 
 Fonctions : `loadTess`, `ocrStart`, `ocrPrep`, `ocrParse`, `feelNorm`, `feelParse`, `feelStart`, `feelRun`, `ocrRun`, `ocrApply`, `lowReps`, `stepW`, `feelRow`, `askFeel`, `hideFeel`, `setFeel`, `shortClear`, `shortSession`, `sheetCible`, `sheetShort`, `planSets`, `isFitProg`, `balanceIssues`, `balanceCard`, `balFix`, `fatigueSigns`, `fatigueCard`, `loadHelp`, `duoStats`, `duoChallenges`, `isPastDay`, `dayDate`, `startSession`, `record`, `setDone`, `logSet`, `sheetSet`
 
-## BILAN DE FIN DE SÉANCE · ligne 2975
+## BILAN DE FIN DE SÉANCE · ligne 2976
 - silhouette des muscles (face / dos)
 - récap de fin de séance façon « story »
 - équivalences parlantes : poids soulevé en objets, calories en nourriture (ordres de grandeur)
@@ -61,11 +61,11 @@ Fonctions : `loadTess`, `ocrStart`, `ocrPrep`, `ocrParse`, `feelNorm`, `feelPars
 
 Fonctions : `bilanData`, `setsByMuscle`, `bodyMap`, `weekBodyCard`, `eqOf`, `agr`, `deOf`, `eqLine`, `eqNext`, `eqCard`, `perfTrend`, `dLong`, `goalInfo`, `weightGoal`, `goalsCard`, `sheetGoal`, `dayLbl`, `otherSessions`, `cheerCard`, `yearData`, `storyYear`, `yearImage`, `yearBtns`, `storyRecap`, `storyGo`, `storyEnd`, `storyShare`, `kcalBox`, `sheetBilan`
 
-## VUE PROGRAMME (+ rappels agenda) · ligne 3282
+## VUE PROGRAMME (+ rappels agenda) · ligne 3283
 
 Fonctions : `viewSemaine`, `downloadFile`, `makeIcs`
 
-## VUE PROGRÈS (stats, duo, courbes, corps, photos, séances) · ligne 3328
+## VUE PROGRÈS (stats, duo, courbes, corps, photos, séances) · ligne 3329
 - défi du mois (Chris vs Béa) : même objectif pour les deux, un nouveau chaque mois
 - records personnels
 - bilan de la semaine en image
@@ -73,72 +73,72 @@ Fonctions : `viewSemaine`, `downloadFile`, `makeIcs`
 
 Fonctions : `perfPts`, `viewProgres`, `duoCard`, `tabPerf`, `bilanRange`, `trimHist`, `monthTot`, `bilanStats`, `gauge`, `tabSynth`, `defiOf`, `monthName`, `deMois`, `defiRes`, `defiPalmares`, `defiBar`, `defiCard`, `defiLine`, `recEvents`, `tabRecs`, `fitText`, `shareCanvas`, `weekImage`, `eatBurnCard`, `calCard`, `sheetDay`, `synthCard`, `tabBilan`, `sameMonthLY`, `yearCards`, `tabSeances`, `lastComp`, `leanKg`, `compCard`, `tabCorps`, `bindCorps`, `idb`, `photoTx`, `photoAdd`, `photoDel`, `photoAll`, `shrink`, `sheetMesures`, `mesCard`, `phPoseOf`, `phWeight`, `phSil`, `phBeep`, `phStop`, `phSave`, `phGuided`, `paintPhotos`
 
-## CHRONO DE REPOS · ligne 3874
+## CHRONO DE REPOS · ligne 3875
 
 Fonctions : `fmtT`, `tick`, `paintTimer`, `countdown`, `cdShow`, `unlockAudio`, `startTimer`, `pauseTimer`, `resetTimer`, `addTime`, `alarm`, `viewChrono`, `viewRepos`
 
-## FEUILLES : détail, édition, bibliothèque, confirmation · ligne 3947
+## FEUILLES : détail, édition, bibliothèque, confirmation · ligne 3948
 
 Fonctions : `openSheet`, `closeSheet`
 
-## PLUS FACILE / PLUS DUR : chaînes de progression (du plus facile au plus dur), changement pour aujourd'hui seulement · ligne 3952
+## PLUS FACILE / PLUS DUR : chaînes de progression (du plus facile au plus dur), changement pour aujourd'hui seulement · ligne 3953
 
 Fonctions : `stepName`, `swapLevel`, `lvlBtns`
 
-## WOD DE LA SEMAINE : le même pour toute la maison, 3 niveaux, tableau des scores · ligne 3979
+## WOD DE LA SEMAINE : le même pour toute la maison, 3 niveaux, tableau des scores · ligne 3980
 
 Fonctions : `weekWod`, `wodLine`, `wodKey`, `wodBestOf`, `weekWodCard`, `wwStart`
 
-## FICHE TECHNIQUE : muscles principaux et secondaires, étapes numérotées · ligne 4024
+## FICHE TECHNIQUE : muscles principaux et secondaires, étapes numérotées · ligne 4025
 
 Fonctions : `musclesOf`, `techCard`, `sheetDetail`, `sheetEdit`, `sheetLib`, `replaceEx`, `sheetConfirm`, `sheetTitle`, `remapKeys`, `moveEx`, `reorderEx`, `dragPaint`, `dragEnd`, `delEx`
 
-## CALENDRIER DE L'AVENT SPORTIF (1er → 24 décembre) : un défi par jour, à cocher chacun, partagé (foyer.avent) · ligne 4195
+## CALENDRIER DE L'AVENT SPORTIF (1er → 24 décembre) : un défi par jour, à cocher chacun, partagé (foyer.avent) · ligne 4196
 
 Fonctions : `aventKey`, `aventOf`, `aventToggle`, `aventScore`, `aventHtml`
 
-## QU'EST-CE QU'ON MANGE CE SOIR ? on coche ce qu'on a, l'appli propose les plats qui collent · ligne 4219
+## QU'EST-CE QU'ON MANGE CE SOIR ? on coche ce qu'on a, l'appli propose les plats qui collent · ligne 4220
 
 Fonctions : `frigoResults`, `frigoHtml`, `frigoSet`, `sheetFrigo`, `frigoAct`, `ecOpenFrigo`
 
-## COURSES À LA VOIX : « du lait, des œufs et du café » → 3 articles ajoutés · ligne 4252
+## COURSES À LA VOIX : « du lait, des œufs et du café » → 3 articles ajoutés · ligne 4253
 
 Fonctions : `dictate`, `splitItems`, `voiceAdd`
 
-## CONFETTIS · ligne 4270
+## CONFETTIS · ligne 4271
 
 Fonctions : `confetti`
 
-## NUTRITION — ALIMENTS (valeurs pour 100 g, poids cru / sec, moyennes type table Ciqual) · ligne 4281
+## NUTRITION — ALIMENTS (valeurs pour 100 g, poids cru / sec, moyennes type table Ciqual) · ligne 4282
 
 Fonctions : `cuitG`, `isMix`, `isDs`, `offPlate`, `plateG`, `plateSide`, `cuitTxt`, `R`, `phImg`, `recHero`, `dessertOn`, `mealsOf`, `mealShare`, `fecSide`, `fecCore`
 
-## NUTRITION — CALCULS · ligne 4694
+## NUTRITION — CALCULS · ligne 4695
 - D'où viennent les chiffres : références scientifiques et règles pratiques
 
 Fonctions : `hashN`, `rng`, `curWk`, `weekDates`, `ctxOf`, `nutReady`, `weightOf`, `sessionKcal`, `targets`, `weightProj`, `projTxt`, `strengthTrend`, `goalBox`, `nutCoach`, `autoAdjust`, `sheetSources`, `nutCoachCard`
 
-## NUTRITION — MENUS ET PORTIONS · ligne 4834
+## NUTRITION — MENUS ET PORTIONS · ligne 4835
 - INVENTAIRE : frigo, congélateur, placard
 - PRODUITS DE SAISON (France) : fruits et légumes frais, mois où on les trouve en saison ; surgelés, conserves e
 
 Fonctions : `exclOf`, `subFor`, `convert`, `recipeOk`, `kcalOf`, `macrosOf`, `roundG`, `macroFix`, `portion`, `favOf`, `histSave`, `platsIn`, `platsOf`, `zoneDef`, `dayPlus`, `stockOk`, `stockMap`, `invUrg`, `weekUse`, `invRollOnce`, `pickW`, `recMac`, `monthOfWk`, `seasonOk`, `seasonal`, `protDense`, `genPlan`, `protOk`, `ridOf`, `feteApply`, `planOf`, `dayPortions`
 
-## BUDGET — prix moyens en supermarché (€ par kg, poids acheté), modifiables avec les prix de son magasin · ligne 5068
+## BUDGET — prix moyens en supermarché (€ par kg, poids acheté), modifiables avec les prix de son magasin · ligne 5069
 
 Fonctions : `budgetCfg`, `priceDef`, `priceKg`, `costOf`, `eur`, `weekCost`, `budgetFit`, `bonsPlans`, `malinTips`, `malinCard`, `budgetCard`, `sheetPrices`, `awayRecOf`, `isAway`, `setAway`, `awayCount`, `sheetAway`, `sheetHaveQ`, `sheetStock`, `sheetInvAdd`, `offFood`, `offQty`, `invFromScan`, `stockReplan`, `awayChanged`, `loadFoyer`, `planBuild`, `batchOnce`, `budgetOnce`, `foyerWaiting`, `saveFoyer`
 
-## NUTRITION — VUES · ligne 5357
+## NUTRITION — VUES · ligne 5358
 
 Fonctions : `kc`, `qty`, `viewNutrition`, `journalOf`, `eatenTotals`, `tipsFor`, `macroBar`, `nutJour`, `sameDish`, `duoTable`, `duoBlock`, `mealCard`, `bindJour`, `foodIco`, `recTimes`, `recTimeCell`, `noFecNote`, `recSteps`, `sheetRecette`, `swapWho`, `swapAlts`, `swapApply`, `swapReset`, `sheetSwap`, `changeMeal`, `sheetOther`, `trimJournal`
 
-## VITAMINES, MINÉRAUX ET PROTÉINES PAR REPAS · ligne 5541
+## VITAMINES, MINÉRAUX ET PROTÉINES PAR REPAS · ligne 5542
 - liste de courses en PDF : pages A4 dessinées puis assemblées en PDF (hors ligne, sans service externe)
 - MODE MAGASIN : la même liste que le PDF, à cocher sur le téléphone ; cochée à deux (chaque case est enregistré
 
 Fonctions : `refOf`, `microOf`, `dayMeals`, `portOf`, `portTxt`, `topFoods`, `microCard`, `sheetTop`, `protCard`, `nutSemaine`, `nutSemaineNext`, `sheetRecNext`, `coursesList`, `nutCourses`, `coursesText`, `pdfFromJpegs`, `rayOrder`, `byAisle`, `sheetAisles`, `shopKeyCk`, `shopPull`, `shopRender`, `shopOpen`, `shopClose`, `coursesPDF`, `coursesSharePDF`, `bindCourses`, `nutProfil`, `bindProfil`
 
-## COACH — GÉNÉRATION DU PROGRAMME ET RECALCUL HEBDOMADAIRE · ligne 5917
+## COACH — GÉNÉRATION DU PROGRAMME ET RECALCUL HEBDOMADAIRE · ligne 5918
 - programme vidé : jours de musculation sans aucun exercice de muscu
 - chaque lundi : les exercices secondaires changent (les gros exercices tous les 4 semaines)
 - SÉANCES TABATA (méthode décrite par docteur-fitness : 20 s à fond, 10 s de repos, 8 tours = 4 min ; on varie l
@@ -147,116 +147,116 @@ Fonctions : `refOf`, `microOf`, `dayMeals`, `portOf`, `portTxt`, `topFoods`, `mi
 
 Fonctions : `scheme`, `exFromLib`, `absFinisher`, `withAbs`, `animOnce`, `brokenDays`, `canRepair`, `repairProg`, `progFixCard`, `slotOf`, `rotPlan`, `rotateWeek`, `nextWeekPlan`, `sheetNextWeek`, `nextWeekCard`, `rotCard`, `tabEx`, `tabataSession`, `tabBlocks`, `tabSeq`, `tabSessCard`, `fullPlan`, `fullCard`, `fullRun`, `tabataRun`, `beaFitOnce`, `muscuCard`, `beaKcalOnce`, `beaPompesOnce`, `isP12`, `P12_PH`, `p12Phase`, `p12Week`, `P12_WALK`, `p12Build`, `beaP12Once`, `beaWeOnce`, `P12_WALKDAY`, `p12Steps`, `p12FatWeek`, `venueDay`, `venueOn`, `venueCan`, `homeDay`, `beaFatOnce`, `beaKcalCoach`, `p12AltLetter`, `beaAltOnce`, `beaP12Week`, `p12Best`, `p12MedCard`, `p12Card`, `sheetP12Bilan`, `beaNut1500Once`, `replaceBanned`, `banEx`, `beaKiwiOnce`, `isEtir`, `etirOff`, `beaBanOnce`, `hasAbs`, `absOnce`, `buildProgram`, `cycleIdx`, `applyCycle`, `stalled`, `coachWeekly`, `adaptBtns`
 
-## SEMAINE AVEC 2 SÉANCES HIIT : jours choisis → HIIT, le reste de la muscu regroupé · ligne 6528
+## SEMAINE AVEC 2 SÉANCES HIIT : jours choisis → HIIT, le reste de la muscu regroupé · ligne 6529
 - séances HIIT guidées : une rotation de formats, 3 niveaux, pilotées par le minuteur
 - HIIT MIXÉ : 4 blocs de formats différents, exercices variés qui changent chaque semaine (comme les Tabata)
 
 Fonctions : `musOf`, `isHiitDay`, `hiitList`, `hiitEx`, `hiitBT`, `hiitOfDay`, `hiitSeq`, `hiitKey`, `hiitSessCard`, `hiitRun`, `hiitAfter`, `planHiit`, `sheetHiit`, `applyHiit`, `hiitCard`, `coachCard`, `sheetCoach`, `sheetGear`, `caserneChanges`, `adaptBanner`, `sheetAdapt`, `adaptCaserne`, `coachUndo`
 
-## BILAN DE FORME (sommeil, énergie, courbatures, douleurs) · ligne 6830
+## BILAN DE FORME (sommeil, énergie, courbatures, douleurs) · ligne 6831
 
 Fonctions : `today`, `formeOf`, `formeMode`, `isTodayView`, `lightOn`, `modeToday`, `isSkip`, `effS`, `estMin`, `sugW`, `restoreTemp`, `applyPain`, `sheetForme`
 
-## CALCULATEUR DE BARRE, 1RM ET ÉCHAUFFEMENT · ligne 6913
+## CALCULATEUR DE BARRE, 1RM ET ÉCHAUFFEMENT · ligne 6914
 
 Fonctions : `plates`, `platesTxt`, `oneRM`, `warmup`, `wuTxt`, `barBox`
 
-## SÉANCE GUIDÉE PLEIN ÉCRAN + VOIX · ligne 6947
+## SÉANCE GUIDÉE PLEIN ÉCRAN + VOIX · ligne 6948
 
 Fonctions : `speak`, `nextIdx`, `sgoBtn`, `guideNext`, `startGuide`, `closeGuide`, `announceEx`, `guideRender`, `guideAction`, `afterSet`, `guideTick`, `guideTimerEnd`
 
-## BADGES ET DÉFI DU MOIS · ligne 7049
+## BADGES ET DÉFI DU MOIS · ligne 7050
 
 Fonctions : `statsAll`, `checkBadges`, `tabBadges`
 
-## EAU ET SOMMEIL · ligne 7087
+## EAU ET SOMMEIL · ligne 7088
 
 Fonctions : `eauGoal`, `eauCard`, `bienCard`
 
-## CODE-BARRES (Open Food Facts) ET ALIMENTS PERSO · ligne 7103
+## CODE-BARRES (Open Food Facts) ET ALIMENTS PERSO · ligne 7104
 
 Fonctions : `addMyFood`, `mergeFoyerExtras`, `lookupBarcode`, `stopScan`, `loadZXing`, `scanDetector`, `normCode`, `startScan`
 
-## SCANNER DE PRODUITS : fiche, note sur 100, alertes pour nous deux · ligne 7151
+## SCANNER DE PRODUITS : fiche, note sur 100, alertes pour nous deux · ligne 7152
 
 Fonctions : `addOf`, `nutriEst`, `scanScore`, `scoreLbl`, `nrm`, `scanExcl`, `scanGoal`, `offProduct`, `g1`, `scanCard`, `sheetScan`, `scanLook`, `scanAgain`, `scanShop`
 
-## RECETTES PERSO · ligne 7263
+## RECETTES PERSO · ligne 7264
 
 Fonctions : `sheetRecipe`, `recettesCard`
 
-## PROGRAMME EN PDF (impression) · ligne 7300
+## PROGRAMME EN PDF (impression) · ligne 7301
 
 Fonctions : `printProgram`
 
-## INSTALLATION (PWA) · ligne 7313
+## INSTALLATION (PWA) · ligne 7314
 
 Fonctions : `installCard`
 
-## THÈME CLAIR / SOMBRE · ligne 7326
+## THÈME CLAIR / SOMBRE · ligne 7327
 
 Fonctions : `applyTheme`
 
-## OUTILS COMMUNS (semaines, sons, plein écran) · ligne 7337
+## OUTILS COMMUNS (semaines, sons, plein écran) · ligne 7338
 
 Fonctions : `wkDates`, `wkDiff`, `wkShift`, `fmtDur`, `fmtPace`, `mixAudio`, `beep`, `openFull`, `closeFull`
 
-## BILAN DE LA SEMAINE (le dimanche) · ligne 7357
+## BILAN DE LA SEMAINE (le dimanche) · ligne 7358
 - plan d'action : 3 actions concrètes pour la semaine, suivies automatiquement
 
 Fonctions : `weightTrend`, `weekReport`, `repSeen`, `reportDue`, `reportBanner`, `reportCard`, `nutWeek`, `weekActions`, `planOfWeek`, `actionProgress`, `actionsCard`, `sheetReport`
 
-## MINUTEURS D'ENTRAÎNEMENT (HIIT, Tabata, EMOM, circuit) · ligne 7485
+## MINUTEURS D'ENTRAÎNEMENT (HIIT, Tabata, EMOM, circuit) · ligne 7486
 - mes WOD : WOD recopiés (Litobox, salle, collègue…), enregistrés avec leur nom et partagés avec l'autre profil
 
 Fonctions : `itCfg`, `itLines`, `itSeq`, `wodRandom`, `wodLoad`, `wodScore`, `wodBest`, `wodSave`, `mwKey`, `mwList`, `mwDesc`, `mwAll`, `wodParse`, `sheetMyWod`, `sheetWodInfo`, `mwStart`, `myWodsCard`, `viewIT`, `itStart`, `itEnter`, `itTick`, `itCount`, `itRender`, `itAct`, `itLog`, `itFinish`
 
-## COURSE ET MARCHE (GPS) · ligne 7713
+## COURSE ET MARCHE (GPS) · ligne 7714
 
 Fonctions : `hav`, `runSec`, `runStart`, `runPos`, `runCur`, `runPaint`, `runKcal`, `runPause`, `simplify`, `runStop`, `traceSvg`, `viewRun`, `sheetRunDetail`, `loadLeaflet`, `runMap`
 
-## SÉANCE EN DUO (un seul téléphone, chacun ses charges) · ligne 7807
+## SÉANCE EN DUO (un seul téléphone, chacun ses charges) · ligne 7808
 
 Fonctions : `duoSug`, `startDuo`, `duoRender`, `duoAct`, `duoEnd`
 
-## BATCH COOKING DU DIMANCHE · ligne 7877
+## BATCH COOKING DU DIMANCHE · ligne 7878
 
 Fonctions : `batchData`, `batchSteps`, `batchDefault`, `sheetBatch`
 
-## RAPPELS (notifications + agenda) · ligne 7928
+## RAPPELS (notifications + agenda) · ligne 7929
 
 Fonctions : `remCfg`, `notifOk`, `remCard`, `notify`, `remCheck`, `remIcs`
 
-## ONGLET CHRONO : repos, intervalles, course · ligne 7974
+## ONGLET CHRONO : repos, intervalles, course · ligne 7975
 
 Fonctions : `chronoSeg`
 
-## ACTIONS DES NOUVEAUTÉS · ligne 7980
+## ACTIONS DES NOUVEAUTÉS · ligne 7981
 
 Fonctions : `evoAct`
 
-## PICTOGRAMMES ANIMÉS : un personnage qui fait l'exercice · ligne 8160
+## PICTOGRAMMES ANIMÉS : un personnage qui fait l'exercice · ligne 8161
 
 Fonctions : `pkJoints`, `pkPlace`, `pkLerp`, `pkFull`, `pkSvg`, `BENCH`, `pkKey`, `picto`
 
-## ÉTIREMENTS : routine guidée selon les muscles travaillés · ligne 8386
+## ÉTIREMENTS : routine guidée selon les muscles travaillés · ligne 8387
 - échauffement : 2 min de cardio léger puis mobilité des zones du jour
 
 Fonctions : `stretchList`, `startStretch`, `warmZones`, `warmList`, `warmCardio`, `sheetWarm`, `sheetCool`
 
-## RENDU ET ÉVÉNEMENTS · ligne 8426
+## RENDU ET ÉVÉNEMENTS · ligne 8427
 
 Fonctions : `wantAwake`, `vidAwake`, `syncAwake`, `render`, `go`, `drawRings`, `enterFx`, `tagStagger`, `countUp`, `inHScroll`
 
-## VERROUILLAGE : code PIN par profil + Face ID / Touch ID · ligne 8610
+## VERROUILLAGE : code PIN par profil + Face ID / Touch ID · ligne 8611
 
 Fonctions : `lockCfg`, `lockOf`, `lockPut`, `b64`, `unb64`, `pinHash`, `setPin`, `pinOk`, `bioAvail`, `bioEnroll`, `bioCheck`, `showLock`, `paintLock`, `hideLock`, `lockTry`, `lockBio`, `lockSection`, `pinForm`, `lockAction`
 
-## CONNEXION : la base en ligne n'est lisible qu'avec ton compte. · ligne 8745
+## CONNEXION : la base en ligne n'est lisible qu'avec ton compte. · ligne 8746
 
 Fonctions : `attendreConnexion`, `afficherConnexion`, `cacherConnexion`, `seDeconnecter`
 
-## MODE ÉCRAN : tablette posée à la maison (cuisine, salon) · ligne 8800
+## MODE ÉCRAN : tablette posée à la maison (cuisine, salon) · ligne 8801
 - météo (Open-Meteo, gratuit, sans clé)
 - repas
 - colonnes sport

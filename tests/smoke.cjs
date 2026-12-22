@@ -116,6 +116,14 @@ const check = (name, ok, detail) => { n++; if (ok) console.log('  ok  ' + name);
     const W = P.S.filter(x => x.k === 'work' && x.rn), w0 = W[0], cnt = /Effort 1 sur/.test(itCount(w0)) && /encore/.test(itCount(P.S.find(x => x.k === 'rest' && x.rn && x.ri)));
     done[k] = data[k].map(() => true); render(); const fin = /Ce que tu as fait/.test($('#app').textContent);
     data[k] = sv.L; titles[k] = sv.t; done[k] = sv.d; save = sv.save; render(); return okList && cnt && fin; }));
+  check('jour HIIT : la SkiErg ajoutée après la séance va dans « En plus », sans changer la séance guidée', await p.evaluate(() => { const di = todayIdx(), k = 'day' + di, sv = { L: data[k], t: titles[k], d: done[k], save, cd: currentDay }; save = () => {}; let ok = false;
+    try{ data[k] = hiitList(0); titles[k] = HIIT_T[0]; done[k] = data[k].map(() => true); currentDay = di; const S0 = JSON.stringify(fullPlan(di).S.map(x => x.nm));
+      sheetEdit(-1, { n: 'SkiErg', m: 'Cardio', s: 1, r: '10 min', e: '⛷️', t: 'c' }); const sb = document.querySelector('#sheet .btn.pri, #sheet [type=submit], #sheet button.pri'); if (sb) sb.click(); closeSheet(); render();
+      const e = data[k][data[k].length - 1], txt = $('#app').textContent, S1 = JSON.stringify(fullPlan(di).S.map(x => x.nm));
+      ok = !!e && e.n === 'SkiErg' && e.x === 1 && /En plus de la séance/.test(txt) && /Ce que tu as fait/.test(txt) && S0 === S1;
+      if (!ok) console.log(JSON.stringify({ e, plus: /En plus de la séance/.test(txt), fait: /Ce que tu as fait/.test(txt), same: S0 === S1 })); }
+    finally{ data[k] = sv.L; titles[k] = sv.t; done[k] = sv.d; save = sv.save; currentDay = sv.cd; render(); }
+    return ok; }));
   check('aperçu de la semaine prochaine = ce qui change le lundi', await p.evaluate(() => { const sv = { data: clone(data), coach, save, gear }; save = () => {}; gear = clone(GEAR_CASERNE); coach = {};
     data = { day0: ['Développé couché', 'Écartés haltères', 'Kickback haltère', 'Élévations latérales', 'Crunch'].map(n => exFromLib(n, { s: 3 })), day1: [], day2: [], day3: [], day4: [], day5: [], day6: [] }; data.day0[0].cmp = 1;
     data.day0[2].skipD = today(); const P = nextWeekPlan(), a = P.ch.map(x => x[1]).join(); delete data.day0[2].skipD; rotateWeek(false, P.wk); const b = coach.rot.ch.map(x => x[1]).join();
