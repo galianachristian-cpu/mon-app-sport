@@ -945,6 +945,12 @@ body.ecran-on #mini.show{bottom:calc(16px + var(--safe-b))}
 .ec-day li>span{color:var(--muted);flex:0 0 92px}
 .ec-day li.past{opacity:.45}
 .ec-day li button{all:unset;cursor:pointer;flex:1}
+.ec-day li,.ec-meal{transition:transform .18s cubic-bezier(.2,.9,.3,1.3),background .18s,box-shadow .18s;transform-origin:left center;position:relative}
+.ec-day li.ec-mag{transform:scale(1.09);-webkit-transform:scale(1.09);transform-origin:center;z-index:3;background:var(--card2);border-radius:10px;box-shadow:0 8px 22px rgba(0,0,0,.45);padding-left:8px;padding-right:8px;border-bottom-color:transparent}
+.ec-day li.ec-mag button{font-weight:700;color:var(--text)}
+.ec-day li.ec-mag1{transform:scale(1.04);-webkit-transform:scale(1.04);transform-origin:center;opacity:1;z-index:2}
+.ec-meal.ec-mag{transform:scale(1.06);-webkit-transform:scale(1.06);transform-origin:center;z-index:3;box-shadow:0 10px 26px rgba(0,0,0,.5);border-color:#fb923c}
+.ec-meal.ec-mag1{transform:scale(1.02);transform-origin:center}
 .ec-porte{display:inline-flex;align-items:center;gap:8px;margin-top:12px;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:13px 18px;font:600 17px 'Outfit',system-ui,sans-serif;text-decoration:none}
 .ec-bot{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
 .ec-bot button{flex:1;min-width:110px;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:14px 10px;font:600 16px 'Outfit',system-ui,sans-serif;cursor:pointer}
@@ -2211,6 +2217,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [192, [['🔍', 'Effet loupe sur le menu de l’iPad', 'fais glisser le doigt sur le menu du jour, le prochain repas ou le menu de demain : le plat sous le doigt grossit et s’éclaire, ses voisins un peu. Touche-le pour la recette en grand, comme avant']]],
   [191, [['🔍', 'Effet loupe dans la bibliothèque', 'fais glisser le doigt sur les livres : celui qui est dessous grossit, ses voisins un peu, et une bulle affiche son titre en grand avec le temps de préparation. Lève le doigt sur un livre ou touche-le pour l’ouvrir']]],
   [190, [['📚', 'Titres des livres corrigés', 'sur les anciens iPad, les titres sur la tranche des livres s’affichaient à l’envers : ils se lisent maintenant de bas en haut, comme sur une vraie étagère. Le 🎲 et le ✕ restent sur la même ligne que la recherche']]],
   [189, [['📚', 'Bibliothèque plus facile à trouver', 'sur l’iPad, un bouton tout en haut, à côté de « Porte de garage », et un autre dans la colonne « En cuisine » (jusqu’au 25 décembre, ils ouvrent « 🎄 Recettes du réveillon »). Le bouton du bas de l’écran reste là aussi']]],
@@ -8878,7 +8885,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 191;
+const APP_VERSION = 192;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
@@ -9139,6 +9146,21 @@ async function livPutWeek(r, wk, d, m){
   });
   LIV.plan = false; toast(`📅 ${r.n} : ${DAY_NAMES[d]} ${m === 'dej' ? 'midi' : 'soir'}${r.app && r.cat !== 'dessert' ? '' : ' · courses ajoutées 🛒'}`); livRender();
   try{ if (EC.on) ecRender(); }catch(e){}
+}
+/* effet loupe sur le menu de l'iPad : le plat sous le doigt grossit, ses voisins un peu */
+function ecLoupe(el){
+  if (!el || el._loupe) return; el._loupe = 1; let cur = null, tm = 0, down = false, lx = 0, ly = 0;
+  const sel = '.ec-day li, .ec-meal', clear = () => { el.querySelectorAll('.ec-mag,.ec-mag1').forEach(x => x.classList.remove('ec-mag', 'ec-mag1')); cur = null; };
+  const at = (x, y) => { const t = document.elementFromPoint(x, y), it = t && t.closest && t.closest(sel); if (!it || !el.contains(it)){ clear(); return; } if (it === cur) return;
+    clear(); cur = it; it.classList.add('ec-mag'); [it.previousElementSibling, it.nextElementSibling].forEach(n => n && n.matches && n.matches(sel) && n.classList.add('ec-mag1')); };
+  const go = e => { const t = e.touches[0]; down = true; lx = t.clientX; ly = t.clientY; at(lx, ly); };
+  el.addEventListener('touchstart', e => { clearTimeout(tm); go(e); }, { passive: true });
+  el.addEventListener('touchmove', go, { passive: true });
+  el.addEventListener('touchend', () => { down = false; clearTimeout(tm); tm = setTimeout(clear, 450); }, { passive: true });
+  el.addEventListener('touchcancel', () => { down = false; tm = setTimeout(clear, 450); }, { passive: true });
+  el.addEventListener('mousemove', e => { if (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) return; at(e.clientX, e.clientY); });
+  el.addEventListener('mouseleave', clear);
+  ecLoupe.clear = clear; ecLoupe.again = () => { if (down){ cur = null; at(lx, ly); } };
 }
 /* bouton de la bibliothèque dans la colonne « En cuisine » (du 20 au 25 décembre : directement l'étagère du réveillon) */
 function livEcBtn(top){ const d = new Date(), noel = d.getMonth() === 11 && d.getDate() >= 20 && d.getDate() <= 25;
@@ -9801,6 +9823,7 @@ function ecDeco(){
 // ouvre l'application Home Assistant (installée sur l'iPad) sur la page de la porte de garage ; aucun accès n'est gardé ici
 const GARAGE_LIEN = 'homeassistant://navigate/dashboard-trajet/retour';
 function ecRender(){
+  try{ ecLoupe($('#ecran')); }catch(e){}
   if (!EC.on) return;
   const el = $('#ecran'), n = new Date(), hh = n.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }), h = n.getHours();
   const night = ecIsNight(); el.classList.toggle('nuit', night);
@@ -9823,7 +9846,7 @@ function ecRender(){
     <div class="ec-bot"><button data-ec="timers">⏱️ Minuteurs</button><button data-ec="shop">🛒 Courses</button><button data-ec="livre">📚 Recettes de Béa</button><button data-ec="frigo">🧊 Ce soir ?</button><button data-ec="go" data-v="nutrition">🍽️ Menus</button><button data-ec="go" data-v="seance">📱 Ouvrir l’appli</button><button data-ec="sync">🔄 Actualiser</button></div>
     <p class="ec-upd">${!remoteReady || !foyerReady ? `<button data-ec="diag" style="all:unset;cursor:pointer;color:#fbbf24;font-weight:700">⚠️ Données non synchronisées · Diagnostic</button> · ` : ''}${upd} · ${EC_LIEU.nom} · <button data-ec="quit" style="all:unset;cursor:pointer;text-decoration:underline">Quitter le mode écran</button></p>
   </div>`;
-  el.scrollTop = sc;
+  el.scrollTop = sc; try{ ecLoupe.again && ecLoupe.again(); }catch(e){}
 }
 // relit les données en ligne (les deux profils et les menus du foyer) sans rien enregistrer
 async function ecSync(){
