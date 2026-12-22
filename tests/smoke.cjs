@@ -36,6 +36,7 @@ const check = (name, ok, detail) => { n++; if (ok) console.log('  ok  ' + name);
   console.log('2. Données');
   const rec = await p.evaluate(() => { const ids = RECIPES.map(r => r.id), bad = [];
     RECIPES.forEach(r => { r.ing.forEach(([f, g]) => { if (!FOODS[f]) bad.push(r.id + ' : aliment inconnu ' + f); if (!(g > 0)) bad.push(r.id + ' : quantité ' + g); });
+      if (r.type === 'fete'){ if (r.ing.length || !r.steps || !r.e) bad.push(r.id + ' : repas de fête mal formé'); return; } /* repas de fête : sans ingrédients */
       const k = r.ing.reduce((a, [f, g]) => a + (FOODS[f] ? FOODS[f].k * g / 100 : 0), 0); if (k < 120 || k > 1100) bad.push(r.id + ' : ' + Math.round(k) + ' kcal'); if (!['pdj', 'col', 'plat', 'dp'].includes(r.type)) bad.push(r.id + ' : type ' + r.type); if (!r.steps || !r.e) bad.push(r.id + ' : préparation ou emoji manquant'); });
     return { n: ids.length, dup: ids.filter((x, i) => ids.indexOf(x) !== i), bad }; });
   check(`recettes : ${rec.n}, identifiants uniques`, !rec.dup.length, rec.dup.join(', '));
@@ -294,6 +295,9 @@ const check = (name, ok, detail) => { n++; if (ok) console.log('  ok  ' + name);
       ok = v && rep === 0 && mem; if (!ok) console.log(JSON.stringify({ v, rep, mem })); }
     finally{ foyer.plans = sp; foyer.hist = sh; if (!sh) delete foyer.hist; foyer.commun = sc; foyer.batch = sb; saveFoyer = sf; }
     return ok; }));
+  check('Réveillon : le 24 au soir et les restes le 25 midi remplacent les plats prévus, sans ingrédients, sans dessert ni complément', await p.evaluate(() => {
+    const P = { days: Array.from({ length: 7 }, () => ({ dej: 'bolo', din: 'bolo' })) }, ch = feteApply('2026-W52', P), x = portion('reveillon-2026', profile.id, 'din', 3, '2026-W52');
+    return ch && P.days[3].din === 'reveillon-2026' && P.days[4].dej === 'restes-reveillon' && P.days[3].dej === 'bolo' && !x.ing.length && !x.side && !feteApply('2026-W52', P) && !feteApply('2027-W02', { days: Array.from({ length: 7 }, () => ({})) }); }));
   check('Frigo et placards : scan reconnu, menus avec ce qu’on a, retrait du lundi', await p.evaluate(() => {
     const sv = { st: clone(foyer.stock || {}), sf: saveFoyer, pl: clone(foyer.plans), iw: foyer.invWk, ts: toast, nt: nutTab, sn: semNext }; let ok = false;
     try{ saveFoyer = () => {}; toast = () => {};
