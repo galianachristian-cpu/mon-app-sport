@@ -37,10 +37,15 @@ const check = (name, ok, detail) => { n++; if (ok) console.log('  ok  ' + name);
   const rec = await p.evaluate(() => { const ids = RECIPES.map(r => r.id), bad = [];
     RECIPES.forEach(r => { r.ing.forEach(([f, g]) => { if (!FOODS[f]) bad.push(r.id + ' : aliment inconnu ' + f); if (!(g > 0)) bad.push(r.id + ' : quantité ' + g); });
       if (r.type === 'fete'){ if (r.ing.length || !r.steps || !r.e) bad.push(r.id + ' : repas de fête mal formé'); return; } /* repas de fête : sans ingrédients */
-      const k = r.ing.reduce((a, [f, g]) => a + (FOODS[f] ? FOODS[f].k * g / 100 : 0), 0); if (k < 120 || k > 1100) bad.push(r.id + ' : ' + Math.round(k) + ' kcal'); if (!['pdj', 'col', 'plat', 'dp'].includes(r.type)) bad.push(r.id + ' : type ' + r.type); if (!r.steps || !r.e) bad.push(r.id + ' : préparation ou emoji manquant'); });
+      const k = r.ing.reduce((a, [f, g]) => a + (FOODS[f] ? FOODS[f].k * g / 100 : 0), 0); const ms = r.src === 'ms', lo = ms && ['dp', 'col', 'soupe', 'noel'].includes(r.type) ? 40 : 120; if (k < lo || k > 1100) bad.push(r.id + ' : ' + Math.round(k) + ' kcal'); if (!['pdj', 'col', 'plat', 'dp'].concat(ms ? ['soupe', 'noel'] : []).includes(r.type)) bad.push(r.id + ' : type ' + r.type); if (!r.steps || !r.e) bad.push(r.id + ' : préparation ou emoji manquant'); });
     return { n: ids.length, dup: ids.filter((x, i) => ids.indexOf(x) !== i), bad }; });
   check(`recettes : ${rec.n}, identifiants uniques`, !rec.dup.length, rec.dup.join(', '));
   check('recettes : aliments connus, quantités et calories plausibles', !rec.bad.length, rec.bad.join(' ; '));
+  check('Menu de saison : 504 recettes du livre chargées (aliments, prix, mois), sans sarrasin', await p.evaluate(() => { const M = RECIPES.filter(r => r.src === 'ms'); return M.length === 504 && M.length === MS_RECS.length && MS_FOODS.every(F => FOODS[F[0]] && PRICE[F[0]] > 0) && M.every(r => r.mo >= 1 && r.mo <= 12 && r.id.startsWith('ms-') && !r.ing.some(([f]) => f === 'sarrasin')); }));
+  check('Menu de saison : dans les menus (plats, petit-déj, desserts), portions calculées pour chacun, rien d’interdit pour Béa', await p.evaluate(() => { const ex = exclOf(ctxOf('bea')), P = RECIPES.filter(r => r.src === 'ms' && r.type === 'plat'), okB = P.filter(r => recipeOk(r, [ex]));
+    const pool = protDense(seasonal(RECIPES.filter(r => r.type === 'plat' && !r.pl && recipeOk(r, [ex])), 12), 14), r = okB.find(x => x.id === 'ms-poulet-amandes') || okB[0], q = portion(r.id, 'user1', 'dej', 0, curWk()), qb = portion(r.id, 'bea', 'dej', 0, curWk());
+    const k = q.ing.reduce((a, [f, g]) => a + FOODS[f].k * g / 100, 0);
+    return pool.filter(x => x.src === 'ms').length > 40 && RECIPES.some(x => x.src === 'ms' && x.type === 'pdj') && RECIPES.some(x => x.src === 'ms' && x.type === 'dp') && k > 250 && k < 1400 && qb && !qb.ing.some(([f]) => ex.includes(f)) && okB.every(x => x.ing.every(([f]) => subFor(f, ex))); }));
   check('remplacements : tous les aliments existent', await p.evaluate(() => Object.entries(SUBS).every(([a, L]) => FOODS[a] && L.every(b => FOODS[b]))));
   check('bibliothèque : noms uniques', await p.evaluate(() => new Set(LIB.map(x => x.n)).size === LIB.length));
   check('séance de garde : ajoutée une seule fois à l\'historique', await p.evaluate(() => { const n = hist.length, L0 = loading; loading = false;
@@ -468,6 +473,9 @@ const check = (name, ok, detail) => { n++; if (ok) console.log('  ok  ' + name);
     return ok1 && ok2 && ok3; }));
   check('bibliothèque : mode cuisine, étapes au doigt, minuteur repéré', await e3.p.evaluate(() => { const id = LIV.list[LIV.list.length - 1].id; livOpen(id); $('#livre [data-lv="cook"]').click(); const a = !!$('#livre .lv-cook') && /Étaler la pâte/.test($('#livre .lv-step').textContent);
     livCookStep(1); const b = /Cuire 30 min/.test($('#livre .lv-step').textContent) && !!$('#livre [data-lv="tmr"][data-min="30"]'); livCookStep(1); const c = !$('#livre .lv-cook'); livClose(); return a && b && c && !$('#livre').classList.contains('on'); }));
+  check('bibliothèque : étagères « Menu de saison » (hiver, printemps, été), filtre 📖 et livre ouvert', await e3.p.evaluate(() => { livClose(); livShow(); LIV.f = 'tout'; LIV.q = ''; livRender(); const sh = [...document.querySelectorAll('#livre .lv-sh')].map(x => x.textContent).join(' | ');
+    const em = document.querySelectorAll('#livre .lv-b .md.em').length; LIV.f = 'ms'; livRender(); const n = document.querySelectorAll('#livre .lv-b').length; livOpen('ms-poulet-amandes'); const t = $('#livre .lv-bk').textContent;
+    LIV.open = null; LIV.f = 'tout'; livRender(); livClose(); return /Menu de saison · hiver/.test(sh) && /Menu de saison · printemps/.test(sh) && /Menu de saison · été/.test(sh) && em > 400 && n === 504 && /Menu de saison/.test(t) && /Ingrédients/.test(t); }));
   check('quitter le mode écran', await e3.p.evaluate(() => { ecStop(); render(); return !document.body.classList.contains('ecran-on') && !EC.on; }));
   check('aucune erreur', !e3.errs.length, e3.errs.join(' | '));
 

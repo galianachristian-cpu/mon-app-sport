@@ -17,6 +17,7 @@
 <script src="vendor/firebase-app-compat-9.22.0.js"></script>
 <script src="vendor/firebase-firestore-compat-9.22.0.js"></script>
 <script src="vendor/firebase-auth-compat-9.22.0.js"></script>
+<script src="recettes-saison.js"></script>
 <script>/* secours : si les fichiers de l'appli n'ont pas pu être lus, second serveur (jsDelivr) */
 if (!window.firebase || !firebase.firestore || !firebase.auth){ window.__fbFallback = 1; ['app', 'firestore', 'auth'].forEach(m => document.write('<script src="https://cdn.jsdelivr.net/npm/firebase@9.22.0/firebase-' + m + '-compat.js"><\/script>')); }</script>
 <style>
@@ -1071,6 +1072,13 @@ body.lv-on{overflow:hidden}
 .lv-loupe:after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fbf3e3}
 .lv-loupe b{display:block;font-family:'Playfair Display',Georgia,serif;font-size:21px;line-height:1.2}
 .lv-loupe small{display:block;margin-top:3px;font-size:13px;font-weight:800;color:#8a6a4a}
+.lv-b .md{position:absolute;top:20px;left:50%;width:36px;height:36px;margin-left:-18px;border-radius:50%;background:#ddd center/cover;box-shadow:0 0 0 2px rgba(255,215,140,.85),0 2px 5px rgba(0,0,0,.45);z-index:1}
+.lv-b.lg .md{width:44px;height:44px;margin-left:-22px}
+.lv-b .md.em{background:rgba(255,248,235,.94);display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1}
+.lv-b.lg .md.em{font-size:24px}
+.lv-b.pic span{width:calc(var(--h) - 100px);top:calc(50% + 26px)}
+.lv-pic small.cr{position:absolute;right:8px;bottom:6px;left:auto;font-family:Nunito,sans-serif;font-size:10.5px;font-weight:700;color:rgba(255,255,255,.92);text-shadow:0 1px 3px rgba(0,0,0,.9);text-align:right;max-width:90%}
+.lv-loupe img{display:block;width:100%;max-width:300px;height:130px;object-fit:cover;border-radius:10px;margin:0 auto 8px}
 .lv-deco{flex:0 0 auto;font-size:50px;margin:0 10px -4px 18px;align-self:flex-end}
 .lv-wait{align-self:center;max-width:560px;font-family:Caveat,cursive;font-size:25px;line-height:1.2;color:#e9cb9d;padding:0 8px 36px}
 .lv-wait b{font-family:Nunito,sans-serif;font-size:16px;color:#ffd9a8}
@@ -2217,6 +2225,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [193, [['📖', 'Le « Menu de saison » de Béa est dans l’appli', '504 recettes du livre recopiées et adaptées à vos besoins : les quantités sont calculées pour chacun (calories, protéines, lipides), comme pour les autres plats. Elles entrent dans les menus de la semaine (petit-déj, déjeuner, dîner, dessert, collation) en respectant les saisons, le budget et vos règles (pas de sarrasin, pas de kiwi ni d’abats pour Béa…). Dans la bibliothèque de l’iPad, trois nouvelles étagères : hiver, printemps, été, et le bouton « 📖 Menu de saison »']]],
   [192, [['🔍', 'Effet loupe sur le menu de l’iPad', 'fais glisser le doigt sur le menu du jour, le prochain repas ou le menu de demain : le plat sous le doigt grossit et s’éclaire, ses voisins un peu. Touche-le pour la recette en grand, comme avant']]],
   [191, [['🔍', 'Effet loupe dans la bibliothèque', 'fais glisser le doigt sur les livres : celui qui est dessous grossit, ses voisins un peu, et une bulle affiche son titre en grand avec le temps de préparation. Lève le doigt sur un livre ou touche-le pour l’ouvrir']]],
   [190, [['📚', 'Titres des livres corrigés', 'sur les anciens iPad, les titres sur la tranche des livres s’affichaient à l’envers : ils se lisent maintenant de bas en haut, comme sur une vraie étagère. Le 🎲 et le ✕ restent sur la même ligne que la recherche']]],
@@ -4526,6 +4535,8 @@ const FOODS = Object.fromEntries([
   ['merguez','Merguez',290,15,1,25,'viande','prot'],
   ['charcuterie','Jambon cru et charcuterie',250,26,0.5,16,'viande','prot']
 ].map(([id, n, k, p, g, l, ray, grp, unit]) => [id, { id, n, k, p, g, l, ray, grp, unit }]));
+/* aliments du livre « Menu de saison » (recettes-saison.js) */
+(window.MS_FOODS || []).forEach(([id, n, k, p, g, l, ray, grp]) => { if (!FOODS[id]) FOODS[id] = { id, n, k, p, g, l, ray, grp }; });
 // poids cuit ≈ poids cru × facteur (les quantités des menus sont pesées crues)
 const CUIT = { foievolaille:.75, foieveau:.75, rognon:.7, coeur:.75, gesier:.7, veau:.75, porc:.75, agneau:.7, lapin:.75, maquereau:.8, riz:2.6, pates:2.3, semoule:2.3, lentille:2.5, poulet:.75, dinde:.75, boeuf:.75, colin:.8, saumon:.8 };
 const cuitG = (f, g) => Math.round(g * CUIT[f] / 10) * 10;
@@ -4815,6 +4826,8 @@ const RECIPES = [
   R('poulet-courge-feta','Poulet rôti, courge & feta','plat',40,[['poulet',150],['courge',220],['feta',25],['huile',5]],'Rôtir la courge en cubes 25 min à 200 °C avec le poulet. Parsemer de feta émiettée en fin de cuisson.','🎃'),
   R('dinde-courge-epinards','Escalope de dinde, courge rôtie & épinards','plat',35,[['dinde',150],['courge',200],['epinard',120],['yaourt',40]],'Rôtir la courge 25 min à 200 °C. Poêler la dinde, réchauffer les épinards. Napper de yaourt à l’ail.','🎃'),
 ];
+/* recettes du livre « Menu de saison 2026 » : dans les menus (petit-déj, plats, desserts, collations) et dans la bibliothèque ; mo = mois du livre */
+(window.MS_RECS || []).forEach(([id, n, type, min, ing, steps, e, mo]) => { if (ing.every(([f]) => FOODS[f])) RECIPES.push(Object.assign(R(id, n, type, min, ing, steps, e), { src: 'ms', mo })); });
 const REC_BY = Object.fromEntries(RECIPES.map(r => [r.id, r]));
 const MEALS = [['pdj','Petit-déjeuner','☀️',.25],['dej','Déjeuner','🍽️',.35],['col','Collation','🍎',.10],['din','Dîner','🌙',.30]];
 // réglages repas d'une personne : dessert au déjeuner et au dîner à la place de la collation ; pas de féculents le soir
@@ -5152,7 +5165,8 @@ function pickW(list, rnd, ctx){
 // valeurs d'une recette pour sa portion de base
 const recMac = r => r.ing.reduce((a, [f, g]) => FOODS[f] ? { k: a.k + FOODS[f].k * g / 100, p: a.p + FOODS[f].p * g / 100, g: a.g + FOODS[f].g * g / 100 } : a, { k: 0, p: 0, g: 0 });
 /* ---------- PRODUITS DE SAISON (France) : fruits et légumes frais, mois où on les trouve en saison ; surgelés, conserves et produits de garde toute l'année ---------- */
-const SEASON = { aubergine: [6, 7, 8, 9, 10], fenouil: [10, 11, 12, 1, 2, 3, 4], courge: [9, 10, 11, 12, 1, 2, 3], courgette: [6, 7, 8, 9], tomate: [6, 7, 8, 9], poivron: [7, 8, 9, 10], concombre: [5, 6, 7, 8, 9], chou: [9, 10, 11, 12, 1, 2, 3, 4], patate: [9, 10, 11, 12, 1, 2, 3], pomme: [8, 9, 10, 11, 12, 1, 2, 3, 4, 5], orange: [11, 12, 1, 2, 3, 4], kiwi: [11, 12, 1, 2, 3, 4], clementine: [11, 12, 1, 2], poire: [8, 9, 10, 11, 12, 1], poireau: [9, 10, 11, 12, 1, 2, 3, 4], endive: [10, 11, 12, 1, 2, 3, 4] };
+const SEASON = { aubergine: [6, 7, 8, 9, 10], fenouil: [10, 11, 12, 1, 2, 3, 4], courge: [9, 10, 11, 12, 1, 2, 3], courgette: [6, 7, 8, 9], tomate: [6, 7, 8, 9], poivron: [7, 8, 9, 10], concombre: [5, 6, 7, 8, 9], chou: [9, 10, 11, 12, 1, 2, 3, 4], patate: [9, 10, 11, 12, 1, 2, 3], pomme: [8, 9, 10, 11, 12, 1, 2, 3, 4, 5], orange: [11, 12, 1, 2, 3, 4], kiwi: [11, 12, 1, 2, 3, 4], clementine: [11, 12, 1, 2], poire: [8, 9, 10, 11, 12, 1], poireau: [9, 10, 11, 12, 1, 2, 3, 4], endive: [10, 11, 12, 1, 2, 3, 4],
+  asperge: [3, 4, 5, 6], fraise: [4, 5, 6, 7], cerise: [5, 6, 7], melon: [6, 7, 8, 9], abricot: [6, 7, 8], peche: [6, 7, 8, 9], raisin: [8, 9, 10], artichaut: [4, 5, 6, 7, 8, 9], mache: [10, 11, 12, 1, 2, 3], radis: [3, 4, 5, 6, 7, 8, 9], blette: [5, 6, 7, 8, 9, 10, 11], navet: [10, 11, 12, 1, 2, 3, 4], rhubarbe: [4, 5, 6], choux: [9, 10, 11, 12, 1, 2, 3, 4] };
 const monthOfWk = wk => new Date(wkDates(wk)[3] + 'T12:00').getMonth() + 1;
 const seasonOk = (r, m) => r.ing.every(([f]) => !SEASON[f] || SEASON[f].includes(m));
 const seasonal = (L, m) => { const S = L.filter(r => seasonOk(r, m)); return S.length ? S : L; };
@@ -5223,6 +5237,7 @@ function dayPortions(pid, d, wk){ const plan = planOf(wk), dn = dessertOn(ctxOf(
 const PRICE = { foievolaille:6, foieveau:25, rognon:10, coeur:9, gesier:8, crevette:16, aubergine:3.5, fenouil:3.5, courge:2.2, agneau:16, lapin:12, maquereau:10, farine:1.5, beurre:9, sucre:1.3, creme:5, mascarpone:9, biscuit:8, frites:3, pizza:6, fondu:14, lardons:11, merguez:11, charcuterie:22, veau:22, porc:13, sarrasin:4, chevre:14, avocat:6, poireau:2.5, endive:3, kiwi:4, clementine:3, poire:3, compote:3.5, chocolat:12, cacao:12, oeuf:6, poulet:13, dinde:12, boeuf:13, jambon:14, thon:14, sardine:11, colin:11, saumon:20, tofu:9, riz:2.2, pates:2.5, semoule:2.2, pdt:1.5, patate:3, pain:4.5, tortilla:5, galette:11, avoine:2.2,
   lentille:3.5, poischiche:3.5, haricotrouge:3.5, brocoli:3.2, haricotvert:2.8, poelee:3, epinard:2.8, courgette:2.8, carotte:1.6, tomate:3.2, poivron:4.5, champignon:5, chou:3, concombre:2.5, salade:4, oignon:2,
   concassee:2.5, banane:2, pomme:2.6, orange:2.5, fruitrouge:7, fblanc:2.6, skyr:4.5, yaourt:2.5, lait:1.1, emmental:11, mozza:9, feta:12, huile:9, cacahuete:9, amande:16, miel:13, soja:7 };
+(window.MS_FOODS || []).forEach(F => { if (PRICE[F[0]] == null && F[8]) PRICE[F[0]] = F[8]; }); /* prix €/kg des aliments du livre « Menu de saison » */
 const STORES = { moyen:['Prix moyens',1], promo:['Promos et discount (−15 %)',.85], leclerc:['Leclerc',.95], inter:['Intermarché',.98], superu:['Super U',.99], carrefour:['Carrefour',1], auchan:['Auchan',.97], lidl:['Lidl',.85], aldi:['Aldi',.84] };
 const budgetCfg = () => foyer.budget || {};
 const priceDef = f => +((PRICE[f] || 5) * (STORES[budgetCfg().store] || STORES.moyen)[1]).toFixed(2);
@@ -8885,7 +8900,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 192;
+const APP_VERSION = 193;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
@@ -8955,7 +8970,9 @@ async function seDeconnecter(){
    nombre de parts, ajout à la semaine, recette au hasard (🎲 ou secouer), petit mot de Béa.
    Fiches de Béa : collection « livre » (texte), photos à part dans « livreph » (1 photo = 1 fiche).
    ============================================================ */
-const LIV_CAT = [['fete', '🎄', 'Réveillon'], ['plat', '🍲', 'Plats'], ['dessert', '🍰', 'Desserts'], ['soupe', '🥣', 'Soupes'], ['entree', '🥗', 'Entrées'], ['apero', '🥂', 'Apéro']];
+const LIV_CAT = [['fete', '🎄', 'Réveillon'], ['plat', '🍲', 'Plats'], ['dessert', '🍰', 'Desserts'], ['soupe', '🥣', 'Soupes'], ['entree', '🥗', 'Entrées'], ['apero', '🥂', 'Apéro'], ['matin', '☕', 'Petit-déj & goûter']];
+/* étagères du livre « Menu de saison » : rangées par saison du livre */
+const LIV_MS = [['hiver', '❄️', 'Menu de saison · hiver', [12, 1, 2]], ['printemps', '🌷', 'Menu de saison · printemps', [3, 4, 5]], ['ete', '☀️', 'Menu de saison · été', [6, 7, 8, 9, 10, 11]]];
 const LIV_COL = ['#8e2c2c', '#2f5d50', '#b8682c', '#3b4a7a', '#6b3a5e', '#9a7b2f', '#4f6b2e', '#7a2f3a', '#2c5a7a', '#a0522d', '#5a4a8a', '#2f6a5e', '#8a3a2a', '#4a5d23'];
 /* fiches papier recopiées (texte seulement, jamais de photo ni de nom ici) : { id, n, cat, min, parts, ing:[…], steps:[…], note, e } */
 const LIVRE_SEED = [
@@ -9018,18 +9035,18 @@ function livItems(){
   const own = new Map();
   LIVRE_SEED.forEach(r => own.set(r.id, r)); (LIV.list || []).forEach(r => r && r.id && own.set(r.id, r));
   const bea = [...own.values()].filter(r => !r._del).map(r => ({ id: r.id, n: r.n || 'Recette', cat: LIV_CAT.some(c => c[0] === r.cat) ? r.cat : 'plat', min: +r.min || 0, parts: +r.parts || 4,
-    ing: (r.ing || []).filter(Boolean), steps: (r.steps || []).filter(Boolean), note: r.note || '', e: r.e || (LIV_CAT.find(c => c[0] === r.cat) || LIV_CAT[0])[1], bea: 1, ph: !!r.ph, seed: LIVRE_SEED.some(x => x.id === r.id) }));
+    ing: (r.ing || []).filter(Boolean), steps: (r.steps || []).filter(Boolean), note: r.note || '', e: r.e || (LIV_CAT.find(c => c[0] === r.cat) || LIV_CAT[0])[1], bea: 1, ph: !!r.ph, pic: r.pic || '', cr: r.cr || '', seed: LIVRE_SEED.some(x => x.id === r.id) }));
   let app = [];
   try{
-    app = RECIPES.filter(r => r.type === 'plat' || r.type === 'dp').map(r => ({ id: r.id, n: r.n, cat: r.type === 'dp' ? 'dessert' : /soupe|velout|potage|minestrone|gaspacho|bouillon|garbure/i.test(r.n) ? 'soupe' : 'plat',
-      min: r.min, parts: 2, base: r.ing, ing: r.ing.map(([f]) => FOODS[f] ? FOODS[f].n : f), steps: ecStepsOf(r.steps), note: '', e: r.e, app: 1 }));
+    app = RECIPES.filter(r => r.type === 'plat' || r.type === 'dp' || r.src === 'ms').map(r => ({ id: r.id, n: r.n, cat: r.type === 'dp' || r.type === 'noel' ? 'dessert' : r.type === 'fete' ? 'fete' : r.type === 'pdj' || r.type === 'col' ? 'matin' : r.type === 'soupe' || /soupe|velout|potage|minestrone|gaspacho|bouillon|garbure/i.test(r.n) ? 'soupe' : 'plat',
+      min: r.min, parts: 2, base: r.ing, ing: r.ing.map(([f]) => FOODS[f] ? FOODS[f].n : f), steps: ecStepsOf(r.steps), note: '', e: r.e, app: 1, menu: r.type === 'plat', ms: r.src === 'ms' ? (LIV_MS.find(x => x[3].includes(r.mo)) || LIV_MS[0])[0] : '' }));
   }catch(e){ app = []; }
   return bea.sort((a, b) => a.n.localeCompare(b.n, 'fr')).concat(app.sort((a, b) => a.n.localeCompare(b.n, 'fr')));
 }
 const livFav = id => !!favOf()[id];
 function livFilter(L){
   const q = livNorm(LIV.q).trim(), f = LIV.f;
-  return L.filter(r => (f === 'tout' || (f === 'bea' ? r.bea : f === 'rapide' ? r.min && r.min <= 30 : f === 'fav' ? livFav(r.id) : r.cat === f))
+  return L.filter(r => (f === 'tout' || (f === 'bea' ? r.bea : f === 'ms' ? r.ms : f === 'rapide' ? r.min && r.min <= 30 : f === 'fav' ? livFav(r.id) : r.cat === f))
     && (!q || q.split(/\s+/).every(w => livNorm([r.n, r.note, ...r.ing].join(' ')).includes(w))));
 }
 /* ingrédients pour le nombre de parts choisi */
@@ -9085,20 +9102,20 @@ function livShrink(file){
 function livEl(){ let el = $('#livre'); if (!el){ el = document.createElement('div'); el.id = 'livre'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Bibliothèque de recettes'); document.body.appendChild(el); el.addEventListener('click', livClick); livSwipe(el); livLoupe(el); } return el; }
 function livBook(r, i){
   const h = livHash(r.id), col = LIV_COL[h % LIV_COL.length], H = 150 + h % 36, long = r.n.length > 20;
-  return `<button class="lv-b${long ? ' lg' : ''}${r.bea ? ' bea' : ''}${h % 9 === 0 && !r.bea ? ' tilt' : ''}" style="height:${H}px;--h:${H}px;--bc:${col}" data-lv="open" data-id="${esc(r.id)}" aria-label="${esc(r.n)}"><span>${esc(r.n)}</span>${r.bea ? '<i></i>' : ''}${livFav(r.id) ? '<em>❤️</em>' : ''}</button>`;
+  return `<button class="lv-b${long ? ' lg' : ''}${r.pic || r.ms ? ' pic' : ''}${r.bea ? ' bea' : ''}${h % 9 === 0 && !r.bea ? ' tilt' : ''}" style="height:${H}px;--h:${H}px;--bc:${col}" data-lv="open" data-id="${esc(r.id)}" aria-label="${esc(r.n)}">${r.pic ? `<b class="md" style="background-image:url('${r.pic}')"></b>` : r.ms ? `<b class="md em" aria-hidden="true">${r.e}</b>` : ''}<span>${esc(r.n)}</span>${r.bea ? '<i></i>' : ''}${livFav(r.id) ? '<em>❤️</em>' : ''}</button>`;
 }
 const livDeco = i => ['🪴', '🫖', '🕯️', '🧂', '🍯', '🌿'][i % 6];
 function livShelves(L){
   if (!L.length) return `<div class="lv-empty">${LIV.q ? `Aucune recette pour « ${esc(LIV.q)} ».` : 'Aucune recette dans ce rayon pour l’instant.'}</div>`;
   if (LIV.q || LIV.f !== 'tout') return `<p class="lv-sh">${L.length} recette${L.length > 1 ? 's' : ''}</p><div class="lv-wall">${L.map(livBook).join('')}</div>`;
-  const C = LIV_CAT.map(([k, e, n]) => [k, e, n, L.filter(r => r.cat === k && (!r.bea || k === 'fete'))]), G = [C[0], ['bea', '✍️', 'Les fiches de Béa', L.filter(r => r.bea && r.cat !== 'fete')]].concat(C.slice(1));
+  const C = LIV_CAT.map(([k, e, n]) => [k, e, n, L.filter(r => r.cat === k && (!r.bea || k === 'fete') && (!r.ms || k === 'fete'))]), M = LIV_MS.map(([k, e, n]) => ['ms-' + k, e, n, L.filter(r => r.ms === k && r.cat !== 'fete')]), G = [C[0], ['bea', '✍️', 'Les fiches de Béa', L.filter(r => r.bea && r.cat !== 'fete')]].concat(M, C.slice(1));
   return G.filter(g => g[3].length || g[0] === 'bea').map(([k, e, n, B], i) => `<p class="lv-sh">${e} ${n} <small>${B.length ? `${B.length} · glisse ⇢` : ''}</small></p>
     <div class="lv-shelf">${B.length ? B.map(livBook).join('') + `<span class="lv-deco">${livDeco(i)}</span>` : `<div class="lv-wait">La place est prête pour les recettes papier de Béa. Touche <b>📷 Ajouter une fiche</b> pour photographier la première.</div>`}</div>`).join('');
 }
 function livRender(){
-  const el = livEl(), sc = (el.querySelector('.lv-body') || {}).scrollTop || 0, all = livItems(), L = livFilter(all), nB = all.filter(r => r.bea).length; LIV.map = new Map(all.map(r => [r.id, r]));
-  const chips = [['tout', 'Tout'], ['bea', '✍️ Béa'], ...LIV_CAT.map(([k, e, n]) => [k, `${e} ${n}`]), ['rapide', '⏱️ Rapide'], ['fav', '❤️ Préférées']];
-  el.innerHTML = `<div class="lv-top"><div class="lv-h1">La bibliothèque de Béa<small>${nB} fiche${nB > 1 ? 's' : ''} de famille · ${all.length - nB} recettes de l’appli</small></div>
+  const el = livEl(), sc = (el.querySelector('.lv-body') || {}).scrollTop || 0, all = livItems(), L = livFilter(all), nB = all.filter(r => r.bea).length, nM = all.filter(r => r.ms).length; LIV.map = new Map(all.map(r => [r.id, r]));
+  const chips = [['tout', 'Tout'], ['bea', '✍️ Béa'], ['ms', '📖 Menu de saison'], ...LIV_CAT.map(([k, e, n]) => [k, `${e} ${n}`]), ['rapide', '⏱️ Rapide'], ['fav', '❤️ Préférées']];
+  el.innerHTML = `<div class="lv-top"><div class="lv-h1">La bibliothèque de Béa<small>${nB} fiche${nB > 1 ? 's' : ''} de famille · ${nM} du Menu de saison · ${all.length - nB - nM} de l’appli</small></div>
     <label class="lv-q">🔍<input id="lvQ" type="search" placeholder="Que veux-tu cuisiner ?" value="${esc(LIV.q)}" autocomplete="off" enterkeyhint="search"></label>
     <button class="lv-add" data-lv="new">📷 Ajouter une fiche</button><button class="lv-ic" data-lv="dice" aria-label="Une recette au hasard">🎲</button><button class="lv-ic" data-lv="close" aria-label="Fermer">✕</button></div>
     <div class="lv-chips">${chips.map(([k, l]) => `<button class="${LIV.f === k ? 'on' : ''}" data-lv="f" data-f="${k}">${l}</button>`).join('')}</div>
@@ -9114,10 +9131,11 @@ function livOpenHtml(all){
   const r = livCur(all); if (!r){ LIV.open = null; return ''; }
   const P = LIV.parts || r.parts, ing = livIng(r, P), cat = LIV_CAT.find(c => c[0] === r.cat) || LIV_CAT[0], col = LIV_COL[livHash(r.id) % LIV_COL.length];
   const pic = r.bea && r.ph ? `<button class="lv-ph" data-lv="zoom" style="--bc:${col}"><img id="lvImg" alt="Fiche papier de Béa"><small>la fiche de Béa · touche pour agrandir</small></button>`
+    : r.pic ? `<div class="lv-ph lv-pic" style="--bc:${col}"><img src="${r.pic}" alt="" onerror="this.remove()">${r.cr ? `<small class="cr">Photo : ${esc(r.cr)}</small>` : ''}</div>`
     : `<div class="lv-ph lv-noph" style="--bc:${col}"><span>${r.e}</span>${r.bea && !r.seed ? '<button data-lv="photo">📷 Ajouter la photo de la fiche</button>' : ''}</div>`;
   const todo = r.bea && !r.ing.length && !r.steps.length;
   return `<div class="lv-ov" data-lv="shut"><div class="lv-bk" data-lv="stay">
-    <div class="lv-pg l">${pic}<div class="lv-ti">${esc(r.n)}</div>${r.note ? `<div class="lv-note">« ${esc(r.note)} »</div>` : r.app ? '<div class="lv-note">une recette de l’appli</div>' : ''}
+    <div class="lv-pg l">${pic}<div class="lv-ti">${esc(r.n)}</div>${r.note ? `<div class="lv-note">« ${esc(r.note)} »</div>` : r.ms ? '<div class="lv-note">du livre « Menu de saison », adaptée à vos portions</div>' : r.app ? '<div class="lv-note">une recette de l’appli</div>' : ''}
       <div class="lv-meta">${r.min ? `<b>⏱️ ${r.min} min</b>` : ''}<b class="lv-parts"><button data-lv="pm" data-d="-1" aria-label="Moins de parts">−</button>👥 ${P} part${P > 1 ? 's' : ''}<button data-lv="pm" data-d="1" aria-label="Plus de parts">+</button></b><button class="lv-fav${livFav(r.id) ? ' on' : ''}" data-lv="fav" aria-label="Préférée">${livFav(r.id) ? '❤️ Préférée' : '🤍'}</button></div>
       <div class="lv-acts">${r.steps.length ? '<button class="pri" data-lv="cook">👩‍🍳 Mode cuisine</button>' : ''}<button data-lv="plan">📅 Ajouter à la semaine</button>${r.bea && !r.seed ? '<button data-lv="edit">✏️ Modifier</button>' : ''}</div>
       ${LIV.plan ? livPlanHtml(r) : ''}<span class="lv-tag">${cat[1]} ${cat[2]}</span></div>
@@ -9133,18 +9151,18 @@ function livPhotoFill(){ const r = livCur(); if (!r || !r.ph) return; livPhoto(r
 function livDays(){ const out = [], d0 = new Date(); for (let i = 0; i < 7; i++){ const d = new Date(d0); d.setDate(d0.getDate() + i); const wk = isoWeek(d), idx = (d.getDay() + 6) % 7; out.push({ wk, idx, lbl: i === 0 ? 'Aujourd’hui' : i === 1 ? 'Demain' : DAY_NAMES[idx] }); } return out; }
 function livPlanHtml(r){
   const wkL = (foyer.livreWk || {}), done = Object.entries(wkL).flatMap(([wk, L]) => (L || []).filter(x => x.id === r.id).map(x => `${DAY_NAMES[x.d]} ${x.m === 'dej' ? 'midi' : 'soir'}`));
-  return `<div class="lv-plan"><p>${r.app && r.cat !== 'dessert' ? 'Le plat remplace celui prévu dans les menus, pour vous deux.' : 'Les ingrédients partent dans la liste de courses.'}${done.length ? ` Déjà prévu : ${done.join(', ')}.` : ''}</p>
+  return `<div class="lv-plan"><p>${r.menu ? 'Le plat remplace celui prévu dans les menus, pour vous deux.' : 'Les ingrédients partent dans la liste de courses.'}${done.length ? ` Déjà prévu : ${done.join(', ')}.` : ''}</p>
     <div class="lv-days">${livDays().map(D => `<div><b>${D.lbl}</b><button data-lv="put" data-wk="${D.wk}" data-d="${D.idx}" data-m="dej">Midi</button><button data-lv="put" data-wk="${D.wk}" data-d="${D.idx}" data-m="din">Soir</button></div>`).join('')}</div></div>`;
 }
 async function livPutWeek(r, wk, d, m){
   const P = LIV.parts || r.parts;
   await ecFoyerEdit(() => {
-    if (r.app && r.cat !== 'dessert'){ const plan = planOf(wk), v = plan.days[d][m]; if (typeof v === 'string' || !v) plan.days[d][m] = r.id; else PROFILES.forEach(p => { v[p.id] = r.id; }); }
+    if (r.menu){ const plan = planOf(wk), v = plan.days[d][m]; if (typeof v === 'string' || !v) plan.days[d][m] = r.id; else PROFILES.forEach(p => { v[p.id] = r.id; }); }
     else { foyer.extra[wk] = (foyer.extra[wk] || []).concat(livIng(r, P).map(x => `${x} (${r.n})`));
       foyer.livreWk = Object.assign({}, foyer.livreWk); foyer.livreWk[wk] = (foyer.livreWk[wk] || []).filter(x => !(x.id === r.id && x.d === d && x.m === m)).concat([{ id: r.id, n: r.n, e: r.e, d, m }]);
       Object.keys(foyer.livreWk).forEach(k => { if (k < wkShift(curWk(), -2)) delete foyer.livreWk[k]; }); }
   });
-  LIV.plan = false; toast(`📅 ${r.n} : ${DAY_NAMES[d]} ${m === 'dej' ? 'midi' : 'soir'}${r.app && r.cat !== 'dessert' ? '' : ' · courses ajoutées 🛒'}`); livRender();
+  LIV.plan = false; toast(`📅 ${r.n} : ${DAY_NAMES[d]} ${m === 'dej' ? 'midi' : 'soir'}${r.menu ? '' : ' · courses ajoutées 🛒'}`); livRender();
   try{ if (EC.on) ecRender(); }catch(e){}
 }
 /* effet loupe sur le menu de l'iPad : le plat sous le doigt grossit, ses voisins un peu */
@@ -9231,7 +9249,7 @@ function livLoupe(el){
     const t = document.elementFromPoint(x, y), bk = t && t.closest && t.closest('.lv-b'); if (!bk){ clear(); return; }
     if (bk !== cur){ clear(); cur = bk; bk.classList.add('mag'); [bk.previousElementSibling, bk.nextElementSibling].forEach(n => n && n.classList.contains('lv-b') && n.classList.add('mag1'));
       const r = (LIV.map && LIV.map.get(bk.dataset.id)) || livItems().find(z => z.id === bk.dataset.id), B = bub();
-      if (r) B.innerHTML = `<b>${r.e} ${esc(r.n)}</b><small>${r.min ? `⏱️ ${r.min} min · ` : ''}${(LIV_CAT.find(c => c[0] === r.cat) || LIV_CAT[1]).slice(1).join(' ')}${r.bea && !r.seed ? ' · ✍️ Béa' : ''}${livFav(r.id) ? ' · ❤️' : ''}</small>`; }
+      if (r) B.innerHTML = `${r.pic ? `<img src="${r.pic}" alt="">` : ''}<b>${r.e} ${esc(r.n)}</b><small>${r.min ? `⏱️ ${r.min} min · ` : ''}${(LIV_CAT.find(c => c[0] === r.cat) || LIV_CAT[1]).slice(1).join(' ')}${r.bea && !r.seed ? ' · ✍️ Béa' : ''}${livFav(r.id) ? ' · ❤️' : ''}</small>`; }
     const R = cur.getBoundingClientRect(), B = bub(); B.style.left = Math.max(120, Math.min(innerWidth - 120, R.left + R.width / 2)) + 'px'; B.style.top = Math.max(70, R.top - 34) + 'px'; B.classList.add('on');
   };
   el.addEventListener('touchstart', e => { clearTimeout(tm); const t = e.touches[0]; at(t.clientX, t.clientY); }, { passive: true });
