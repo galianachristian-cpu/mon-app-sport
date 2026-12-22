@@ -1201,6 +1201,13 @@ body.ecran-on #ecran{padding-bottom:calc(90px + var(--safe-b))}
 .ec-nav button{flex:1;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:16px;padding:20px;font:800 20px 'Outfit',system-ui,sans-serif}
 .ec-nav button.pri{background:#fb923c;border-color:#fb923c;color:#1a1206}
 .ec-nav button:disabled{opacity:.35}
+.mot-ec{display:flex;align-items:center;background:#fbf3e3;color:#3b2a1e;border-radius:var(--r);padding:16px 20px;margin-bottom:14px;box-shadow:0 0 0 3px #f472b6}
+.mot-ec>*{margin-right:14px}.mot-ec>:last-child{margin-right:0}.mot-ec>div{flex:1;min-width:0}.mot-i{font-size:46px;line-height:1}
+.mot-ec small{font-size:15px;font-weight:700;color:#7a5a3c}.mot-ec p{margin:2px 0 0;font:700 38px/1.15 Caveat,cursive;overflow-wrap:break-word;word-break:break-word}
+.mot-ec button{flex:0 0 auto;min-width:72px;height:60px;padding:0 16px;border:0;border-radius:16px;background:#3b2a1e;color:#fff;font:700 20px 'Outfit',system-ui,sans-serif;cursor:pointer}
+.mot-ec button[data-c]{background:#fbd5e4;font-size:28px}
+.mot-card .chin p{min-width:0;overflow-wrap:break-word;word-break:break-word}.mot-card small{color:var(--muted)}.mot-t{font-size:17px;font-weight:700}
+.mot-id{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.mot-id .chip{padding:10px 12px;cursor:pointer}
 .ec-alert{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;background:rgba(239,68,68,.14);border:1px solid #ef4444;border-radius:var(--r);padding:10px 14px;margin-bottom:14px;font-size:16px}
 .ec-alert b{font-family:'Outfit',system-ui,sans-serif;color:#fca5a5}
 .ec-alert small{flex-basis:100%;color:var(--muted);font-size:11.5px}
@@ -2081,7 +2088,7 @@ async function load(){
   beaFitOnce(); beaKcalOnce(); beaPompesOnce(); beaP12Once(); beaNut1500Once(); beaBanOnce(); beaKiwiOnce(); etirOff(); beaWeOnce(); beaAltOnce(); beaFatOnce(); beaP12Week(); { const kc2 = beaKcalCoach(); if (kc2) setTimeout(() => toast(kc2.to !== kc2.from ? `🍽️ Coach : ${kc2.from} → ${kc2.to} kcal par jour (${kc2.why})` : `🍽️ Coach : ${kc2.why}`), 2600); } absOnce(); animOnce(); rotateWeek(); repriseCheck();
   const adj = autoAdjust(); if (adj) setTimeout(() => toast(`🤖 Nutrition : ${adj.delta > 0 ? '+' : ''}${adj.delta} kcal/jour (${adj.why})`), 1500);
   if (badges == null) checkBadges(true);
-  loadOther(); loadFoyer().then(() => { budgetOnce(); batchOnce(); invRollOnce(); if (view === 'nutrition') render(); setTimeout(menuAgendaSync, 3000); /* téléphone aussi : les menus partent vers l'agenda « Menus » une fois par jour, même sans la tablette */ });
+  motsLoad(); loadOther(); loadFoyer().then(() => { budgetOnce(); batchOnce(); invRollOnce(); if (view === 'nutrition') render(); setTimeout(menuAgendaSync, 3000); /* téléphone aussi : les menus partent vers l'agenda « Menus » une fois par jour, même sans la tablette */ });
   arcLoaded = false; arcLoad(profile.id).then(() => arcRun());
   setTimeout(() => autoBackup(), 5000);
 }
@@ -2223,6 +2230,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [195, [['💌', 'Petits mots sur l’iPad', 'sur ton téléphone, écran Séance → « Laisser un petit mot » : il s’affiche en grand sur l’iPad de la cuisine, en une minute environ. L’autre touche « ✓ Lu » ou ❤️, et tu vois sur ton téléphone que c’est lu']]],
   [194, [['📚', 'Titres entiers sur les livres', 'dans la bibliothèque de l’iPad, les titres ne sont plus coupés et ne débordent plus sur le livre d’à côté : les livres sont plus hauts, et plus épais quand le titre est long'], ['⚡', 'Bibliothèque plus rapide', 'les livres arrivent au fur et à mesure que tu glisses, au lieu d’être tous affichés d’un coup : ouvrir la bibliothèque, changer de rayon ou ouvrir une recette demande beaucoup moins de travail à l’iPad']]],
   [193, [['📖', 'Le « Menu de saison » de Béa est dans l’appli', '504 recettes du livre recopiées et adaptées à vos besoins : les quantités sont calculées pour chacun (calories, protéines, lipides), comme pour les autres plats. Elles entrent dans les menus de la semaine (petit-déj, déjeuner, dîner, dessert, collation) en respectant les saisons, le budget et vos règles (pas de sarrasin, pas de kiwi ni d’abats pour Béa…). Dans la bibliothèque de l’iPad, trois nouvelles étagères : hiver, printemps, été, et le bouton « 📖 Menu de saison »']]],
   [192, [['🔍', 'Effet loupe sur le menu de l’iPad', 'fais glisser le doigt sur le menu du jour, le prochain repas ou le menu de demain : le plat sous le doigt grossit et s’éclaire, ses voisins un peu. Touche-le pour la recette en grand, comme avant']]],
@@ -2604,7 +2612,7 @@ function weekHero(){
 }
 /* ---------- accueil personnalisable : cartes à afficher ou masquer (réglage gardé sur ce téléphone) ---------- */
 const HOME_CARDS = [['week', '🔥 Ma semaine', 'Flammes des jours et compteurs'], ['defi', '🏃 Défi du mois', 'La ligne avec vos deux barres'], ['rings', '⭕ Cercles du jour', 'Séance, repas, eau'],
-  ['mus', '💪 Muscles du jour', 'La silhouette des muscles travaillés'], ['duo', '👫 Partenaire', 'Sa séance du jour et les encouragements'], ['actions', '🎯 Mes 3 actions', 'Les actions de la semaine'],
+  ['mots', '💌 Petits mots', 'Laisser un message sur l’iPad de la cuisine'], ['mus', '💪 Muscles du jour', 'La silhouette des muscles travaillés'], ['duo', '👫 Partenaire', 'Sa séance du jour et les encouragements'], ['actions', '🎯 Mes 3 actions', 'Les actions de la semaine'],
   ['defis', '🏆 Défis de la semaine', 'Le tableau à deux'], ['bilan', '📊 Bilan de la semaine', 'Le bandeau vers le bilan']];
 const homeCfg = () => (settings.home = Object.assign({ hide: {}, low: false }, settings.home || {}));
 const hOn = id => !homeCfg().hide[id];
@@ -2665,7 +2673,7 @@ function viewSeance(){
   if (list.length && nDone === list.length && sess[k] && sess[k].start && !sess[k].end){ sess[k].end = Date.now(); setTimeout(() => save(), 0); }
   const s = sess[k], storyOn = currentDay === todayIdx() && list.length > 0 && !sessStarted(k);
   // cartes secondaires : avant les exercices (par défaut) ou après (« Séance d'abord »)
-  const social = currentDay === todayIdx() ? aventHtml(false) + (hOn('duo') ? duoLine() + cheerCard() : '') + (hOn('actions') ? actionsCard() : '') + (hOn('defis') ? duoChallenges() : '') + (hOn('bilan') ? reportBanner() : '') : '';
+  const social = currentDay === todayIdx() ? (hOn('mots') ? motCard() : '') + aventHtml(false) + (hOn('duo') ? duoLine() + cheerCard() : '') + (hOn('actions') ? actionsCard() : '') + (hOn('defis') ? duoChallenges() : '') + (hOn('bilan') ? reportBanner() : '') : '';
   $('#app').innerHTML = `<div class="fade">
   ${todayCard()}
   ${currentDay === todayIdx() ? pauseCard() : ''}
@@ -3283,6 +3291,62 @@ function sheetGoal(){
     save(); closeSheet(); render(); toast(`🎯 Objectif enregistré`); };
 }
 
+/* ---------- petits mots : écrits sur un téléphone, affichés en grand sur l'iPad (collection « mots » en ligne, une fiche par mot) ---------- */
+const MOT_MAX = 140, MOT_JOURS = 3, MOT_IDEES = ['Je t’aime ❤️', 'Bonne journée ☀️', 'Je rentre plus tard 🕗', 'Tu peux prendre du pain ? 🥖', 'Repose-toi bien 😴', 'Bravo pour ta séance 💪'];
+let mots = (() => { const L = safeGet('mp_mots', []); return Array.isArray(L) ? L : []; })(), motsBusy = false;
+const motOnline = () => { try{ return !!(db && auth && auth.currentUser); }catch(e){ return false; } };
+const motNom = id => { const p = other && other.p.id === id ? other.p : profile.id === id ? profile : PROFILES.find(x => x.id === id); return p && p.nom && !/^moi$/i.test(p.nom) ? p.nom : ''; };
+const motLive = () => mots.filter(m => m && m.t && !m.vu && m.at > Date.now() - MOT_JOURS * 864e5).sort((a, b) => b.at - a.at);
+const motHeure = t => { const d = new Date(t), j = ymd(d), h = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); return (j === today() ? '' : dayLbl(j) + ' ') + 'à ' + h; };
+const motWait = p => Promise.race([p, new Promise((_, ko) => setTimeout(() => ko(new Error('t')), 12000))]);
+function motsPaint(){ safeSet('mp_mots', mots); const c = $('#motCard'); if (c) c.outerHTML = motCard(); if (window.EC && EC.on && !EC.away) ecRender(); }
+/* envoie ce qui attend (mot écrit ou « vu » sans réseau), puis relit les mots en ligne */
+async function motsLoad(){
+  if (!motOnline() || motsBusy) return; motsBusy = true;
+  try{
+    for (const m of mots.slice()){
+      if (m._pend){ await motWait(db.collection('mots').doc(m.id).set({ de: m.de, a: m.a, t: m.t, at: m.at, vu: m.vu || 0, c: m.c || 0 })); delete m._pend; delete m._vu; }
+      else if (m._vu){ try{ await motWait(db.collection('mots').doc(m.id).update({ vu: m.vu, c: m.c || 0 })); }catch(e){ if (!e || e.code !== 'not-found') throw e; } delete m._vu; }
+    }
+    const snap = await motWait(db.collection('mots').get()), old = Date.now() - 7 * 864e5, avant = JSON.stringify(mots);
+    const on = snap.docs.map(d => Object.assign({ id: d.id }, d.data())), ids = new Set(on.map(m => m.id));
+    on.filter(m => !(m.at > old)).forEach(m => { db.collection('mots').doc(m.id).delete().catch(() => {}); });
+    // un « vu » ou un mot saisi pendant la lecture n'est pas perdu
+    mots = on.filter(m => m.at > old).map(m => mots.find(x => x.id === m.id && x._vu) || m).concat(mots.filter(m => m._pend && !ids.has(m.id)));
+    if (JSON.stringify(mots) !== avant) motsPaint();
+  }catch(e){} finally { motsBusy = false; }
+}
+function motSend(t){
+  t = String(t || '').replace(/\s+/g, ' ').trim().slice(0, MOT_MAX); const a = otherProfile(); if (!t || !a) return false;
+  mots = mots.concat([{ id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), de: profile.id, a: a.id, t, at: Date.now(), vu: 0, c: 0, _pend: 1 }]);
+  motsPaint(); motsLoad(); return true;
+}
+function motVu(id, c){ const m = mots.find(x => x.id === id); if (!m || m.vu) return; m.vu = Date.now(); m.c = c ? 1 : 0; m._vu = 1; motsPaint(); motsLoad(); }
+async function motDel(id){ const m = mots.find(x => x.id === id); if (!m) return; if (!m._pend && !motOnline()) return toast('⚠️ Pas de réseau : le mot n’a pas pu être retiré');
+  try{ if (motOnline()) await motWait(db.collection('mots').doc(id).delete()); mots = mots.filter(x => x.id !== id); motsPaint(); toast('💌 Mot retiré'); }catch(e){ toast('⚠️ Pas de réseau : le mot n’a pas pu être retiré'); } }
+/* carte de l'accueil du téléphone : mot reçu, dernier mot envoyé, écrire */
+function motCard(){
+  const o = otherProfile(); if (!o) return ''; const n = motNom(o.id);
+  const got = motLive().filter(m => m.a === profile.id), last = mots.filter(m => m.de === profile.id && m.at > Date.now() - MOT_JOURS * 864e5).sort((a, b) => b.at - a.at)[0];
+  return `<div class="card cheer mot-card" id="motCard">${got.map(m => `<div class="chin"><p>💌 ${n ? `<b>${esc(n)}</b> · ` : ''}<small>${motHeure(m.at)}</small><br><span class="mot-t">${esc(m.t)}</span></p><button class="chb" data-x="motvu" data-id="${esc(m.id)}" data-c="1" aria-label="Lu, avec un cœur">❤️</button><button class="btn sm" data-x="motvu" data-id="${esc(m.id)}">Lu</button></div>`).join('')}
+    ${last ? `<div class="chin"><p>Ton mot : « ${esc(last.t)} »<br><small>${last.vu ? `${last.c ? '❤️ lu' : '✓ lu'} ${motHeure(last.vu)}` : last._pend ? '⏳ en attente de réseau' : '📺 envoyé, pas encore lu'}</small></p>${last.vu ? '' : `<button class="btn sm" data-x="motdel" data-id="${esc(last.id)}">Retirer</button>`}</div>` : ''}
+    <button class="btn" data-x="motnew" style="width:100%">💌 Laisser un petit mot${n ? ' à ' + esc(n) : ''}</button></div>`;
+}
+function sheetMot(){
+  const n = motNom((otherProfile() || {}).id);
+  openSheet(`<h2>💌 Petit mot${n ? ' pour ' + esc(n) : ''}</h2><p class="muted" style="font-size:13px;margin-bottom:10px">Il s’affiche en grand sur l’iPad de la cuisine, en une minute environ, jusqu’à ce qu’il soit lu (${MOT_JOURS} jours au plus).</p>
+    <form id="motF"><textarea id="motT" class="inp" rows="3" maxlength="${MOT_MAX}" placeholder="Ton message…" aria-label="Ton message" style="font-size:18px"></textarea>
+    <div class="mot-id">${MOT_IDEES.map(t => `<button type="button" class="chip" data-mot="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+    <button class="btn pri" style="width:100%;margin-top:14px">Envoyer sur l’iPad</button></form>`);
+  $('#sheet').querySelectorAll('[data-mot]').forEach(b => b.onclick = () => { $('#motT').value = b.dataset.mot; });
+  $('#motF').onsubmit = e => { e.preventDefault(); if (!motSend($('#motT').value)) return toast('Écris d’abord ton message'); closeSheet(); toast(motOnline() ? '💌 C’est parti !' : '💌 Gardé : il partira dès que tu auras du réseau'); };
+}
+/* bandeau de l'iPad */
+function motEcHtml(){
+  return motLive().slice(0, 3).map(m => { const de = motNom(m.de), a = motNom(m.a), who = [a ? 'pour ' + a : '', de ? 'de ' + de : ''].filter(Boolean).join(' · ');
+    return `<div class="mot-ec"><span class="mot-i">💌</span><div><small>Petit mot ${esc(who)} · ${motHeure(m.at)}</small><p>${esc(m.t)}</p></div><button data-ec="motvu" data-id="${esc(m.id)}" data-c="1" aria-label="Lu, avec un cœur">❤️</button><button data-ec="motvu" data-id="${esc(m.id)}">✓ Lu</button></div>`; }).join('');
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') motsLoad(); });
 /* ---------- encouragements entre profils : chacun écrit dans son propre profil, l'autre le lit ---------- */
 const CHEERS = ['👏', '🔥', '💪'];
 const dayLbl = d => d === today() ? 'aujourd’hui' : d === ymd(new Date(Date.now() - 864e5)) ? 'hier' : new Date(d + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long' });
@@ -8210,6 +8274,9 @@ function evoAct(a, b){
     case 'goaldel': { const n = b.dataset.n; if (!confirm('Retirer cet objectif ?')) break; coach = Object.assign({}, coach); if (n === '__poids'){ nut = Object.assign({}, nut); delete nut.cible; } else { coach.goals = Object.assign({}, coach.goals); delete coach.goals[n]; } save(); render(); toast('Objectif retiré'); break; }
     case 'cheer': { const e = b.dataset.e, d = b.dataset.d, L = ((coach && coach.cheers) || []).slice(), j = L.findIndex(c => c.to === other.p.id && c.d === d && c.e === e);
       if (j >= 0) L.splice(j, 1); else { L.push({ to: other.p.id, d, e, at: Date.now() }); toast(`${e} envoyé à ${other.p.nom}`); } coach = Object.assign({}, coach, { cheers: L.slice(-60) }); save(); render(); break; }
+    case 'motnew': sheetMot(); break;
+    case 'motvu': motVu(b.dataset.id, b.dataset.c); break;
+    case 'motdel': motDel(b.dataset.id); break;
     case 'cheerok': { const got = (((other.d.coach || {}).cheers) || []).filter(c => c.to === profile.id); coach = Object.assign({}, coach, { cheerSeen: Math.max(0, ...got.map(c => c.at)) }); save(); render(); break; }
     case 'wod': wodLoad(WODS[+b.dataset.w]); break;
     case 'wodrand': wodLoad(wodRandom()); break;
@@ -8899,7 +8966,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 194;
+const APP_VERSION = 195;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
@@ -9901,9 +9968,10 @@ function ecRender(){
   const upd = EC.syncAt ? `Mis à jour à ${new Date(EC.syncAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : 'Chargement des données…';
   const tmr = (() => { try{ const P = ecPerson(profile.id), di = todayIdx(), dd = h < 6 ? di : di + 1; if (dd > 6) return ''; const L = PROFILES.map(p => ecPerson(p.id)).filter(Boolean).map(Q => { const S = ecSession(Q, dd); return `${esc(ecNom(Q.p))} : ${S.list.length ? esc(S.title) : 'repos'}`; }); return P ? (h < 6 ? 'Aujourd’hui · ' : 'Demain · ') + L.join(' · ') : ''; }catch(e){ return ''; } })();
   const sc = el.scrollTop;
-  el.innerHTML = `<div class="ec-night" data-ec="wake"><b>${hh}</b><p>${n.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>${tmr ? `<p style="font-size:16px">${tmr}</p>` : ''}${fete ? `<p class="ec-fete">${fete}</p>` : ''}${(() => { let L = []; try{ L = ecThaw(); }catch(e){} return L.length ? `<p style="font-size:15px;color:#4b6a80">🧊 Pense à sortir du congélateur : ${L.map(x => esc(FOODS[x.f].n.toLowerCase())).join(', ')}</p>` : ''; })()}<small>Touchez l’écran pour l’allumer</small></div>
+  el.innerHTML = `<div class="ec-night" data-ec="wake"><b>${hh}</b><p>${n.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>${tmr ? `<p style="font-size:16px">${tmr}</p>` : ''}${fete ? `<p class="ec-fete">${fete}</p>` : ''}${motLive().length ? '<p style="font-size:18px">💌 Un petit mot t’attend</p>' : ''}${(() => { let L = []; try{ L = ecThaw(); }catch(e){} return L.length ? `<p style="font-size:15px;color:#4b6a80">🧊 Pense à sortir du congélateur : ${L.map(x => esc(FOODS[x.f].n.toLowerCase())).join(', ')}</p>` : ''; })()}<small>Touchez l’écran pour l’allumer</small></div>
   <div class="ec-day-v">
     <div class="ec-top"><div><div class="ec-clock">${hh}</div><div class="ec-date">${n.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</div><div class="ec-hello">${hello} ${esc(names)} ${fete ? '🎄' : '👋'}</div>${fete ? `<div class="ec-fete">${fete}</div>` : ''}<a class="ec-porte" href="${GARAGE_LIEN}">🚪 Porte de garage</a> ${livEcBtn(1)}</div>${ecMeteoHtml()}</div>
+    ${motEcHtml()}
     ${ecNoelHtml(n)}
     ${aventHtml(true)}
     ${ecAlertHtml()}
@@ -9922,16 +9990,17 @@ async function ecSync(){
   try{ if (db && !pending){ const src = await fetchDoc(profile.id); if (src && Object.keys(src).length) applyDoc(src); } }catch(e){}
   try{ await loadOther(); }catch(e){}
   try{ await loadFoyer(); }catch(e){}
-  EC.syncAt = Date.now(); ecRender(); ecAgendaLoad();
+  EC.syncAt = Date.now(); ecRender(); ecAgendaLoad(); motsLoad();
 }
 function ecStart(){
   EC.on = true; EC.away = false; document.body.classList.add('ecran-on'); document.body.classList.remove('ecran-away');
-  ecRender(); paintTimer(); ecMeteo(); syncAwake(); ecTimersPaint(); ecAgendaLoad();
+  ecRender(); paintTimer(); ecMeteo(); syncAwake(); ecTimersPaint(); ecAgendaLoad(); motsLoad();
   if (!other) ecSync(); else { EC.syncAt = Date.now(); ecRender(); }
   clearInterval(EC.iv); let tick = 0;
   EC.iv = setInterval(() => { tick++;
     if (EC.away && Date.now() - EC.lastTouch > 15 * 60000 && !T.run && !G) ecShow();
     if (!EC.away) ecRender();
+    if (tick % 4 === 0) motsLoad();     // petits mots : toutes les minutes
     if (tick % 40 === 0) ecSync();      // toutes les 10 minutes
     if (tick % 8 === 0) ecMeteo();      // la météo ne se relit que toutes les 30 minutes
   }, 15000);
@@ -9947,6 +10016,7 @@ document.addEventListener('click', e => {
   if (a === 'wake'){ EC.wakeUntil = Date.now() + 3 * 60000; ecRender(); }
   else if (a === 'rec') ecOpenRec(b.dataset.d, b.dataset.meal, b.dataset.rid);
   else if (a === 'recx') ecCloseRec();
+  else if (a === 'motvu') motVu(b.dataset.id, b.dataset.c);
   else if (a === 'avent') ecFoyerEdit(() => aventToggle(b.dataset.pid)).then(ecRender);
   else if (a === 'frigo') ecOpenFrigo();
   else if (a === 'livre'){ if (b.dataset.f) ecCloseRec(); livShow(b.dataset.id, b.dataset.f); }

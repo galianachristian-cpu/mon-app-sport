@@ -444,6 +444,15 @@ const check = (name, ok, detail) => { n++; if (ok) console.log('  ok  ' + name);
     finally { Date.prototype.getHours = H; Date.prototype.getMinutes = M; EC.meteo = null; } }));
   check('rappel du soir, bouton lancer, pesée, menu de demain : aucun plantage', await e3.p.evaluate(() => { ecRender(); return !!$('#ecran [data-ec="guide"]') && !!$('#ecran [data-ec="weigh"]'); }));
   check('bouton Porte de garage : ouvre Home Assistant, sans clé d’accès', await e3.p.evaluate(() => { ecRender(); const a = $('#ecran a.ec-porte'); return !!a && a.getAttribute('href') === 'homeassistant://navigate/dashboard-trajet/retour'; }));
+  check('petits mots : envoyé du téléphone, affiché sur l’iPad, lu avec un cœur, base en ligne à jour', await e3.p.evaluate(async () => {
+    const D = {}, w = () => new Promise(r => setTimeout(r, 60)), db0 = db, au0 = auth;
+    const fake = { collection: () => ({ get: async () => ({ docs: Object.keys(D).map(id => ({ id, data: () => Object.assign({}, D[id]) })) }), doc: id => ({ set: async o => { D[id] = o; }, update: async o => { if (!D[id]) throw { code: 'not-found' }; Object.assign(D[id], o); }, delete: async () => { delete D[id]; } }) }) };
+    mots = []; motSend('Sans réseau <b>1</b>'); await w(); const ok1 = mots[0]._pend === 1 && /&lt;b&gt;1/.test(motEcHtml()) && /attente de réseau/.test(motCard());
+    try{ db = fake; auth = { currentUser: {} }; await motsLoad(); const id = Object.keys(D)[0], ok2 = !!id && !mots[0]._pend && D[id].a !== D[id].de;
+      const b = $('#ecran .mot-ec [data-ec="motvu"][data-c="1"]'); if (!b) return false; b.click(); await w(); const ok3 = D[id].vu > 0 && D[id].c === 1 && !$('#ecran .mot-ec') && /❤️ lu/.test(motCard());
+      D.r = { de: otherProfile().id, a: profile.id, t: 'Coucou', at: Date.now(), vu: 0, c: 0 }; D.vieux = { de: 'bea', a: 'user1', t: 'Vieux', at: Date.now() - 9 * 864e5, vu: 0, c: 0 }; await motsLoad(); await w();
+      const ok4 = /Coucou/.test($('#ecran .mot-ec').textContent) && /Coucou/.test(motCard()) && !D.vieux && !mots.some(m => m.t === 'Vieux'); await motDel('r'); return ok1 && ok2 && ok3 && ok4 && !D.r && !$('#ecran .mot-ec'); }
+    finally { db = db0; auth = au0; mots = []; motsPaint(); } }));
   check('bibliothèque : grand bouton visible dans la colonne « En cuisine »', await e3.p.evaluate(() => { ecRender(); return !!$('#ecran .ec-cook [data-ec="livre"].lv-ecbtn'); }));
   check('iPad : effet loupe sur le menu du jour', await e3.p.evaluate(() => { ecRender(); const L = document.querySelectorAll('#ecran .ec-day li'); if (L.length < 3) return false; const li = L[1], R = li.getBoundingClientRect();
     li.scrollIntoView({ block: 'center' }); const R2 = li.getBoundingClientRect(); const T = new Touch({ identifier: 2, target: li, clientX: R2.left + 30, clientY: R2.top + R2.height / 2 });
