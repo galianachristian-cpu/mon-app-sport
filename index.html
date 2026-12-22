@@ -1044,7 +1044,7 @@ body.lv-on{overflow:hidden}
 .lv-sh{font-family:'Playfair Display',Georgia,serif;font-size:20px;font-weight:700;color:#f0cf9b;padding:14px 30px 2px;margin:0}
 .lv-sh small{font-family:Nunito,sans-serif;font-size:13px;color:#b8956c;font-weight:700;margin-left:8px}
 .lv-shelf,.lv-wall{display:flex;align-items:flex-end;gap:6px;padding:14px 28px 22px;position:relative}
-.lv-shelf{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;min-height:212px;background:linear-gradient(180deg,#a16d42,#7a4e2c 60%,#5e3a20) left bottom/100% 22px no-repeat}
+.lv-shelf{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;min-height:240px;padding-top:42px;background:linear-gradient(180deg,#a16d42,#7a4e2c 60%,#5e3a20) left bottom/100% 22px no-repeat}
 .lv-shelf::-webkit-scrollbar{display:none}
 .lv-wall{padding-top:0;margin-top:14px;flex-wrap:wrap;row-gap:30px;align-content:flex-start;background:repeating-linear-gradient(180deg,transparent 0 186px,#a16d42 186px 190px,#7a4e2c 190px 202px,#5e3a20 202px 208px,transparent 208px 216px) 0 0/100% 216px repeat-y;background-origin:content-box}
 .lv-wall>.lv-b{margin-top:calc(186px - var(--h))}
@@ -1058,6 +1058,13 @@ body.lv-on{overflow:hidden}
 .lv-b em{position:absolute;top:22px;font-style:normal;font-size:11px}
 .lv-b.tilt{transform:rotate(-6deg) translateX(4px);transform-origin:bottom left}
 .lv-b:active,.lv-b.out{transform:translateY(-24px);box-shadow:0 18px 26px rgba(0,0,0,.5),inset -6px 0 10px rgba(0,0,0,.25);outline:3px solid #ffd98a}
+.lv-b.mag{transform:translateY(-16px) scale(1.16);-webkit-transform:translateY(-16px) scale(1.16);transform-origin:bottom center;z-index:3;box-shadow:0 16px 24px rgba(0,0,0,.55),inset -6px 0 10px rgba(0,0,0,.25),0 0 0 2px #ffd98a;transition:transform .18s cubic-bezier(.2,.9,.3,1.3)}
+.lv-b.mag1{transform:translateY(-6px) scale(1.07);-webkit-transform:translateY(-6px) scale(1.07);transform-origin:bottom center;z-index:2;transition:transform .2s}
+.lv-loupe{position:fixed;z-index:8;pointer-events:none;transform:translate(-50%,-100%) scale(.85);opacity:0;transition:opacity .15s,transform .18s cubic-bezier(.2,.9,.3,1.3);background:#fbf3e3;color:#3b2a1e;border-radius:16px;padding:10px 18px;box-shadow:0 12px 28px rgba(0,0,0,.55);text-align:center;max-width:340px}
+.lv-loupe.on{opacity:1;transform:translate(-50%,-100%) scale(1)}
+.lv-loupe:after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fbf3e3}
+.lv-loupe b{display:block;font-family:'Playfair Display',Georgia,serif;font-size:21px;line-height:1.2}
+.lv-loupe small{display:block;margin-top:3px;font-size:13px;font-weight:800;color:#8a6a4a}
 .lv-deco{flex:0 0 auto;font-size:50px;margin:0 10px -4px 18px;align-self:flex-end}
 .lv-wait{align-self:center;max-width:560px;font-family:Caveat,cursive;font-size:25px;line-height:1.2;color:#e9cb9d;padding:0 8px 36px}
 .lv-wait b{font-family:Nunito,sans-serif;font-size:16px;color:#ffd9a8}
@@ -2204,6 +2211,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [191, [['🔍', 'Effet loupe dans la bibliothèque', 'fais glisser le doigt sur les livres : celui qui est dessous grossit, ses voisins un peu, et une bulle affiche son titre en grand avec le temps de préparation. Lève le doigt sur un livre ou touche-le pour l’ouvrir']]],
   [190, [['📚', 'Titres des livres corrigés', 'sur les anciens iPad, les titres sur la tranche des livres s’affichaient à l’envers : ils se lisent maintenant de bas en haut, comme sur une vraie étagère. Le 🎲 et le ✕ restent sur la même ligne que la recherche']]],
   [189, [['📚', 'Bibliothèque plus facile à trouver', 'sur l’iPad, un bouton tout en haut, à côté de « Porte de garage », et un autre dans la colonne « En cuisine » (jusqu’au 25 décembre, ils ouvrent « 🎄 Recettes du réveillon »). Le bouton du bas de l’écran reste là aussi']]],
   [188, [['🎄', 'Les recettes du réveillon', 'tes 11 préparations (makis, California rolls, nigiris, blinis, brioche foie gras, Saint-Jacques, feuilletés aux cèpes, Royal…) sont dans la bibliothèque de l’iPad, étagère « 🎄 Réveillon », avec le mode cuisine étape par étape. Une fiche « Organisation » dit quoi faire le 23, le 24 et au dernier moment. Le repas du 24 sur l’iPad y mène directement']]],
@@ -8870,7 +8878,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 190;
+const APP_VERSION = 191;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
@@ -9067,7 +9075,7 @@ function livShrink(file){
     im.onerror = () => { URL.revokeObjectURL(u); ko(new Error('img')); }; im.src = u; });
 }
 /* ---------- affichage ---------- */
-function livEl(){ let el = $('#livre'); if (!el){ el = document.createElement('div'); el.id = 'livre'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Bibliothèque de recettes'); document.body.appendChild(el); el.addEventListener('click', livClick); livSwipe(el); } return el; }
+function livEl(){ let el = $('#livre'); if (!el){ el = document.createElement('div'); el.id = 'livre'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Bibliothèque de recettes'); document.body.appendChild(el); el.addEventListener('click', livClick); livSwipe(el); livLoupe(el); } return el; }
 function livBook(r, i){
   const h = livHash(r.id), col = LIV_COL[h % LIV_COL.length], H = 150 + h % 36, long = r.n.length > 20;
   return `<button class="lv-b${long ? ' lg' : ''}${r.bea ? ' bea' : ''}${h % 9 === 0 && !r.bea ? ' tilt' : ''}" style="height:${H}px;--h:${H}px;--bc:${col}" data-lv="open" data-id="${esc(r.id)}" aria-label="${esc(r.n)}"><span>${esc(r.n)}</span>${r.bea ? '<i></i>' : ''}${livFav(r.id) ? '<em>❤️</em>' : ''}</button>`;
@@ -9081,7 +9089,7 @@ function livShelves(L){
     <div class="lv-shelf">${B.length ? B.map(livBook).join('') + `<span class="lv-deco">${livDeco(i)}</span>` : `<div class="lv-wait">La place est prête pour les recettes papier de Béa. Touche <b>📷 Ajouter une fiche</b> pour photographier la première.</div>`}</div>`).join('');
 }
 function livRender(){
-  const el = livEl(), sc = (el.querySelector('.lv-body') || {}).scrollTop || 0, all = livItems(), L = livFilter(all), nB = all.filter(r => r.bea).length;
+  const el = livEl(), sc = (el.querySelector('.lv-body') || {}).scrollTop || 0, all = livItems(), L = livFilter(all), nB = all.filter(r => r.bea).length; LIV.map = new Map(all.map(r => [r.id, r]));
   const chips = [['tout', 'Tout'], ['bea', '✍️ Béa'], ...LIV_CAT.map(([k, e, n]) => [k, `${e} ${n}`]), ['rapide', '⏱️ Rapide'], ['fav', '❤️ Préférées']];
   el.innerHTML = `<div class="lv-top"><div class="lv-h1">La bibliothèque de Béa<small>${nB} fiche${nB > 1 ? 's' : ''} de famille · ${all.length - nB} recettes de l’appli</small></div>
     <label class="lv-q">🔍<input id="lvQ" type="search" placeholder="Que veux-tu cuisiner ?" value="${esc(LIV.q)}" autocomplete="off" enterkeyhint="search"></label>
@@ -9181,7 +9189,7 @@ function livFormKeep(){ const F = LIV.form, v = id => ($('#' + id) || {}).value 
 /* ---------- gestes et boutons ---------- */
 function livGo(d){ const L = livFilter(livItems()), i = L.findIndex(x => x.id === LIV.open); if (!L.length) return; const r = L[(i + d + L.length) % L.length];
   const bk = document.querySelector('#livre .lv-bk'); if (bk){ bk.classList.add(d > 0 ? 'turnN' : 'turnP'); setTimeout(() => livOpen(r.id), 260); } else livOpen(r.id); }
-function livOpen(id){ const r = livItems().find(x => x.id === id); if (!r) return; LIV.open = id; LIV.parts = r.parts; LIV.plan = false; LIV.cook = -1; livRender(); }
+function livOpen(id){ const r = livItems().find(x => x.id === id); if (!r) return; if (livLoupe.clear) livLoupe.clear(); LIV.open = id; LIV.parts = r.parts; LIV.plan = false; LIV.cook = -1; livRender(); }
 function livDice(){
   const L = livFilter(livItems()).filter(r => r.bea || !LIV.f || LIV.f !== 'tout' || Math.random() < .5), A = L.length ? L : livItems(); if (!A.length) return;
   const r = A[Math.floor(Math.random() * A.length)], b = document.querySelector(`#livre .lv-b[data-id="${CSS.escape(r.id)}"]`);
@@ -9190,6 +9198,28 @@ function livDice(){
 function livShake(e){
   const a = e.accelerationIncludingGravity || e.acceleration; if (!a || !$('#livre') || !$('#livre').classList.contains('on') || LIV.cook >= 0 || LIV.form) return;
   const g = Math.hypot(a.x || 0, a.y || 0, a.z || 0); if (g > 26 && Date.now() - LIV.shakeAt > 2500){ LIV.shakeAt = Date.now(); livDice(); }
+}
+/* effet loupe : le livre sous le doigt grossit (ses voisins un peu), une bulle montre son titre en grand */
+function livLoupe(el){
+  let cur = null, tm = 0;
+  const bub = () => { let b = el.querySelector('.lv-loupe'); if (!b){ b = document.createElement('div'); b.className = 'lv-loupe'; el.appendChild(b); } return b; };
+  const clear = () => { el.querySelectorAll('.lv-b.mag,.lv-b.mag1').forEach(b => b.classList.remove('mag', 'mag1')); const b = el.querySelector('.lv-loupe'); if (b) b.classList.remove('on'); cur = null; };
+  const at = (x, y) => {
+    if (LIV.open || LIV.form) return clear();
+    const t = document.elementFromPoint(x, y), bk = t && t.closest && t.closest('.lv-b'); if (!bk){ clear(); return; }
+    if (bk !== cur){ clear(); cur = bk; bk.classList.add('mag'); [bk.previousElementSibling, bk.nextElementSibling].forEach(n => n && n.classList.contains('lv-b') && n.classList.add('mag1'));
+      const r = (LIV.map && LIV.map.get(bk.dataset.id)) || livItems().find(z => z.id === bk.dataset.id), B = bub();
+      if (r) B.innerHTML = `<b>${r.e} ${esc(r.n)}</b><small>${r.min ? `⏱️ ${r.min} min · ` : ''}${(LIV_CAT.find(c => c[0] === r.cat) || LIV_CAT[1]).slice(1).join(' ')}${r.bea && !r.seed ? ' · ✍️ Béa' : ''}${livFav(r.id) ? ' · ❤️' : ''}</small>`; }
+    const R = cur.getBoundingClientRect(), B = bub(); B.style.left = Math.max(120, Math.min(innerWidth - 120, R.left + R.width / 2)) + 'px'; B.style.top = Math.max(70, R.top - 34) + 'px'; B.classList.add('on');
+  };
+  el.addEventListener('touchstart', e => { clearTimeout(tm); const t = e.touches[0]; at(t.clientX, t.clientY); }, { passive: true });
+  el.addEventListener('touchmove', e => { const t = e.touches[0]; at(t.clientX, t.clientY); }, { passive: true });
+  el.addEventListener('touchend', () => { clearTimeout(tm); tm = setTimeout(clear, 450); }, { passive: true });
+  el.addEventListener('touchcancel', () => { tm = setTimeout(clear, 450); }, { passive: true });
+  el.addEventListener('mousemove', e => { if (!e.buttons && e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) return; at(e.clientX, e.clientY); });
+  el.addEventListener('mouseleave', clear);
+  el.addEventListener('scroll', () => { if (cur) at(cur.getBoundingClientRect().left + 5, cur.getBoundingClientRect().bottom - 10); }, { passive: true, capture: true });
+  livLoupe.clear = clear;
 }
 function livSwipe(el){
   let x0 = null, y0 = 0;
