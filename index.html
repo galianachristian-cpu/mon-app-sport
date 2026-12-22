@@ -1022,6 +1022,7 @@ body.ecran-away #ecBack{display:block}
 /* bibliothèque de recettes (iPad) */
 #livre{display:none;position:fixed;inset:0;z-index:65;background:radial-gradient(ellipse at 30% 0%,#3b2a1e 0%,#1d140e 70%);color:#f5e9d8;font-family:Nunito,Outfit,system-ui,sans-serif;flex-direction:column;padding:calc(14px + var(--sat,env(safe-area-inset-top))) 0 0}
 #livre.on{display:flex}
+body:not(.ecran-on) #livre{z-index:95}
 body.lv-on{overflow:hidden}
 .lv-top{display:flex;align-items:center;gap:12px;padding:6px 28px 8px;flex-wrap:wrap}
 .lv-h1{font-family:'Playfair Display',Georgia,serif;font-size:32px;font-weight:800;color:#f7d9a8;letter-spacing:.4px;line-height:1.1;margin-right:auto}
@@ -1095,7 +1096,7 @@ body.lv-on{overflow:hidden}
 .lv-pg ol{font-size:16.5px;line-height:1.5;padding-left:22px;margin:0}
 .lv-pg ol li{margin-bottom:9px}
 .lv-todo{font-family:Caveat,cursive;font-size:24px;line-height:1.25;color:#7a5a3e}
-.lv-num{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-family:Caveat,cursive;font-size:18px;color:#a88866}
+.lv-num{margin-top:18px;text-align:center;font-family:Caveat,cursive;font-size:18px;color:#a88866}
 .lv-x{all:unset;cursor:pointer;position:absolute;top:-14px;right:-10px;width:44px;height:44px;border-radius:50%;background:#3d2b1f;color:#fff5e6;text-align:center;line-height:44px;font-size:18px;box-shadow:0 4px 12px rgba(0,0,0,.4);z-index:3}
 .lv-nav{all:unset;cursor:pointer;position:absolute;top:50%;margin-top:-28px;width:46px;height:56px;border-radius:12px;background:rgba(61,43,31,.82);color:#fff5e6;text-align:center;line-height:54px;font-size:34px;z-index:3}
 .lv-nav.p{left:-22px}.lv-nav.n{right:-22px}
@@ -2200,6 +2201,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [188, [['🎄', 'Les recettes du réveillon', 'tes 11 préparations (makis, California rolls, nigiris, blinis, brioche foie gras, Saint-Jacques, feuilletés aux cèpes, Royal…) sont dans la bibliothèque de l’iPad, étagère « 🎄 Réveillon », avec le mode cuisine étape par étape. Une fiche « Organisation » dit quoi faire le 23, le 24 et au dernier moment. Le repas du 24 sur l’iPad y mène directement']]],
   [187, [['📚', 'La bibliothèque de Béa', 'sur l’iPad, « 📚 Recettes de Béa » : une étagère par famille, glisse au doigt et touche un livre pour l’ouvrir. Recherche par nom ou ingrédient, nombre de parts réglable, ❤️ préférées, mode cuisine (une étape en grand, l’écran reste allumé, minuteur), « Ajouter à la semaine » et 🎲 recette au hasard (ou secoue l’iPad). « 📷 Ajouter une fiche » range la photo d’une recette papier avec le petit mot de Béa']]],
   [186, [['➕', 'Ajouter un exercice après le HIIT', 'un jour de HIIT, « ➕ Ajouter » ou la Bibliothèque mettent l’exercice (SkiErg, rameur…) dans « En plus de la séance », sous la séance guidée, pour noter ce que tu fais. Avant, une machine ajoutée était prise comme machine du HIIT et rangée dans « Modifier les machines »']]],
   [185, [['🎄', 'Le réveillon est dans les menus', 'jeudi 24 au soir, ton menu de fête (sushis, blinis, foie gras, Saint-Jacques, royal chocolat…) remplace le dîner prévu, hors calories et hors courses. Vendredi 25 à midi : « Restes du réveillon », avec un plan B s’il ne reste rien']]],
@@ -5602,7 +5604,7 @@ function sheetRecette(meal){
   const op = otherProfile(); let ox = null; try{ ox = op ? Object.assign(dayPortions(op.id, nutDay, wk).find(z => z.meal === meal) || {}, { op }) : null; }catch(e){ ox = null; }
   const duo = sameDish({ por: p, meal, away: false }, ox), B = duo ? ox.por : null;
   openSheet(`${recHero(p.r)}<h2>${esc(p.r.n)}</h2>
-    ${p.r.type === 'fete' ? `<p class="nofec">🎉 Repas de fête : pas de portions ni de courses, et il ne compte pas dans les calories. On en profite !</p>` : duo ? `<div class="three"><div><b>${kc(p.m.k)} · ${kc(B.m.k)}</b><small>kcal ${esc(profile.nom)} · ${esc(op.nom)}</small></div><div><b>${Math.round(p.m.p)} · ${Math.round(B.m.p)} g</b><small>Protéines</small></div>${recTimeCell(p.r)}</div>
+    ${p.r.type === 'fete' ? `<p class="nofec">🎉 Repas de fête : pas de portions ni de courses, et il ne compte pas dans les calories. On en profite !</p><button class="btn" style="margin-top:10px" onclick="closeSheet();livShow(null,'fete')">📚 Les recettes du réveillon, pas à pas</button>` : duo ? `<div class="three"><div><b>${kc(p.m.k)} · ${kc(B.m.k)}</b><small>kcal ${esc(profile.nom)} · ${esc(op.nom)}</small></div><div><b>${Math.round(p.m.p)} · ${Math.round(B.m.p)} g</b><small>Protéines</small></div>${recTimeCell(p.r)}</div>
     <div class="box">${duoTable({ por: p, meal }, ox, true)}</div>` : `<div class="three"><div><b>${kc(p.m.k)}</b><small>kcal</small></div><div><b>${Math.round(p.m.p)} g</b><small>Protéines</small></div>${recTimeCell(p.r)}</div>
     ${ox && op ? (ox.away ? `<p class="duo-por" style="--c2:${op.a1}">🧳 <b>${esc(op.nom)}</b> n’est pas à la maison : seule ta portion est à préparer.</p>` : ox.por ? `<p class="duo-por" style="--c2:${op.a1}">🍽️ <b>${esc(op.nom)}</b> mange autre chose : ${ox.por.r.e} ${esc(ox.por.r.n)}</p>` : '') : ''}`}
     ${duo ? '' : `<div class="box"><h4>🛒 Ingrédients (ta portion)</h4><p class="ring-l">${p.ing.map(([f, g]) => `${foodIco(f)} ${qty(f, g)}${FOODS[f].unit ? '' : ' ' + esc(FOODS[f].n.toLowerCase())}${cuitTxt(f, g)}${f === p.side ? (meal === 'col' ? ' (en plus, pour les protéines)' : ' (en dessert, pour les protéines)') : isDs(p, f) ? ' (en dessert)' : ''}`).join('\n')}</p>${p.ing.some(([f]) => CUIT[f]) ? '<p class="muted" style="font-size:12px;margin-top:6px">⚖️ Pèse cru, ou utilise le poids cuit indiqué si tu pèses après cuisson.</p>' : ''}</div>`}
@@ -8863,7 +8865,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 187;
+const APP_VERSION = 188;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
@@ -8933,10 +8935,49 @@ async function seDeconnecter(){
    nombre de parts, ajout à la semaine, recette au hasard (🎲 ou secouer), petit mot de Béa.
    Fiches de Béa : collection « livre » (texte), photos à part dans « livreph » (1 photo = 1 fiche).
    ============================================================ */
-const LIV_CAT = [['plat', '🍲', 'Plats'], ['dessert', '🍰', 'Desserts'], ['soupe', '🥣', 'Soupes'], ['entree', '🥗', 'Entrées'], ['apero', '🥂', 'Apéro']];
+const LIV_CAT = [['fete', '🎄', 'Réveillon'], ['plat', '🍲', 'Plats'], ['dessert', '🍰', 'Desserts'], ['soupe', '🥣', 'Soupes'], ['entree', '🥗', 'Entrées'], ['apero', '🥂', 'Apéro']];
 const LIV_COL = ['#8e2c2c', '#2f5d50', '#b8682c', '#3b4a7a', '#6b3a5e', '#9a7b2f', '#4f6b2e', '#7a2f3a', '#2c5a7a', '#a0522d', '#5a4a8a', '#2f6a5e', '#8a3a2a', '#4a5d23'];
 /* fiches papier recopiées (texte seulement, jamais de photo ni de nom ici) : { id, n, cat, min, parts, ing:[…], steps:[…], note, e } */
-const LIVRE_SEED = [];
+const LIVRE_SEED = [
+  { id: 'nl-orga', n: 'Organisation du réveillon', cat: 'fete', min: 0, parts: 3, e: '📋', note: 'pour être tranquille le 24',
+    ing: ['Riz à sushi : 150 g cru pour les 18 pièces', 'Saumon fumé : 75 g, partagés entre makis et blinis', 'Crevettes : 75 g dans les California rolls, le reste en plus', 'Cèpes et girolles : 300 g de chaque, on n’en utilise qu’une partie', 'Vache qui rit : seulement sur les 3 nigiris'],
+    steps: ['Le 23 : préparer le chutney de figues et le garder au frigo.', 'Le 23 : cuire la brioche, la laisser refroidir complètement et l’emballer.', 'Le 23 : préparer la garniture aux cèpes, la refroidir vite, couvrir et réfrigérer.', 'Le 23 : laver et émincer les poireaux, les garder dans une boîte fermée au frigo.', 'Le 23 : lire l’emballage des Saint-Jacques et les mettre à décongeler au frigo seulement si le paquet le prévoit.',
+      'Le 24 dans la journée : cuire et assaisonner le riz à sushi, le refroidir vite. Faire makis, California rolls et nigiris le plus près possible du repas.', 'Le 24 dans la journée : cuire les blinis et les laisser refroidir.', 'Le 24 dans la journée : préparer la fondue de poireaux et les girolles, garder au frais, réchauffer doucement.', 'Le 24 dans la journée : préparer les bouchées de magret, les éléments des toasts, couper le pain et sortir les plateaux.',
+      'Au dernier moment : garnir les blinis et les toasts de brioche au foie gras, assembler les toasts coppa-chèvre et les bouchées de magret.', 'Au dernier moment : cuire ou réchauffer les feuilletés pour qu’ils restent croustillants.', 'Au dernier moment : poêler les Saint-Jacques et dresser tout de suite sur la fondue poireaux-girolles.', 'Sortir le Bellota un peu avant et dresser le dessert avec les framboises. Poisson, crevettes, laitages et foie gras restent au frigo (4 °C) jusqu’au service.'] },
+  { id: 'nl-makis', n: 'Makis saumon fumé-avocat', cat: 'fete', min: 40, parts: 3, e: '🍣', note: 'environ 6 pièces (1 rouleau)',
+    ing: ['50 g de riz à sushi cru (sur les 150 g prévus)', '1 feuille de nori (ou ½ selon la taille)', '40 g de saumon fumé', 'Quelques lamelles d’avocat', 'Vinaigre de riz'],
+    steps: ['Rincer le riz plusieurs fois à l’eau froide, jusqu’à ce que l’eau soit presque claire. Égoutter.', 'Cuire le riz selon le paquet. Assaisonner avec 1 à 2 cuillères à soupe de vinaigre de riz (pour les 150 g), puis laisser refroidir vite.', 'Poser la nori sur la natte, côté brillant en dessous. Étaler une couche fine de riz en laissant une bande libre en haut.', 'Disposer le saumon fumé et l’avocat en bande au centre.', 'Rouler fermement avec la natte. Humidifier le bord libre pour fermer.', 'Couper en 6 avec un couteau bien aiguisé et humide. Garder au frais jusqu’au service.'] },
+  { id: 'nl-california', n: 'California rolls crevettes-avocat', cat: 'fete', min: 30, parts: 3, e: '🍤', note: 'environ 6 pièces (1 rouleau)',
+    ing: ['50 g de riz à sushi cru (sur les 150 g prévus)', '1 feuille de nori (ou ½ selon la taille)', '75 g de crevettes décortiquées et cuites', 'Quelques lamelles d’avocat', 'Graines de sésame', 'Film alimentaire et natte à sushi'],
+    steps: ['Préparer et assaisonner le riz comme pour les makis, le laisser refroidir.', 'Couvrir la natte de film. Poser la nori dessus et étaler une couche régulière de riz sur toute la surface.', 'Parsemer de sésame, puis retourner la feuille : le riz contre le film, la nori au-dessus.', 'Déposer les crevettes et l’avocat en ligne au centre.', 'Rouler en serrant doucement pour un rouleau compact. Ne pas trop garnir.', 'Couper en 6 avec un couteau humide. Crevettes bien égouttées.'] },
+  { id: 'nl-nigiris', n: 'Nigiris thon et Vache qui rit', cat: 'fete', min: 20, parts: 3, e: '🍙', note: '6 pièces : 3 au thon, 3 à la Vache qui rit',
+    ing: ['50 g de riz à sushi cru (le reste du riz préparé)', '1 petite boîte de thon au naturel, bien égoutté (une partie)', '2 cuillères à café de mayonnaise', 'Quelques gouttes de citron', '2 portions de Vache qui rit', 'Un peu de concombre (facultatif)'],
+    steps: ['Mélanger le thon égoutté, la mayonnaise et quelques gouttes de citron. La préparation reste assez ferme.', 'Mains humides, façonner 6 petits ovales de riz sans trop tasser.', 'Sur 3 ovales, déposer une petite cuillerée de thon mayonnaise.', 'Sur les 3 autres, une noisette de Vache qui rit, et un mini morceau de concombre si on veut.', 'Disposer sur un plat et garder au frigo jusqu’au service.'] },
+  { id: 'nl-blinis', n: 'Mini blinis au saumon fumé', cat: 'fete', min: 50, parts: 3, e: '🥞', note: '9 à 12 mini blinis',
+    ing: ['100 g de farine', '1 œuf, blanc et jaune séparés', '10 cl de lait', '½ sachet de levure chimique', '1 cuillère à soupe de crème fraîche', '1 pincée de sel', '40 g de saumon fumé (sur les 75 g)', '3 cuillères à soupe de crème épaisse, citron, aneth', 'Œufs de truite'],
+    steps: ['Mélanger farine, levure et sel. Ajouter le jaune, le lait et la cuillère de crème, jusqu’à une pâte lisse.', 'Monter le blanc en neige souple et l’incorporer délicatement.', 'Laisser reposer 30 min.', 'Poêle à peine beurrée : déposer de petites cuillerées de pâte, cuire 1 min par face, bien dorés.', 'Mélanger la crème avec un peu de jus et de zeste de citron, du poivre et l’aneth ciselé.', 'Au moment de servir : crème, un morceau de saumon et quelques œufs de truite sur chaque blini. Les blinis peuvent être cuits quelques heures avant.'] },
+  { id: 'nl-brioche', n: 'Brioche, foie gras et chutney de figues', cat: 'fete', min: 60, parts: 3, e: '🥐', note: 'brioche et chutney la veille',
+    ing: ['250 g de farine', '10 g de levure fraîche (ou 4 g de sèche)', '2 œufs', '50 g de beurre mou', '25 g de sucre', '4 g de sel', 'Un trait de lait tiède', '150 g de figues séchées', '1 échalote', '8 cl d’eau', '2 cuillères à soupe de vinaigre balsamique', '1 cuillère à café de miel', '90 g de foie gras'],
+    steps: ['Délayer la levure dans un peu de lait tiède (pas chaud). Dans un saladier, mélanger farine, sucre, œufs et levure.', 'Ajouter le sel et pétrir. Incorporer le beurre mou en plusieurs fois, pétrir jusqu’à une pâte souple et élastique.', 'Couvrir et laisser lever au tiède jusqu’à doubler (1 h 30 à 2 h).', 'Dégazer, façonner un petit pain dans un moule beurré. Laisser lever encore 45 à 60 min.', 'Cuire à 170 °C pendant 25 min. Laisser refroidir complètement avant de trancher.', 'Chutney : couper les figues en petits dés. Faire revenir l’échalote hachée dans un peu de beurre.', 'Ajouter figues, eau, balsamique, miel et poivre. Compoter 25 min à feu doux en remuant, un peu d’eau si besoin.', 'Le 24 : couper la brioche en petits toasts, les dorer, poser une tranche de foie gras et une touche de chutney.'] },
+  { id: 'nl-magret', n: 'Bouchées magret, poire et bleu', cat: 'fete', min: 15, parts: 3, e: '🍐', note: 'environ 6 bouchées, à faire le jour même',
+    ing: ['70 g de magret de canard fumé', '1 petite poire mûre mais ferme', '35 g de fromage bleu doux', 'Petits piques (facultatif)'],
+    steps: ['Laver la poire, la couper en petits quartiers ou en cubes.', 'Couper le bleu en petits morceaux.', 'Enrouler une tranche de magret autour de chaque morceau de poire.', 'Ajouter un morceau de bleu, tenir avec un pique si besoin.', 'Garder au frais et sortir peu avant de servir.'] },
+  { id: 'nl-bellota', n: 'Jambon ibérique Bellota', cat: 'fete', min: 5, parts: 3, e: '🥓', note: 'aucune garniture : il se suffit à lui-même',
+    ing: ['55 g de jambon ibérique Bellota'],
+    steps: ['Séparer délicatement les tranches.', 'Les disposer en petits plis sur une assiette, sans entasser.', 'Sortir le jambon du frigo 15 à 20 min avant de déguster.'] },
+  { id: 'nl-coppa', n: 'Mini toasts coppa et chèvre frais', cat: 'fete', min: 15, parts: 3, e: '🧀', note: 'environ 6 toasts, garnis au dernier moment',
+    ing: ['55 g de coppa', '70 g de chèvre frais', 'Quelques petites tranches de pain de campagne', 'Poivre et ciboulette (facultatif)'],
+    steps: ['Couper le pain en petites tranches et les griller légèrement.', 'Laisser tiédir, puis tartiner de chèvre frais.', 'Poser une tranche de coppa pliée sur chaque toast.', 'Finir avec un peu de poivre ou de ciboulette ciselée.'] },
+  { id: 'nl-stjacques', n: 'Saint-Jacques, poireaux et girolles', cat: 'fete', min: 40, parts: 3, e: '🐚', note: '6 à 9 noix selon leur taille',
+    ing: ['Saint-Jacques surgelées : selon le paquet', '2 poireaux (selon la taille)', '135 g de girolles surgelées', '25 g de beurre', '2 cuillères à soupe de crème (facultatif)', 'Persil, citron, sel et poivre'],
+    steps: ['Décongeler les Saint-Jacques au frigo selon l’emballage. Les égoutter et bien les sécher au papier absorbant.', 'Enlever les parties abîmées des poireaux, les laver très soigneusement et les émincer finement.', 'Faire fondre une noix de beurre, ajouter les poireaux, saler un peu et cuire à feu doux 20 min en remuant : tendres, sans colorer.', 'Cuire les girolles selon le paquet, laisser évaporer leur eau, puis les ajouter aux poireaux.', 'Ajouter la crème si on veut plus onctueux. Poivrer et garder au chaud à feu très doux.', 'Juste avant de servir : poêle chaude avec le reste du beurre, saisir les noix sans trop cuire (selon leur taille et le paquet).', 'Persil et quelques gouttes de citron. Une cuillerée de fondue poireaux-girolles par coupelle, une Saint-Jacques dessus.'] },
+  { id: 'nl-feuilletes', n: 'Mini feuilletés aux cèpes', cat: 'fete', min: 35, parts: 3, e: '🍄', note: 'environ 6 bouchées, garniture la veille',
+    ing: ['1 rouleau de pâte feuilletée pur beurre', '175 g de cèpes surgelés', '1 petite échalote', '1 petite noix de beurre', '2 cuillères à soupe de crème', 'Persil, sel et poivre', 'Un peu de lait ou de jaune d’œuf pour dorer'],
+    steps: ['Cuire les cèpes surgelés selon le paquet, bien laisser évaporer l’eau.', 'Faire revenir l’échalote hachée dans le beurre, ajouter les cèpes quelques minutes.', 'Ajouter crème, persil, sel et poivre : la garniture doit être épaisse. Laisser refroidir.', 'Dérouler la pâte, découper 6 petits cercles ou carrés. Pour des feuilletés ouverts, 6 petits anneaux posés sur les bords.', 'Dorer les bords au lait ou au jaune. Cuire à 190 °C pendant 15 min, bien gonflés et dorés.', 'Garnir avec les cèpes juste avant de servir, et remettre 3 min au four si besoin.'] },
+  { id: 'nl-royal', n: 'Royal chocolat Dulcey et framboises', cat: 'fete', min: 10, parts: 3, e: '🍫', note: 'déjà fait, insert caramel au beurre salé',
+    ing: ['Le Royal chocolat Dulcey', '125 g de framboises fraîches'],
+    steps: ['Suivre la décongélation ou la remise en température prévue pour la bûche.', 'Laver délicatement les framboises si besoin et bien les sécher.', 'Couper la bûche avec un couteau passé sous l’eau chaude et essuyé entre chaque tranche.', 'Servir avec quelques framboises autour de chaque part.'] },
+];
 const LIV = { q: '', f: 'tout', open: null, parts: 0, cook: -1, list: safeGet('mp_livre', []), ph: {}, lock: null, shakeAt: 0, plan: false, form: null };
 const livNorm = s => String(s || '').toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const livHash = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
@@ -9030,7 +9071,7 @@ const livDeco = i => ['🪴', '🫖', '🕯️', '🧂', '🍯', '🌿'][i % 6];
 function livShelves(L){
   if (!L.length) return `<div class="lv-empty">${LIV.q ? `Aucune recette pour « ${esc(LIV.q)} ».` : 'Aucune recette dans ce rayon pour l’instant.'}</div>`;
   if (LIV.q || LIV.f !== 'tout') return `<p class="lv-sh">${L.length} recette${L.length > 1 ? 's' : ''}</p><div class="lv-wall">${L.map(livBook).join('')}</div>`;
-  const G = [['bea', '✍️', 'Les fiches de Béa', L.filter(r => r.bea)]].concat(LIV_CAT.map(([k, e, n]) => [k, e, n, L.filter(r => !r.bea && r.cat === k)]));
+  const C = LIV_CAT.map(([k, e, n]) => [k, e, n, L.filter(r => r.cat === k && (!r.bea || k === 'fete'))]), G = [C[0], ['bea', '✍️', 'Les fiches de Béa', L.filter(r => r.bea && r.cat !== 'fete')]].concat(C.slice(1));
   return G.filter(g => g[3].length || g[0] === 'bea').map(([k, e, n, B], i) => `<p class="lv-sh">${e} ${n} <small>${B.length ? `${B.length} · glisse ⇢` : ''}</small></p>
     <div class="lv-shelf">${B.length ? B.map(livBook).join('') + `<span class="lv-deco">${livDeco(i)}</span>` : `<div class="lv-wait">La place est prête pour les recettes papier de Béa. Touche <b>📷 Ajouter une fiche</b> pour photographier la première.</div>`}</div>`).join('');
 }
@@ -9053,7 +9094,7 @@ function livOpenHtml(all){
   const r = livCur(all); if (!r){ LIV.open = null; return ''; }
   const P = LIV.parts || r.parts, ing = livIng(r, P), cat = LIV_CAT.find(c => c[0] === r.cat) || LIV_CAT[0], col = LIV_COL[livHash(r.id) % LIV_COL.length];
   const pic = r.bea && r.ph ? `<button class="lv-ph" data-lv="zoom" style="--bc:${col}"><img id="lvImg" alt="Fiche papier de Béa"><small>la fiche de Béa · touche pour agrandir</small></button>`
-    : `<div class="lv-ph lv-noph" style="--bc:${col}"><span>${r.e}</span>${r.bea ? '<button data-lv="photo">📷 Ajouter la photo de la fiche</button>' : ''}</div>`;
+    : `<div class="lv-ph lv-noph" style="--bc:${col}"><span>${r.e}</span>${r.bea && !r.seed ? '<button data-lv="photo">📷 Ajouter la photo de la fiche</button>' : ''}</div>`;
   const todo = r.bea && !r.ing.length && !r.steps.length;
   return `<div class="lv-ov" data-lv="shut"><div class="lv-bk" data-lv="stay">
     <div class="lv-pg l">${pic}<div class="lv-ti">${esc(r.n)}</div>${r.note ? `<div class="lv-note">« ${esc(r.note)} »</div>` : r.app ? '<div class="lv-note">une recette de l’appli</div>' : ''}
@@ -9177,8 +9218,8 @@ async function livClick(e){
   else if (a === 'formx'){ LIV.form = null; livRender(); }
   else if (a === 'delf' && LIV.form && LIV.form.id){ if (!confirm(`Supprimer la fiche « ${LIV.form.n || 'recette'} » de la bibliothèque ?`)) return; await livDel(LIV.form.id); LIV.form = null; LIV.open = null; toast('🗑️ Fiche supprimée'); livRender(); }
 }
-function livShow(id){
-  const el = livEl(); LIV.cook = -1; LIV.form = null; LIV.plan = false; LIV.open = null;
+function livShow(id, f){
+  const el = livEl(); LIV.cook = -1; LIV.form = null; LIV.plan = false; LIV.open = null; if (f){ LIV.f = f; LIV.q = ''; }
   livRender(); el.classList.add('on'); document.body.classList.add('lv-on');
   window.addEventListener('devicemotion', livShake);
   livLoad().then(() => { if (el.classList.contains('on')){ if (id) livOpen(id); else livRender(); } });
@@ -9291,7 +9332,7 @@ function ecOpenRec(d, meal, rid){
   const mix = (() => { try{ return two && L.every(x => isMix(x.por)) ? L.map(x => `${esc(ecNom(x.p))} ≈ <b>${kc(plateG(x.por))} g</b>`).join(' · ') : ''; }catch(e){ return ''; } })();
   const el = $('#ecRec'); EC.rec = { d, meal, rid };
   el.innerHTML = `<button class="close" data-ec="recx">✕ Fermer</button>
-    <h2>${r.e} ${esc(r.n)}</h2>
+    <h2>${r.e} ${esc(r.n)}</h2>${r.type === 'fete' ? '<button class="ec-shopbtn" data-ec="livre" data-f="fete">📚 Toutes les recettes du réveillon, pas à pas ›</button>' : ''}
     <p class="meta">${DAY_NAMES[+d]} · ${lbl} · ⏱️ ${r.min} min · pour ${L.map(x => esc(ecNom(x.p))).join(' et ')} · ${L.map(x => `${esc(ecNom(x.p))} ${kc(x.por.m.k)} kcal`).join(' · ')}</p>
     <div class="ec-rec-g">
       <div class="box"><h4>🛒 Ingrédients <small style="font-weight:600;color:var(--muted)">· ⇄ pour remplacer un aliment</small></h4><table>${two ? `<thead><tr><th></th>${L.map(x => `<th>${esc(ecNom(x.p))}</th>`).join('')}<th>Total</th><th></th></tr></thead>` : ''}<tbody>${rows}</tbody></table>
@@ -9777,7 +9818,7 @@ document.addEventListener('click', e => {
   else if (a === 'recx') ecCloseRec();
   else if (a === 'avent') ecFoyerEdit(() => aventToggle(b.dataset.pid)).then(ecRender);
   else if (a === 'frigo') ecOpenFrigo();
-  else if (a === 'livre') livShow(b.dataset.id);
+  else if (a === 'livre'){ if (b.dataset.f) ecCloseRec(); livShow(b.dataset.id, b.dataset.f); }
   else if (a === 'frigock' || a === 'frigoclr' || a === 'frigogo') frigoAct(a, b, true);
   else if (a === 'voiceadd') voiceAdd(true);
   else if (a === 'swapf') ecOpenSwap(b.dataset.f);
