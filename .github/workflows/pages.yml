@@ -29,6 +29,7 @@ jobs:
       - run: npm install --no-save playwright@1.63.0
       - run: npx playwright install --with-deps chromium
       - run: node tests/smoke.cjs
+      - run: node tests/solo.cjs
 
   # Publication : seulement sur main, et seulement si les vérifications passent
   deploy:

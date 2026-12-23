@@ -6,13 +6,15 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && !k.startsWith('solo-')).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET') return;
   // l'appli Montée en véhicule (dossier pompiers/) a son propre service worker
   if (url.origin === location.origin && url.pathname.includes('/pompiers/')) return;
+  // l'appli « sport seul » (dossier solo/) aussi : sinon sa page remplacerait la copie hors ligne de celle-ci
+  if (url.origin === location.origin && url.pathname.includes('/solo/')) return;
   // vidéo anti-veille : Safari la lit par morceaux, on la laisse au réseau
   if (/\.(mp4|webm)$/.test(url.pathname)) return;
   // page : réseau d'abord (toujours la dernière version), sinon la copie gardée
