@@ -28,6 +28,8 @@
 ## Pièges déjà rencontrés
 - Noms de classes CSS déjà pris (`.lock`, `.duo`, `.ec-duo`…) : vérifier avec Grep avant d'en créer, et préfixer les nouvelles.
 - `weekDates(wk)` ignore son argument : utiliser `wkDates(wk)`.
+- Deux appareils ouverts en même temps : ne jamais écrire une fiche entière avec `DOC(id).set(...)`. Passer par `save()` ou `saveFoyer()`, qui relisent et fusionnent (`mergeDoc()`, `pushRemote()`, `pushFoyer()`). Une nouvelle liste où chacun ajoute des lignes doit être déclarée dans `MLISTS`.
+- Accueil : la séance et son bouton restent en haut ; toute nouvelle carte secondaire va dans le bloc replié « Ma semaine et nous deux » (`more` dans `viewSeance()`).
 - Foyer partagé : la version en ligne gagne toujours. `_off` et `foyerWaiting()` évitent d'afficher un menu fabriqué sur l'iPad avant le chargement.
 - Plusieurs variables sont des `const` (`DOC`, `notifOk`, `budgetCfg`…) : dans les tests, simuler `db` ou `Notification` plutôt que les réassigner.
 - Tests Playwright : cliquer via `evaluate`, bloquer les service workers si besoin, couper Firebase et les domaines externes avec `route`.
