@@ -9,6 +9,8 @@
 - Données : Firebase Firestore. `users/<profil>` (fiche de chaque profil), document foyer partagé (menus, échanges d'ingrédients, budget, Avent), `backups/` (copies hebdomadaires), `histarch/<profil>_<année>` (historique de plus de 12 mois).
 - En ligne : https://galianachristian-cpu.github.io/mon-app-sport/ (GitHub Pages, publié à chaque fusion dans `main`).
 
+- **`solo/`** : version « sport seul » pour une seule personne (sans nutrition, courses, budget, poids ni mode à deux), avec son propre compte et ses données à part (`solo/<compte>/…`). `solo/index.html` est **fabriqué** par `node tools/solo.cjs` à partir de `index.html` : ne jamais le modifier à la main. Accès : un compte Firebase + une fiche `soloAcces/<identifiant du compte>` (voir `firestore.rules`). Ne pas écrire de prénom dans ce dossier.
+
 ## S'orienter dans le code
 - **Carte complète : `docs/CARTE.md`** (sections avec leur ligne de début, sous-sections, noms des fonctions). La consulter avant de relire `index.html`, puis lire seulement la zone utile (Grep sur le nom de la fonction, puis Read avec offset).
 - Après une modification de `index.html`, lancer **`node tools/carte.cjs`** : les tests échouent si la carte n'est plus à jour.
@@ -20,8 +22,8 @@
 
 ## Façon de travailler (convenue avec l'utilisateur)
 1. Modifier `index.html`. Puis augmenter `APP_VERSION`, le cache dans `sw.js` (`mon-programme-vNNN`) et ajouter une entrée en tête de `NEWS` (texte en français pour l'utilisateur).
-2. `node tools/carte.cjs`.
-3. Tests : servir le dossier (`npx http-server -p 8099 -s`), puis `NODE_PATH=/opt/node22/lib/node_modules node tests/smoke.cjs`. Ajouter un test pour chaque nouvelle fonction importante.
+2. `node tools/carte.cjs`, puis `node tools/solo.cjs` (et le même numéro de version dans `solo/sw.js`).
+3. Tests : servir le dossier (`npx http-server -p 8099 -s`), puis `NODE_PATH=/opt/node22/lib/node_modules node tests/smoke.cjs` et `node tests/solo.cjs`. Ajouter un test pour chaque nouvelle fonction importante.
 4. Commit sur la branche de travail, PR, puis **fusion** : l'utilisateur a autorisé la fusion sans attendre sa validation quand tout est vérifié.
 5. Vérifier que la nouvelle `APP_VERSION` est bien en ligne, puis expliquer en français simple comment voir la nouveauté (fermer et rouvrir l'app ; sur l'iPad, « 🔄 Actualiser »).
 
