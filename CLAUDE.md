@@ -9,7 +9,7 @@
 - Données : Firebase Firestore. `users/<profil>` (fiche de chaque profil), document foyer partagé (menus, échanges d'ingrédients, budget, Avent), `backups/` (copies hebdomadaires), `histarch/<profil>_<année>` (historique de plus de 12 mois).
 - En ligne : https://galianachristian-cpu.github.io/mon-app-sport/ (GitHub Pages, publié à chaque fusion dans `main`).
 
-- **`solo/`** : version « sport seul » pour une seule personne (sans nutrition, courses, budget, poids ni mode à deux), avec son propre compte et ses données à part (`solo/<compte>/…`). `solo/index.html` est **fabriqué** par `node tools/solo.cjs` à partir de `index.html` : ne jamais le modifier à la main. Accès : un compte Firebase + une fiche `soloAcces/<identifiant du compte>` (voir `firestore.rules`). Ne pas écrire de prénom dans ce dossier.
+- **`solo/`** : version « sport seul » pour une seule personne (sans nutrition, courses, budget, poids ni mode à deux), avec son propre compte et ses données à part (`solo/<compte>/…`). `solo/index.html` est **fabriqué** par `node tools/solo.cjs` à partir de `index.html` : ne jamais le modifier à la main. Accès : un compte Firebase + une fiche `soloAcces/<adresse e-mail du compte>` (voir `firestore.rules`, dont la liste d'adresses en ligne est plus longue que celle du dépôt). Ne pas écrire de prénom dans ce dossier.
 
 ## S'orienter dans le code
 - **Carte complète : `docs/CARTE.md`** (sections avec leur ligne de début, sous-sections, noms des fonctions). La consulter avant de relire `index.html`, puis lire seulement la zone utile (Grep sur le nom de la fonction, puis Read avec offset).
