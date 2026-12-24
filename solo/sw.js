@@ -1,5 +1,5 @@
 /* Mon Sport (dossier solo/) : installation et usage hors ligne. Ses copies sont à part de celles de l'appli du foyer. */
-const CACHE = 'solo-v196';
+const CACHE = 'solo-v197';
 const CORE = ['./', './index.html', './manifest.webmanifest', '../vendor/firebase-app-compat-9.22.0.js', '../vendor/firebase-firestore-compat-9.22.0.js', '../vendor/firebase-auth-compat-9.22.0.js', '../icon-192-v2.png', '../icon-512-v2.png', '../apple-touch-icon-v2.png'];
 
 self.addEventListener('install', e => {
