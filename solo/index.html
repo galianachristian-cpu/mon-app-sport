@@ -9034,7 +9034,6 @@ function afficherConnexion(suite){
     <input type="email" id="cnxEmail" placeholder="Adresse email" autocomplete="username" required>
     <input type="password" id="cnxMdp" placeholder="Mot de passe" autocomplete="current-password" required>
     <button type="submit" class="cnx-btn">Se connecter</button>
-    <button type="button" class="cnx-lien" id="cnxCreer">Première fois ? Créer mon compte</button>
     <button type="button" class="cnx-lien" id="cnxOubli">Mot de passe oublié ?</button>
     <button type="button" class="cnx-lien cnx-local" id="cnxLocal">Continuer sans connexion (données du téléphone)</button>
     <p class="cnx-err" id="cnxErr"></p></form>`;
@@ -9050,15 +9049,6 @@ function afficherConnexion(suite){
       const c = e && e.code || '';
       err(/api-key/.test(c) ? 'Connexion impossible pour l’instant (réglage Firebase de l’appli). Utilise « Continuer sans connexion ».' : /operation-not-allowed/.test(c) ? 'La connexion par email n’est pas encore activée dans Firebase.' : /network/.test(c) ? 'Pas de réseau : réessaie quand tu es connecté.' : /too-many/.test(c) ? 'Trop d’essais : patiente quelques minutes.' : 'Email ou mot de passe incorrect.');
     }finally{ b.disabled = false; b.textContent = 'Se connecter'; }
-  };
-  document.getElementById('cnxCreer').onclick = async ev => {
-    const b = ev.currentTarget, m = document.getElementById('cnxEmail').value.trim(), w = document.getElementById('cnxMdp').value;
-    if (!m || w.length < 8){ err('Écris ton adresse email et choisis un mot de passe d’au moins 8 caractères, puis touche encore « Créer mon compte ».'); return; }
-    b.disabled = true; err('Création du compte…');
-    try{ await auth.createUserWithEmailAndPassword(m, w); cacherConnexion(); suite(); setTimeout(() => toast('✅ Compte créé'), 800); }
-    catch(e){ const c = e && e.code || '';
-      err(/already-in-use/.test(c) ? 'Ce compte existe déjà : touche « Se connecter ».' : /invalid-email/.test(c) ? 'Cette adresse email n’est pas valable.' : /weak|password/.test(c) ? 'Mot de passe trop simple : choisis-en un plus long.' : /network/.test(c) ? 'Pas de réseau : réessaie quand tu es connecté.' : 'Création impossible pour l’instant. Utilise « Continuer sans connexion ».'); }
-    finally{ b.disabled = false; }
   };
   document.getElementById('cnxLocal').onclick = () => { cacherConnexion(); suite(); setTimeout(() => toast('📱 Données de cet appareil seulement · touche « Se connecter » en haut pour retrouver tes séances'), 800); };
   document.getElementById('cnxOubli').onclick = async () => {
