@@ -46,18 +46,7 @@ function build(){
   off('defiLine', "''");
   s = s.replace(/Ma semaine et nous deux/g, 'Ma semaine en détail');
 
-  // chacun crée son compte et choisit son mot de passe lui-même
-  sub('bouton créer un compte', '<button type="button" class="cnx-lien" id="cnxOubli">', '<button type="button" class="cnx-lien" id="cnxCreer">Première fois ? Créer mon compte</button>\n    <button type="button" class="cnx-lien" id="cnxOubli">');
-  sub('créer un compte', "  document.getElementById('cnxLocal').onclick = () =>", `  document.getElementById('cnxCreer').onclick = async ev => {
-    const b = ev.currentTarget, m = document.getElementById('cnxEmail').value.trim(), w = document.getElementById('cnxMdp').value;
-    if (!m || w.length < 8){ err('Écris ton adresse email et choisis un mot de passe d’au moins 8 caractères, puis touche encore « Créer mon compte ».'); return; }
-    b.disabled = true; err('Création du compte…');
-    try{ await auth.createUserWithEmailAndPassword(m, w); cacherConnexion(); suite(); setTimeout(() => toast('✅ Compte créé'), 800); }
-    catch(e){ const c = e && e.code || '';
-      err(/already-in-use/.test(c) ? 'Ce compte existe déjà : touche « Se connecter ».' : /invalid-email/.test(c) ? 'Cette adresse email n’est pas valable.' : /weak|password/.test(c) ? 'Mot de passe trop simple : choisis-en un plus long.' : /network/.test(c) ? 'Pas de réseau : réessaie quand tu es connecté.' : 'Création impossible pour l’instant. Utilise « Continuer sans connexion ».'); }
-    finally{ b.disabled = false; }
-  };
-  document.getElementById('cnxLocal').onclick = () =>`);
+  // l'inscription est fermée dans Firebase : le compte est créé par l'administrateur, le mot de passe se change avec « Mot de passe oublié ? »
   sub('texte connexion', 'Connecte-toi pour retrouver tes séances. Tes données ne sont plus lisibles sans ce compte.', 'Connecte-toi pour retrouver tes séances sur tous tes appareils.');
 
   /* ---------- pas de nutrition, de courses, de budget, de poids ni de calories ---------- */
