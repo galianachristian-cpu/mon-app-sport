@@ -14,6 +14,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || url.origin !== location.origin || /\.(mp4|webm)$/.test(url.pathname)) return;
   const keep = (key, r) => { if (r.ok){ const c = r.clone(); caches.open(CACHE).then(x => x.put(key, c)); } return r; };
   // page : réseau d'abord (toujours la dernière version), sinon la copie gardée
+  if (/\/tuto(\.html|\/)/.test(url.pathname)) return; // le tuto ne doit jamais prendre la place de l'appli dans la copie hors ligne
   if (req.mode === 'navigate'){ e.respondWith(fetch(req).then(r => keep('./index.html', r)).catch(() => caches.open(CACHE).then(c => c.match('./index.html')))); return; }
   // fichiers du site : copie gardée, mise à jour en arrière-plan
   e.respondWith(caches.open(CACHE).then(c => c.match(req)).then(hit => { const net = fetch(req).then(r => keep(req, r)).catch(() => hit); return hit || net; }));
