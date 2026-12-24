@@ -1,6 +1,8 @@
 rules_version = '2';
 // Règles de la base Firestore de « Mon Programme ».
 // À coller dans la console Firebase : Firestore Database → Règles → Publier.
+// ATTENTION : la version en ligne autorise aussi d'autres adresses du foyer, absentes d'ici (dépôt public).
+// Avant de publier, reprendre la liste d'adresses de la console, sinon ces comptes perdent leur accès.
 // Le compte ci-dessous peut tout lire et écrire (profils Moi et Béa, foyer, sauvegardes).
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -9,10 +11,10 @@ service cloud.firestore {
         && request.auth.token.email in ['galiana.christian@gmail.com'];
     }
     // Appli « sport seul » (dossier solo/) : chaque compte n'ouvre que son propre espace, rien du foyer.
-    // Il faut aussi une fiche soloAcces/<identifiant du compte>, que seul le compte ci-dessus peut créer.
+    // Il faut aussi une fiche soloAcces/<adresse e-mail du compte, en minuscules>, que seul un compte ci-dessus peut créer.
     match /solo/{uid}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid
-        && exists(/databases/$(database)/documents/soloAcces/$(uid));
+        && exists(/databases/$(database)/documents/soloAcces/$(request.auth.token.email));
     }
   }
 }

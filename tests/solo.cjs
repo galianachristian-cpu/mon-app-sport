@@ -26,6 +26,11 @@ const BAD = /[^\n]*(kcal|calorie|repas\b|nutrition|liste de courses|budget|béa\
   // réglages de l'appli du foyer déjà présents sur le même appareil
   await p.addInitScript(() => { if (!localStorage.getItem('mp_profile')){ localStorage.setItem('mp_profile', 'bea'); localStorage.setItem('mp_backup_user1', '{"data":{},"hist":[{"d":"2026-01-01","n":"SECRET"}]}'); } });
   await p.goto(`http://localhost:${server.address().port}/solo/`); await p.waitForTimeout(1200);
+  check('créer son compte : mot de passe court refusé, compte déjà existant signalé', await p.evaluate(async () => {
+    const calls = [], old = auth.createUserWithEmailAndPassword; auth.createUserWithEmailAndPassword = async (m, w) => { calls.push([m, w.length]); throw { code: 'auth/email-already-in-use' }; };
+    const go1 = async w => { document.getElementById('cnxEmail').value = 'test@example.com'; document.getElementById('cnxMdp').value = w; document.getElementById('cnxCreer').click(); await new Promise(r => setTimeout(r, 50)); return document.getElementById('cnxErr').textContent; };
+    const a = await go1('court'), n0 = calls.length, b = await go1('assez-long-1'); auth.createUserWithEmailAndPassword = old;
+    return /8 caractères/.test(a) && n0 === 0 && calls.length === 1 && calls[0][0] === 'test@example.com' && /existe déjà/.test(b); }));
   const before = await p.evaluate(() => { document.getElementById('cnxLocal').click(); return JSON.stringify(Object.entries(localStorage).filter(([k]) => k.startsWith('mp_')).sort()); });
   await p.waitForFunction(() => !loading, null, { timeout: 30000 });
   check('un seul profil, connexion à part', await p.evaluate(() => PROFILES.length === 1 && PROFILES[0].id === 'solo' && profile.id === 'solo' && firebase.apps.length === 1 && firebase.apps[0].name === 'solo'));
