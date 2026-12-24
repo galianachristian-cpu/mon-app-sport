@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0f19">
+<title>Mon Sport : le tuto</title>
+<link rel="icon" href="../icon-192-v2.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0f19;--card:#141b2d;--line:#24304a;--text:#eef2f8;--muted:#a3b0c6;--a1:#34d399;--a2:#22d3ee;--grad:linear-gradient(135deg,var(--a1),var(--a2))}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:radial-gradient(900px 600px at 85% -10%,rgba(34,211,238,.16),transparent 60%),radial-gradient(800px 500px at -10% 110%,rgba(52,211,153,.13),transparent 60%),var(--bg);color:var(--text);font-family:Outfit,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;display:grid;place-items:center;overflow:hidden}
+button,a{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--a2);outline-offset:3px}
+/* l'écran : tout le téléphone, ou un téléphone dessiné sur ordinateur */
+#tel{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;background:var(--bg)}
+@media (min-width:600px){#tel{width:min(390px,calc((100vh - 60px)*.4621));height:auto;aspect-ratio:390/844;border-radius:44px;box-shadow:0 0 0 10px #05070d,0 0 0 11px #2b3754,0 40px 90px rgba(0,0,0,.6)}}
+.vue{position:absolute;inset:0}
+/* barre de progression */
+#haut{position:absolute;z-index:6;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 14px 22px;display:flex;gap:4px;background:linear-gradient(rgba(5,8,15,.88),transparent);pointer-events:none}
+#haut i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden}
+#haut i::after{content:'';display:block;height:100%;width:0;background:var(--grad);transition:width .4s}
+#haut i.ok::after{width:100%}
+/* vraie image de l'appli, qui glisse pour montrer le bon endroit */
+#scene{position:absolute;left:0;top:0;width:100%;aspect-ratio:390/844;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#scene img{position:absolute;inset:0;width:100%;height:100%;display:block;animation:fondu .35s}
+@keyframes fondu{from{opacity:0}}
+#cible{position:absolute;z-index:2;padding:0;border:0;background:none;border-radius:18px;cursor:pointer;box-shadow:0 0 0 3px var(--a1),0 0 0 2000px rgba(4,7,14,.52);transition:left .35s,top .35s,width .35s,height .35s}
+#cible::before{content:'';position:absolute;inset:-3px;border-radius:inherit;border:3px solid var(--a2);animation:onde 1.5s ease-out infinite}
+#cible::after{content:'👆';position:absolute;right:8%;bottom:-24px;font-size:32px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));animation:doigt 1.1s ease-in-out infinite alternate;pointer-events:none}
+@keyframes onde{to{inset:-20px;border-radius:30px;opacity:0}}
+@keyframes doigt{to{transform:translateY(-9px)}}
+#cible.non{animation:non .4s}
+@keyframes non{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+/* la bulle qui explique */
+#bulle{position:absolute;z-index:5;left:12px;right:12px;background:rgba(20,27,45,.97);border:1px solid #33415f;border-radius:22px;padding:15px 16px 12px;box-shadow:0 18px 50px rgba(0,0,0,.6);animation:monte .4s cubic-bezier(.2,.9,.3,1.2)}
+#bulle.bas{bottom:calc(12px + env(safe-area-inset-bottom))}
+#bulle.haut{top:calc(28px + env(safe-area-inset-top))}
+@keyframes monte{from{opacity:0;transform:translateY(16px)}}
+#bulle h2{font-size:19px;font-weight:800;line-height:1.2;text-wrap:balance}
+#bulle p{margin-top:5px;font-size:15px;line-height:1.42;color:#d4dcea}
+#bulle p b{color:#fff}
+#bulle .pied{display:flex;align-items:center;gap:8px;margin-top:8px}
+#bulle .faire{flex:1;font-weight:700;font-size:14px;color:var(--a1)}
+.lien{background:none;border:0;padding:8px 6px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}
+/* début et fin */
+.page{overflow:auto;display:flex;flex-direction:column;padding:calc(34px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));background:radial-gradient(420px 380px at 50% 0,rgba(34,211,238,.2),transparent 70%),var(--bg);z-index:8}
+.page>*{flex:none}
+.page h1{font-size:33px;font-weight:900;line-height:1.08;letter-spacing:-.6px;text-wrap:balance}
+.page .sous{margin-top:10px;font-size:17px;line-height:1.45;color:#c7d1e2}
+#debut{text-align:center;justify-content:center;align-items:center}
+#debut img{width:112px;border-radius:28px;margin-bottom:24px;box-shadow:0 16px 50px rgba(255,120,40,.35);animation:flotte 3s ease-in-out infinite alternate}
+@keyframes flotte{to{transform:translateY(-10px)}}
+.gros{display:block;width:100%;border:0;border-radius:18px;padding:17px;font-size:18px;font-weight:800;text-align:center;text-decoration:none;color:#06121a;background:var(--grad);box-shadow:0 12px 34px rgba(34,211,238,.28);cursor:pointer}
+.gros:active{transform:scale(.98)}
+#debut .gros{margin-top:30px}
+#fin{text-align:left}
+.choix{display:flex;gap:6px;margin:18px 0 6px;padding:5px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.choix button{flex:1;border:0;background:none;border-radius:12px;padding:11px;font-weight:700;font-size:15px;color:var(--muted);cursor:pointer}
+.choix button[aria-pressed=true]{background:var(--grad);color:#06121a}
+#fin ol{list-style:none;padding:0;counter-reset:n;margin:8px 0 18px}
+#fin li{counter-increment:n;display:flex;gap:12px;padding:11px 0;font-size:16px;line-height:1.4;border-bottom:1px solid var(--line)}
+#fin li:last-child{border:0}
+#fin li::before{content:counter(n);flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--a1);border:2px solid var(--a1)}
+#fin .bis{display:block;margin:10px auto 0}
+.conf{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;z-index:9;pointer-events:none;animation:tombe var(--t) linear forwards}
+@keyframes tombe{to{transform:translate(var(--x),105vh) rotate(720deg);opacity:.2}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="tel">
+  <section id="debut" class="vue page">
+    <img src="../icon-512-v2.png" alt="" width="112" height="112">
+    <h1>Ton appli de sport, prise en main</h1>
+    <p class="sous">Tu touches les boutons, comme en vrai. Deux minutes et tu sais tout faire.</p>
+    <button class="gros" id="go">C’est parti</button>
+    <a class="lien" href="./" style="margin-top:12px">Aller direct à l’appli</a>
+  </section>
+
+  <section id="pas" class="vue" hidden>
+    <div id="scene"><img id="ecran" alt=""><button id="cible"></button></div>
+    <div id="haut" aria-hidden="true"></div>
+    <div id="bulle" aria-live="polite">
+      <h2 id="titre"></h2><p id="texte"></p>
+      <div class="pied"><span class="faire" id="faire"></span><button class="lien" id="retour">Retour</button><button class="lien" id="passer">Passer</button></div>
+    </div>
+  </section>
+
+  <section id="fin" class="vue page" hidden>
+    <h1>Bien joué, tu sais t’en servir 💪</h1>
+    <p class="sous">Il reste à poser l’appli sur ton téléphone :</p>
+    <div class="choix" role="group" aria-label="Ton téléphone"><button data-os="ios">iPhone</button><button data-os="android">Android</button></div>
+    <ol id="ios">
+      <li><span>Ouvre l’appli <b>dans Safari</b> avec le bouton plus bas.</span></li>
+      <li><span>Touche <b>Partager</b> (le carré avec une flèche), puis <b>« Sur l’écran d’accueil »</b>.</span></li>
+      <li><span>Ouvre-la avec sa nouvelle icône et <b>connecte-toi</b> à ce moment-là.</span></li>
+    </ol>
+    <ol id="android">
+      <li><span>Ouvre l’appli <b>dans Chrome</b> avec le bouton plus bas.</span></li>
+      <li><span>Touche les <b>trois points</b> en haut, puis <b>« Ajouter à l’écran d’accueil »</b>.</span></li>
+      <li><span>Ouvre-la avec sa nouvelle icône et <b>connecte-toi</b>.</span></li>
+    </ol>
+    <a class="gros" href="./">Ouvrir mon appli</a>
+    <button class="lien bis" id="revoir">Revoir le tuto</button>
+  </section>
+</main>
+<script>
+/* i : image dans tuto/ ; z : zone à toucher (x, y, largeur, hauteur) sur un écran de 390 × 844 */
+const PAS = [
+  { i:'connexion', z:[20,516,350,48], t:'Connecte-toi', p:'Ton adresse e-mail et le mot de passe provisoire qu’on t’a donné. Pour mettre le tien : <b>« Mot de passe oublié ? »</b>, juste en dessous.', f:'Touche « Se connecter »' },
+  { i:'vide', z:[91,539,209,41], t:'Au début, c’est vide', p:'Normal : l’appli attend de savoir ce que tu veux faire.', f:'Touche « Créer mon programme »' },
+  { i:'coach', z:[19,223,352,38], t:'Choisis tes jours', p:'Les jours en vert sont tes jours de sport. Règle aussi la <b>durée</b>, ton <b>niveau</b> et le <b>matériel</b> que tu as.', f:'Touche les jours' },
+  { i:'coach2', z:[249,803,122,41], t:'Ta semaine est prête', p:'Tu vois tout le programme avant de dire oui. Tu pourras le changer quand tu veux.', f:'Touche « Appliquer »' },
+  { i:'seance', z:[16,458,358,78], t:'Ta séance du jour', p:'Chaque jour prévu, tu ouvres l’appli et elle est là, avec les exercices et la durée.', f:'Touche « Commencer la séance »' },
+  { i:'forme', z:[166,781,205,41], t:'Dis comment tu te sens', p:'Sommeil, énergie, courbatures. Si tu es crevé, la séance s’allège.', f:'Touche « Valider et commencer »' },
+  { i:'chauffe', z:[163,743,208,41], t:'Échauffe-toi', p:'Cinq minutes guidées, et ça évite de se blesser. Pas de rameur ? Marche sur place à bon rythme.', f:'Touche « Lancer l’échauffement »' },
+  { i:'exo', z:[244,582,54,64], t:'Fais le mouvement', p:'Le dessin te montre le geste, en rouge le muscle qui bosse. Tu as fait 13 répétitions au lieu de 12 ? Corrige.', f:'Touche le +' },
+  { i:'exo13', z:[18,711,354,70], t:'Série terminée ?', p:'13, c’est noté. Tu valides et le repos démarre tout seul.', f:'Touche « Série faite »' },
+  { i:'repos', z:[139,713,113,57], t:'Souffle un peu', p:'Le chrono tourne et l’appli te prévient à la fin. Dis si c’était <b>facile</b> ou <b>dur</b> : elle s’en sert pour la suite.', f:'Touche « Juste »' },
+  { i:'fini', z:[195,778,90,66], t:'4 sur 4, bravo !', p:'Séance bouclée, tout est enregistré. Regarde ce que ça donne au bout de trois semaines.', f:'Touche « Progrès »' },
+  { i:'progres', z:[198,562,83,32], t:'Tes progrès', p:'Tes jours de sport, tes records battus, tes badges. Tout se remplit au fil des séances.', f:'Touche « Perfs »' },
+  { i:'perfs', z:[29,578,332,138], t:'Garde le rythme', p:'Une case verte, c’est un jour de sport. Le but : trois par semaine, sans trou.', f:'Touche les cases vertes' }
+];
+const $ = s => document.querySelector(s), W = 390, H = 844;
+let n = 0;
+PAS.forEach(() => $('#haut').appendChild(document.createElement('i')));
+function place(){
+  const P = PAS[n], tel = $('#tel'), k = tel.clientWidth / W, vh = tel.clientHeight, hi = H * k, [x, y, w, h] = P.z;
+  const c = $('#cible').style; c.left = (x - 5) * k + 'px'; c.top = (y - 5) * k + 'px'; c.width = (w + 10) * k + 'px'; c.height = Math.min(h + 10, H - y + 2) * k + 'px';
+  // la bulle va du côté où il y a le plus de place ; l'image glisse pour que la zone reste visible
+  const b = $('#bulle'), bh = b.offsetHeight + 40, max = Math.max(0, hi - vh);
+  const enHaut = (y + h / 2) * k > hi * .5 || h > 300;
+  b.className = enHaut ? 'haut' : 'bas';
+  let d = enHaut ? Math.min(max, Math.max(0, (y + h + 12) * k - vh)) : Math.max(0, Math.min(max, y * k - 60));
+  if (enHaut && y * k - d < bh && h < 300) d = y * k - bh;
+  if (!enHaut && (y + h) * k - d > vh - bh) d = (y + h) * k - (vh - bh);
+  $('#scene').style.transform = `translateY(${-d}px)`;
+}
+function montre(){
+  const P = PAS[n], img = $('#ecran'), neuf = img.cloneNode();
+  neuf.src = 'tuto/' + P.i + '.webp'; neuf.alt = 'Écran de l’appli : ' + P.t; img.replaceWith(neuf);
+  $('#titre').textContent = P.t; $('#texte').innerHTML = P.p; $('#faire').textContent = P.f; $('#cible').setAttribute('aria-label', P.f);
+  $('#haut').querySelectorAll('i').forEach((e, j) => e.classList.toggle('ok', j <= n));
+  const b = $('#bulle'); b.style.animation = 'none'; b.offsetWidth; b.style.animation = '';
+  place(); if (PAS[n + 1]) new Image().src = 'tuto/' + PAS[n + 1].i + '.webp';
+}
+function vue(id){ ['debut', 'pas', 'fin'].forEach(v => { $('#' + v).hidden = v !== id; }); }
+function lance(){ n = 0; vue('pas'); montre(); }
+function suite(){ if (n < PAS.length - 1){ n++; montre(); } else fini(); }
+function fini(){
+  vue('fin'); if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  for (let i = 0; i < 46; i++){ const c = document.createElement('span'); c.className = 'conf'; c.style.cssText = `left:${Math.random() * 100}%;background:${['#34d399', '#22d3ee', '#fbbf24', '#f472b6'][i % 4]};--x:${Math.random() * 120 - 60}px;--t:${1.8 + Math.random() * 1.8}s;animation-delay:${Math.random() * .5}s`; $('#tel').appendChild(c); setTimeout(() => c.remove(), 4500); }
+}
+function os(v){ ['ios', 'android'].forEach(o => { $('#' + o).hidden = o !== v; $(`[data-os=${o}]`).setAttribute('aria-pressed', o === v); }); }
+$('#go').onclick = lance; $('#revoir').onclick = lance; $('#passer').onclick = fini;
+$('#retour').onclick = () => { if (n){ n--; montre(); } else vue('debut'); };
+$('#cible').onclick = e => { e.stopPropagation(); if (navigator.vibrate) navigator.vibrate(12); suite(); };
+// touché à côté : on montre où c'est
+$('#scene').onclick = () => { const c = $('#cible'); c.classList.remove('non'); c.offsetWidth; c.classList.add('non'); };
+document.querySelectorAll('[data-os]').forEach(b => { b.onclick = () => os(b.dataset.os); });
+addEventListener('resize', () => { if (!$('#pas').hidden) place(); });
+os(/android/i.test(navigator.userAgent) ? 'android' : 'ios');
+</script>
+</body>
+</html>

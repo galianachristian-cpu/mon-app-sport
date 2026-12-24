@@ -47,6 +47,7 @@ function build(){
   s = s.replace(/Ma semaine et nous deux/g, 'Ma semaine en détail');
 
   // l'inscription est fermée dans Firebase : le compte est créé par l'administrateur, le mot de passe se change avec « Mot de passe oublié ? »
+  sub('lien tuto', '<button type="button" class="cnx-lien" id="cnxOubli">', '<a class="cnx-lien" id="cnxTuto" href="tuto.html">Première fois ? Voir le tuto</a>\n    <button type="button" class="cnx-lien" id="cnxOubli">');
   sub('texte connexion', 'Connecte-toi pour retrouver tes séances. Tes données ne sont plus lisibles sans ce compte.', 'Connecte-toi pour retrouver tes séances sur tous tes appareils.');
 
   /* ---------- pas de nutrition, de courses, de budget, de poids ni de calories ---------- */

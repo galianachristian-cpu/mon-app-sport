@@ -27,6 +27,15 @@ const BAD = /[^\n]*(kcal|calorie|repas\b|nutrition|liste de courses|budget|béa\
   await p.addInitScript(() => { if (!localStorage.getItem('mp_profile')){ localStorage.setItem('mp_profile', 'bea'); localStorage.setItem('mp_backup_user1', '{"data":{},"hist":[{"d":"2026-01-01","n":"SECRET"}]}'); } });
   await p.goto(`http://localhost:${server.address().port}/solo/`); await p.waitForTimeout(1200);
   check('connexion : pas de création de compte (inscription fermée), mot de passe oublié présent', await p.evaluate(() => !document.getElementById('cnxCreer') && !!document.getElementById('cnxOubli') && !/Créer mon compte/.test(document.body.innerText)));
+  { // le tuto : chaque étape avance en touchant la zone montrée, jusqu'au bouton de l'appli
+    const q = await ctx.newPage(); q.on('pageerror', e => errs.push(e.message)); await q.route(/gstatic|googleapis/, r => r.abort());
+    await q.goto(`http://localhost:${server.address().port}/solo/tuto.html`);
+    const r = await q.evaluate(async () => { document.querySelector('#go').click(); const bad = []; for (let i = 0; i < PAS.length; i++){ const im = document.querySelector('#ecran'); await im.decode().catch(() => bad.push(PAS[i].i)); document.querySelector('#cible').click(); }
+      return { bad, fin: !document.querySelector('#fin').hidden, lien: document.querySelector('#fin a.gros').getAttribute('href') }; });
+    check('tuto : toutes les étapes s’enchaînent et mènent à l’appli', !r.bad.length && r.fin && r.lien === './', r.bad.join(', '));
+    check('tuto : proposé sur l’écran de connexion, jamais gardé à la place de l’appli', await p.evaluate(() => document.querySelector('#cnxTuto').getAttribute('href') === 'tuto.html') && fs.readFileSync(path.join(ROOT, 'solo/sw.js'), 'utf8').includes('/\\/tuto('));
+    await q.close();
+  }
   const before = await p.evaluate(() => { document.getElementById('cnxLocal').click(); return JSON.stringify(Object.entries(localStorage).filter(([k]) => k.startsWith('mp_')).sort()); });
   await p.waitForFunction(() => !loading, null, { timeout: 30000 });
   check('un seul profil, connexion à part', await p.evaluate(() => PROFILES.length === 1 && PROFILES[0].id === 'solo' && profile.id === 'solo' && firebase.apps.length === 1 && firebase.apps[0].name === 'solo'));
