@@ -457,7 +457,7 @@ const check = (name, ok, detail) => { n++; if (ok) console.log('  ok  ' + name);
     try{ const b = ecRunSlot(), A = ecAlerts(); return b && b.h === 15 && A.some(x => /Orages/.test(x)) && A.some(x => /Rafales/.test(x)) && A.some(x => /Gel/.test(x)) && A.some(x => /Fortes pluies/.test(x)) && /Alerte météo/.test(ecAlertHtml()); }
     finally { Date.prototype.getHours = H; Date.prototype.getMinutes = M; EC.meteo = null; } }));
   check('rappel du soir, bouton lancer, pesée, menu de demain : aucun plantage', await e3.p.evaluate(() => { ecRender(); return !!$('#ecran [data-ec="guide"]') && !!$('#ecran [data-ec="weigh"]'); }));
-  check('bouton Porte de garage : ouvre Home Assistant, sans clé d’accès', await e3.p.evaluate(() => { ecRender(); const a = $('#ecran a.ec-porte'); return !!a && a.getAttribute('href') === 'homeassistant://navigate/ecran-maison/accueil'; }));
+  check('bouton Home Assistant : bon nom, ouvre la page Maison, sans clé d’accès', await e3.p.evaluate(() => { ecRender(); const a = $('#ecran a.ec-porte'); return !!a && a.textContent.trim() === '🏠 Home Assistant' && a.getAttribute('href') === 'homeassistant://navigate/ecran-maison/accueil'; }));
   check('petits mots : envoyé du téléphone, affiché sur l’iPad, lu avec un cœur, base en ligne à jour', await e3.p.evaluate(async () => {
     const D = {}, w = () => new Promise(r => setTimeout(r, 60)), db0 = db, au0 = auth;
     const fake = { collection: () => ({ get: async () => ({ docs: Object.keys(D).map(id => ({ id, data: () => Object.assign({}, D[id]) })) }), doc: id => ({ set: async o => { D[id] = o; }, update: async o => { if (!D[id]) throw { code: 'not-found' }; Object.assign(D[id], o); }, delete: async () => { delete D[id]; } }) }) };
