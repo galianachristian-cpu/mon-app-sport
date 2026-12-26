@@ -2374,6 +2374,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [198, [['🏠', 'Bouton « Home Assistant » sur l’iPad', 'le bouton « 🚪 Porte de garage » en haut de l’écran s’appelle maintenant « 🏠 Home Assistant », puisqu’il ouvre toute la page Maison et plus seulement le garage']]],
   [197, [['🏠', 'La page « Maison » sur l’iPad', 'le bouton « 🚪 Porte de garage » ouvre maintenant la nouvelle page Maison de Home Assistant : le garage et sa caméra, la météo et la liste de courses au même endroit']]],
   [196, [['🔄', 'Le téléphone et l’iPad ne s’effacent plus', 'si tu coches une séance ou ajoutes un article sur l’iPad pendant que l’appli est ouverte sur ton téléphone, les deux sont gardés. Le téléphone se remet aussi à jour quand tu reviens sur l’appli'], ['▶️', 'La séance d’abord', 'le bouton pour commencer est en haut de l’accueil. Les chiffres, les muscles et les défis sont rangés dessous, dans « Ma semaine et nous deux » : touche pour déplier'], ['🔍', 'Plus facile à lire', 'les plus petits textes sont agrandis, et tu peux zoomer avec deux doigts']]],
   [195, [['💌', 'Petits mots sur l’iPad', 'sur ton téléphone, écran Séance → « Laisser un petit mot » : il s’affiche en grand sur l’iPad de la cuisine, en une minute environ. L’autre touche « ✓ Lu » ou ❤️, et tu vois sur ton téléphone que c’est lu']]],
@@ -9138,7 +9139,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 197;
+const APP_VERSION = 198;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
@@ -10127,7 +10128,7 @@ function ecDeco(){
   el.innerHTML = `<div class="ec-guirl">${'<i></i>'.repeat(26)}</div><div class="ec-snow">${F}</div>`;
   document.body.appendChild(el);
 }
-// ouvre l'application Home Assistant (installée sur l'iPad) sur la page de la porte de garage ; aucun accès n'est gardé ici
+// ouvre l'application Home Assistant (installée sur l'iPad) sur la page Maison (garage, caméra, météo, courses) ; aucun accès n'est gardé ici
 const GARAGE_LIEN = 'homeassistant://navigate/ecran-maison/accueil';
 function ecRender(){
   try{ ecLoupe($('#ecran')); }catch(e){}
@@ -10142,7 +10143,7 @@ function ecRender(){
   const sc = el.scrollTop;
   el.innerHTML = `<div class="ec-night" data-ec="wake"><b>${hh}</b><p>${n.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>${tmr ? `<p style="font-size:16px">${tmr}</p>` : ''}${fete ? `<p class="ec-fete">${fete}</p>` : ''}${motLive().length ? '<p style="font-size:18px">💌 Un petit mot t’attend</p>' : ''}${(() => { let L = []; try{ L = ecThaw(); }catch(e){} return L.length ? `<p style="font-size:15px;color:#4b6a80">🧊 Pense à sortir du congélateur : ${L.map(x => esc(FOODS[x.f].n.toLowerCase())).join(', ')}</p>` : ''; })()}<small>Touchez l’écran pour l’allumer</small></div>
   <div class="ec-day-v">
-    <div class="ec-top"><div><div class="ec-clock">${hh}</div><div class="ec-date">${n.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</div><div class="ec-hello">${hello} ${esc(names)} ${fete ? '🎄' : '👋'}</div>${fete ? `<div class="ec-fete">${fete}</div>` : ''}<a class="ec-porte" href="${GARAGE_LIEN}">🚪 Porte de garage</a> ${livEcBtn(1)}</div>${ecMeteoHtml()}</div>
+    <div class="ec-top"><div><div class="ec-clock">${hh}</div><div class="ec-date">${n.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</div><div class="ec-hello">${hello} ${esc(names)} ${fete ? '🎄' : '👋'}</div>${fete ? `<div class="ec-fete">${fete}</div>` : ''}<a class="ec-porte" href="${GARAGE_LIEN}">🏠 Home Assistant</a> ${livEcBtn(1)}</div>${ecMeteoHtml()}</div>
     ${motEcHtml()}
     ${ecNoelHtml(n)}
     ${aventHtml(true)}
