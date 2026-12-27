@@ -58,6 +58,10 @@
       }
     });
     // « une personne par semaine » : le suivant dans l'ordre de la famille ; ses jours d'absence vont à quelqu'un d'autre
+    // … sauf celui qui a déjà son compte avec ce que lui seul peut faire (le linge, par exemple) : il passe son tour
+    const seul = {}, partDe = m => m.part == null ? 100 : m.part;
+    une.forEach(([t]) => { const L = t.qui && t.qui !== 'auto' ? cfg.membres.filter(m => m.id === t.qui) : t.qui === 'libre' ? [] : gens(t).filter(m => niveau(m, t.comp) > 0); if (L.length === 1) seul[L[0].id] = (seul[L[0].id] || 0) + t.min; });
+    const charge = (m, t) => seul[m.id] && seul[m.id] + une.filter(u => u[0] === t).length * t.min > une.reduce((s, u) => s + u[0].min, 0) * partDe(m) / cfg.membres.reduce((s, x) => s + partDe(x), 0) + 15;
     const tenant = t => {
       const membres = gens(t), cette = histo.find(p => p.tache === t.id && p.membre && p.jour >= lundi && p.jour <= fin), dates = une.filter(u => u[0] === t).map(u => u[1][0]), n = membres.length;
       if (cette && membres.some(m => m.id === cette.membre)) return cette.membre;
@@ -66,7 +70,7 @@
       const dernier = Object.keys(nb).sort((a, b) => nb[b] - nb[a])[0], i = membres.findIndex(m => m.id === dernier);
       const rang = i >= 0 ? i + 1 : hasard ? G.Math.floor(G.Math.random() * n) : 0, tour = membres.map((_, k) => membres[(rang + k) % n]).filter(m => niveau(m, t.comp) > 0);
       const jrs = m => dates.filter(j => present(m, j)).length;
-      return (tour.find(m => jrs(m) > dates.length / 2) || tour.find(jrs) || {}).id;
+      return (tour.find(m => jrs(m) > dates.length / 2 && !charge(m, t)) || tour.find(m => jrs(m) > dates.length / 2) || tour.find(jrs) || {}).id;
     };
     const semaine = {}; dues.filter(t => t.qui === 'semaine').forEach(t => { semaine[t.id] = tenant(t); });
     for (let i = une.length - 1; i >= 0; i--) { const [t, d] = une[i], m = cfg.membres.find(x => x.id === semaine[t.id]), j = m && d.find(x => present(m, x)); if (j) { compter(m.id, t, j); out.push({ tache: t.id, jour: j, membre: m.id }); une.splice(i, 1); } }
@@ -77,17 +81,18 @@
     equilibrer(out, debut);
     return out.map(({ dates, ...p }) => p);
 
-    /* Améliore la proposition par petits échanges : même temps pour chacun (selon sa part), journées légères, tâches variées. */
+    /* Améliore la proposition par petits échanges : même temps pour chacun (selon sa part), les tâches d'une même pièce
+       ensemble, des journées comparables et variées (éviter qu'un jour se résume à une seule petite tâche). */
     function equilibrer(L, debut) {
       const part = m => (m.part == null ? 100 : m.part) / 100, G0 = {}, alea = {};
       const base = faits.filter(p => T[p.tache]).map(p => ({ tache: p.tache, jour: p.jour, membre: p.fait_par || p.membre })), tout = base.concat(L), mobiles = L.slice(debut).filter(p => p.membre && p.dates);
       cfg.membres.forEach(m => { G0[m.id] = tout.filter(p => p.membre === m.id); });
       const cout = (m, X) => {
-        let s = 0, c = 0; const j = {}, k = {}, q = {};
-        X.forEach(p => { const t = T[p.tache]; s += t.min; j[p.jour] = (j[p.jour] || 0) + t.min; k[t.comp] = (k[t.comp] || 0) + t.min; q[t.id] = (q[t.id] || 0) + 1;
+        let s = 0, c = 0; const j = {}, k = {}, q = {}, g = {}, n = {};
+        X.forEach(p => { const t = T[p.tache]; s += t.min; j[p.jour] = (j[p.jour] || 0) + t.min; k[t.comp] = (k[t.comp] || 0) + t.min; q[t.id] = (q[t.id] || 0) + 1; const lieu = t.piece + p.jour; g[lieu] = (g[lieu] || 0) + 1; n[p.jour] = (n[p.jour] || 0) + 1;
           if (avant[t.id] === m.id && t.freq.t === 'sem') c += 300; if (niveau(m, t.comp) === 1) c += 150; if (t.min >= 30 && t.freq.t === 'sem' && ![3, 6, 7].includes(jsem(p.jour))) c += 200;
-          if (hasard) c += (alea[t.id + m.id + p.jour] ??= G.Math.random() * 500 * hasard); });
-        c += s * s / part(m); for (const x in j) c += j[x] * j[x] * .6 / part(m); for (const x in k) c += k[x] * k[x] * .3; for (const x in q) c += (q[x] - 1) * (q[x] - 1) * 60;
+          if (hasard) c += (alea[t.id + m.id + p.jour] ??= G.Math.random() * 300 * hasard); });
+        c += s * s * 2 / part(m); for (const x in j) c += j[x] * j[x] * .8 / part(m) + (n[x] === 1 && j[x] < 30 ? 900 : 0); for (const x in g) c -= (g[x] - 1) * 350; for (const x in k) c += k[x] * k[x] * .3; for (const x in q) c += (q[x] - 1) * (q[x] - 1) * 60;
         return c;
       };
       const M0 = Object.fromEntries(cfg.membres.map(m => [m.id, m])), C = Object.fromEntries(cfg.membres.map(m => [m.id, cout(m, G0[m.id])]));
@@ -102,9 +107,12 @@
         if (!ok) { chg.forEach(([p], i) => { [p.membre, p.jour] = av[i]; }); return false; }
         qui.forEach((id, i) => { G0[id] = ens[i]; C[id] = nv[i]; }); return true;
       };
+      const memeLieu = p => mobiles.filter(q => q.membre === p.membre && q.jour === p.jour && T[q.tache].piece === T[p.tache].piece);
       for (let tour = 0, mieux = true; mieux && tour < 30; tour++) {
         mieux = false;
         mobiles.forEach(p => cfg.membres.forEach(m => p.dates.forEach(j => { if ((m.id !== p.membre || j !== p.jour) && peut(p, m.id, j) && essayer([[p, m.id, j]])) mieux = true; })));
+        // tout ce qu'une personne fait dans une pièce ce jour-là, d'un bloc
+        mobiles.forEach(p => cfg.membres.forEach(m => p.dates.forEach(j => { const B = memeLieu(p); if (B.length > 1 && (m.id !== p.membre || j !== p.jour) && B.every(q => q.dates.includes(j) && peut(q, m.id, j)) && essayer(B.map(q => [q, m.id, j]))) mieux = true; })));
         mobiles.forEach((p, i) => mobiles.slice(i + 1).forEach(q => { if (p.membre !== q.membre && peut(p, q.membre, p.jour) && peut(q, p.membre, q.jour) && essayer([[p, q.membre, p.jour], [q, p.membre, q.jour]])) mieux = true; }));
       }
     }
