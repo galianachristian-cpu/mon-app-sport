@@ -112,6 +112,12 @@ dialog::backdrop{background:#0a1826a6}
 dialog .in{padding:18px 18px calc(22px + env(safe-area-inset-bottom));display:grid;gap:16px}
 dialog .haut{display:flex;gap:12px;align-items:flex-start}dialog .haut>div{flex:1;min-width:0}
 .fermer{width:44px;height:44px;border-radius:50%;background:var(--creux);display:grid;place-items:center;font-size:20px;flex:none;margin:-4px -4px 0 0}
+.glisse-ok{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:grab}
+.fantome{position:fixed;left:0;top:0;z-index:60;pointer-events:none;margin:0;box-shadow:0 14px 34px #0b172255;border-radius:12px;opacity:.96;background:var(--carte);color:var(--encre);border:2px solid var(--eponge);padding:8px 12px;font-weight:600;font-size:15px;max-width:240px}
+.partie{opacity:.35}[data-depot].vise{outline:3px solid var(--lien);outline-offset:-3px;background:#ffd23f66}.glissant,.glissant *{cursor:grabbing!important}
+#quai{position:fixed;left:0;right:0;bottom:0;z-index:55;background:var(--carte);border-top:1px solid var(--trait);border-radius:22px 22px 0 0;box-shadow:0 -12px 34px #0b172240;padding:12px 12px calc(12px + env(safe-area-inset-bottom));display:grid;gap:8px}
+#quai p{margin:0;font-weight:650;font-size:14px}#quai .q{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}
+#quai .q>div{min-height:60px;border-radius:12px;background:var(--creux);border:1.5px solid var(--trait);display:grid;justify-items:center;align-content:center;gap:2px;font-size:12px;font-weight:600;text-align:center;overflow:hidden}#quai .ici{border-color:var(--encre)}#quai .non{opacity:.3}
 #toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#12283a;color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:50;width:max-content;max-width:calc(100vw - 32px);border:1px solid #ffffff33}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 /* entrée */
@@ -159,7 +165,7 @@ dialog .haut{display:flex;gap:12px;align-items:flex-start}dialog .haut>div{flex:
 <script src="moteur.js"></script>
 <script>
 'use strict';
-const VERSION = 6;
+const VERSION = 7;
 // Clé publique (« publishable ») : elle ne donne accès qu'aux fonctions mm_*, qui vérifient toutes le code de la maison ou le jeton.
 const URL_BASE = 'https://kdeewhyjwprkfvfmiagn.supabase.co/rest/v1/rpc/', CLE_PUB = 'sb_publishable_p7ZVllrq3xlXQHkR6XHOSw_Z4_P_p9T';
 const M = Moteur, $ = s => document.querySelector(s);
@@ -234,7 +240,7 @@ function ligneTache(p, o = {}) {
   const inf = [r.nom, duree(t.min)]; if (f && p.fait_par !== p.membre) inf.push('fait par ' + P(p.fait_par).prenom);
   let al = p.statut === 'refaire' ? 'À refaire' + (p.mot ? ' : ' + p.mot : '') : p.souci ? 'Souci : ' + p.souci : retard ? 'Prévu ' + dt(p.jour, { weekday: 'long', day: 'numeric' }) : p.personne ? 'Personne de disponible' : '';
   return `<div class="tache ${f ? 'fait' : ''}">${br ? '' : `<button class="coche" data-a="cocher" data-id="${p.id}" aria-pressed="${f}" aria-label="${e(t.nom)} : ${f ? 'annuler' : 'c’est fait'}"><i><svg viewBox="0 0 24 24"><path d="M5 13l5 5 9-11"/></svg></i></button>`}
-  <button class="corps" data-a="fiche" data-id="${p.id}"><b>${e(t.nom)}</b><span>${e(inf.filter(Boolean).join(' · '))}</span>${al ? `<span class="al">${e(al)}</span>` : ''}</button>
+  <button class="corps ${o.glisse && peutGlisser(p) ? 'glisse-ok' : ''}" data-a="fiche" data-id="${p.id}"><b>${e(t.nom)}</b><span>${e(inf.filter(Boolean).join(' · '))}</span>${al ? `<span class="al">${e(al)}</span>` : ''}</button>
   ${o.qui ? past(P(f ? p.fait_par : p.membre), 1) : ''}</div>`;
 }
 /* ===== Écran partagé (iPad) : #ecran=CODE ===== */
@@ -312,14 +318,72 @@ function vPlanning() {
   const du = passages(choisi), l0 = M.lundiDe(auj()), parPers = (id, L) => L.filter(p => p.statut === 'fait' ? p.fait_par === id : (p.membre || null) === id);
   const absents = D.config.membres.filter(m => M.absent(m, choisi));
   return tete('Planning', '') + `<div class="pile">
-  ${B ? `<div class="bandeau"><div><h2>Proposition à relire</h2><p>${B.du === B.au ? 'Pour le ' : `Du ${dt(B.du, { weekday: 'long', day: 'numeric', month: 'long' })} au `}${dt(B.au, { weekday: 'long', day: 'numeric', month: 'long' })}. Touche une tâche pour changer la personne ou le jour. Personne ne la voit encore.</p></div><div class="rang"><button class="btn plein" data-a="publier">Envoyer à la famille</button><button class="btn" data-a="rebattre">Autre proposition</button><button class="btn" data-a="abandon">Abandonner</button></div>
+  ${B ? `<div class="bandeau"><div><h2>Proposition à relire</h2><p>${B.du === B.au ? 'Pour le ' : `Du ${dt(B.du, { weekday: 'long', day: 'numeric', month: 'long' })} au `}${dt(B.au, { weekday: 'long', day: 'numeric', month: 'long' })}. Touche une tâche pour changer la personne ou le jour, ou fais-la glisser. Personne ne la voit encore.</p></div><div class="rang"><button class="btn plein" data-a="publier">Envoyer à la famille</button><button class="btn" data-a="rebattre">Autre proposition</button><button class="btn" data-a="abandon">Abandonner</button></div>
   <div class="rang petit">${D.config.membres.map(m => `<span>${e(m.prenom)} : <b>${duree(semTotal(m.id, lundi).p)}</b></span>`).join('')}</div></div>` : ''}
   <div class="sem"><button class="rond" data-a="sem" data-n="-7" aria-label="Semaine d’avant" ${lundi <= M.plus(l0, -28) ? 'disabled style="opacity:.35"' : ''}>‹</button><h2 style="text-align:center">${semTitre(lundi)}</h2><button class="rond" data-a="sem" data-n="7" aria-label="Semaine d’après" ${lundi >= M.plus(l0, 35) ? 'disabled style="opacity:.35"' : ''}>›</button></div>
   <div class="jours">${js.map((j, i) => { const L = passages(j), f = L.filter(p => p.statut === 'fait').length; return `<button data-a="jour" data-j="${j}" aria-pressed="${j === choisi}" aria-label="${dt(j, { weekday: 'long', day: 'numeric', month: 'long' })}, ${f} sur ${L.length} faites" class="${j === auj() ? 'auj' : ''}">${JC[i]}<b>${+j.slice(8)}</b><i><u style="width:${L.length ? f / L.length * 100 : 0}%"></u></i></button>`; }).join('')}</div>
-  <div class="pile jourliste">${absents.length ? `<p class="doux petit">Absent ce jour : ${absents.map(m => e(m.prenom)).join(', ')}</p>` : ''}${gens.map(id => { const L = parPers(id, du); return L.length ? `<section class="carte"><div class="rang" style="margin-bottom:6px">${past(P(id), 1)}<h3>${e(P(id).prenom)}</h3><span class="doux petit">${duree(L.reduce((s, p) => s + T(p.tache).min, 0))}</span></div><div class="liste">${L.map(p => ligneTache(p)).join('')}</div></section>` : ''; }).join('') || '<section class="carte"><p class="doux">Aucune tâche ce jour.</p></section>'}</div>
-  <table class="grille"><thead><tr><th><span hidden>Personne</span></th>${js.map((j, i) => `<th class="${j === auj() ? 'auj' : ''}">${JS[i]} ${+j.slice(8)}</th>`).join('')}</tr></thead><tbody>${gens.map(id => { if (!id && !js.some(j => parPers(null, passages(j)).length)) return ''; return `<tr><th><div class="rang">${past(P(id), 1)}${e(P(id).prenom)}</div></th>${js.map(j => `<td class="c${P(id).couleur} ${j === auj() ? 'auj' : ''}">${id && M.absent(P(id), j) ? '<span class="doux petit">Absent</span>' : ''}${parPers(id, passages(j)).map(p => `<button class="bloc ${p.statut === 'fait' ? 'fait' : ''} ${p.souci || p.personne || p.statut === 'refaire' || (p.statut !== 'fait' && p.jour < auj()) ? 'pb' : ''}" data-a="fiche" data-id="${p.id}"><b>${e(T(p.tache).nom)}</b>${ou(p.tache) ? '<br>' + e(ou(p.tache)) : ''}</button>`).join('')}</td>`).join('')}</tr>`; }).join('')}</tbody></table>
+  <div class="pile jourliste">${absents.length ? `<p class="doux petit">Absent ce jour : ${absents.map(m => e(m.prenom)).join(', ')}</p>` : ''}${gens.map(id => { const L = parPers(id, du); return L.length ? `<section class="carte"><div class="rang" style="margin-bottom:6px">${past(P(id), 1)}<h3>${e(P(id).prenom)}</h3><span class="doux petit">${duree(L.reduce((s, p) => s + T(p.tache).min, 0))}</span></div><div class="liste">${L.map(p => ligneTache(p, { glisse: 1 })).join('')}</div></section>` : ''; }).join('') || '<section class="carte"><p class="doux">Aucune tâche ce jour.</p></section>'}</div>
+  <table class="grille"><thead><tr><th><span hidden>Personne</span></th>${js.map((j, i) => `<th class="${j === auj() ? 'auj' : ''}">${JS[i]} ${+j.slice(8)}</th>`).join('')}</tr></thead><tbody>${gens.map(id => { if (!id && !D.chef && !js.some(j => parPers(null, passages(j)).length)) return ''; return `<tr><th><div class="rang">${past(P(id), 1)}${e(P(id).prenom)}</div></th>${js.map(j => `<td data-depot data-j="${j}" data-m="${id || ''}" class="c${P(id).couleur} ${j === auj() ? 'auj' : ''}">${id && M.absent(P(id), j) ? '<span class="doux petit">Absent</span>' : ''}${parPers(id, passages(j)).map(p => `<button class="bloc ${peutGlisser(p) ? 'glisse-ok' : ''} ${p.statut === 'fait' ? 'fait' : ''} ${p.souci || p.personne || p.statut === 'refaire' || (p.statut !== 'fait' && p.jour < auj()) ? 'pb' : ''}" data-a="fiche" data-id="${p.id}"><b>${e(T(p.tache).nom)}</b>${ou(p.tache) ? '<br>' + e(ou(p.tache)) : ''}</button>`).join('')}</td>`).join('')}</tr>`; }).join('')}</tbody></table>
+  ${D.chef ? '<p class="doux petit">Fais glisser une tâche vers une autre personne ou un autre jour. Au doigt : appuie dessus un instant, puis glisse.</p>' : ''}
   <div class="rang">${D.chef ? '<button class="btn" data-a="ajouter">Ajouter une tâche</button>' : ''}<button class="btn" data-a="imprimer">Imprimer pour le frigo</button></div></div>`;
 }
+/* Glisser une tâche (gestionnaire) : à la souris tout de suite, au doigt après un appui, pour laisser défiler la page.
+   Tableau : on dépose dans une case. Téléphone : un quai s'ouvre en bas avec les personnes et les jours. */
+const peutGlisser = p => D.chef && p.statut !== 'fait';
+let G = null; // glissement en cours : { id, x, y, el, actif, minuteur, cible }
+function refusDepot(p, j, m) {
+  const br = !!B && B.liste.includes(p);
+  if (j !== p.jour && j < auj()) return 'Ce jour est déjà passé.';
+  if (br !== !!dansB(j)) return br ? 'Ce jour ne fait pas partie de la proposition.' : 'Une proposition est en cours sur ce jour. Envoie-la ou abandonne-la d’abord.';
+  if (m && M.absent(P(m), j)) return `${P(m).prenom} est absent ce jour-là.`;
+  return '';
+}
+async function deplacer(p, j, m) {
+  if (j === p.jour && m === (p.membre || null)) return;
+  const non = refusDepot(p, j, m); if (non) return dire(non);
+  if (B && B.liste.includes(p)) { p.jour = j; p.membre = m; delete p.personne; garderB(B); }
+  else { occupe = true; try { const r = await passage(p, { jour: j, membre: m || '' }); if (rate(r)) { if (r.erreur === 'ABSENT') lire(); return; } Object.assign(p, r); } finally { occupe = false; } }
+  dessiner(); dire(`${T(p.tache).nom} : ${m ? P(m).prenom : 'à prendre'}, ${dt(j, { weekday: 'long', day: 'numeric' })}`);
+}
+function saisir() { // le glissement commence vraiment
+  const p = trouver(G.id); if (!p || !G.el.isConnected) return lacher();
+  G.actif = true; clearTimeout(G.minuteur); G.el.classList.add('partie'); document.documentElement.classList.add('glissant');
+  G.f = document.createElement('div'); G.f.className = 'fantome'; G.f.textContent = T(p.tache).nom; document.body.append(G.f);
+  if (getComputedStyle($('.grille')).display === 'none') {
+    const js = [0, 1, 2, 3, 4, 5, 6].map(i => M.plus(lundi, i)), m0 = p.membre || null, non = (j, m) => refusDepot(p, j, m) ? 'non' : '';
+    G.q = document.createElement('div'); G.q.id = 'quai';
+    G.q.innerHTML = `<p>Donner à</p><div class="q">${[...D.config.membres.map(m => m.id), null].map(m => `<div data-depot data-j="${p.jour}" data-m="${m || ''}" class="${m === m0 ? 'ici' : ''} ${non(p.jour, m)}">${past(P(m), 1)}${e(P(m).prenom)}</div>`).join('')}</div><p>Mettre le</p><div class="q">${js.map((j, i) => `<div data-depot data-j="${j}" data-m="${m0 || ''}" class="${j === p.jour ? 'ici' : ''} ${non(j, m0)}">${JC[i]}<b>${+j.slice(8)}</b></div>`).join('')}</div>`;
+    document.body.append(G.q);
+  }
+  G.defile = setInterval(() => { if (!G || G.q) return; const b = innerHeight; if (G.y1 < 70) scrollBy(0, -12); else if (G.y1 > b - 70) scrollBy(0, 12); viser(); }, 30);
+  if (navigator.vibrate) navigator.vibrate(15); bouger(G.x1, G.y1);
+}
+function viser() { const c = document.elementFromPoint(G.x1, G.y1)?.closest('[data-depot]') || null; if (c !== G.cible) { G.cible?.classList.remove('vise'); c?.classList.add('vise'); G.cible = c; } }
+function bouger(x, y) { G.x1 = x; G.y1 = y; if (!G.actif) return; G.f.style.transform = `translate(${Math.max(4, Math.min(x - 30, innerWidth - G.f.offsetWidth - 4))}px,${y - G.f.offsetHeight - 14}px)`; viser(); }
+function lacher() { if (!G) return; clearTimeout(G.minuteur); clearInterval(G.defile); G.f?.remove(); G.q?.remove(); G.cible?.classList.remove('vise'); G.el.classList.remove('partie'); document.documentElement.classList.remove('glissant'); G = null; }
+let glisseFin = 0;
+document.addEventListener('pointerdown', ev => {
+  if (G) return lacher(); // un deuxième doigt annule
+  const el = ev.button === 0 && !occupe && D && vue === 'planning' && ev.target.closest('.glisse-ok'); if (!el) return;
+  G = { id: el.dataset.id, el, x: ev.clientX, y: ev.clientY, x1: ev.clientX, y1: ev.clientY, souris: ev.pointerType === 'mouse', pointeur: ev.pointerId };
+  if (!G.souris) G.minuteur = setTimeout(saisir, 350);
+});
+document.addEventListener('pointermove', ev => {
+  if (!G || ev.pointerId !== G.pointeur) return; const loin = Math.hypot(ev.clientX - G.x, ev.clientY - G.y);
+  if (!G.actif) { if (G.souris && loin > 6) { G.x1 = ev.clientX; G.y1 = ev.clientY; saisir(); } else if (!G.souris && loin > 10) lacher(); return; }
+  bouger(ev.clientX, ev.clientY);
+});
+document.addEventListener('pointerup', ev => {
+  if (!G || ev.pointerId !== G.pointeur) return; const { actif, cible, id } = G; lacher(); if (!actif) return;
+  glisseFin = Date.now(); const p = trouver(id); if (cible && p) deplacer(p, cible.dataset.j, cible.dataset.m || null);
+});
+document.addEventListener('pointercancel', lacher); addEventListener('blur', lacher);
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') lacher(); });
+document.addEventListener('touchmove', ev => { if (G && G.actif) ev.preventDefault(); }, { passive: false }); // la page ne défile plus une fois la tâche saisie
+document.addEventListener('contextmenu', ev => { if (G && !G.souris) ev.preventDefault(); });
+document.addEventListener('dragstart', ev => { if (G) ev.preventDefault(); });
+document.addEventListener('click', ev => { if (Date.now() - glisseFin < 400) { ev.stopPropagation(); ev.preventDefault(); } }, true); // lâcher n'ouvre pas la fiche
+
 function imprimer() {
   const js = [0, 1, 2, 3, 4, 5, 6].map(i => M.plus(lundi, i));
   $('#papier').innerHTML = `<h1>${e(D.config.nom)} : semaine du ${dt(lundi, { day: 'numeric', month: 'long' })}</h1><table><tr><th></th>${js.map(j => `<th>${dt(j, { weekday: 'long', day: 'numeric' })}</th>`).join('')}</tr>${[...D.config.membres.map(m => m.id), null].map(id => js.some(j => passages(j).some(p => (p.membre || null) === id)) ? `<tr><th>${e(P(id).prenom)}</th>${js.map(j => `<td>${passages(j).filter(p => (p.membre || null) === id).map(p => `<div>${p.statut === 'fait' ? '☑' : '☐'} <b>${e(T(p.tache).nom)}</b>${ou(p.tache) ? '<br>' + e(ou(p.tache)) : ''}</div>`).join('')}</td>`).join('')}</tr>` : '').join('')}</table>`;
@@ -613,9 +677,9 @@ document.addEventListener('submit', async ev => {
   ev.preventDefault(); if (occupe) return; occupe = true;
   try { if (ev.target.dataset.s === 'code') { const c = propre($('#codem').value); if (c) { LS.set('code', c); await entree(); } } else await jesuis(F.id, $('#pin').value || '-'); } finally { occupe = false; }
 });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && D && !occupe) lire(1); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && D && !occupe && !G) lire(1); });
 document.addEventListener('touchstart', () => { eTouche = Date.now(); }, { passive: true });
-setInterval(() => { if (document.hidden || !D || occupe) return; if (ECRAN() && Date.now() - eTouche > 18e4) { eVue = 'jour'; if ($('#feuille').open) fermer(); } lire(1); }, 60000);
+setInterval(() => { if (document.hidden || !D || occupe || G) return; if (ECRAN() && Date.now() - eTouche > 18e4) { eVue = 'jour'; if ($('#feuille').open) fermer(); } lire(1); }, 60000);
 
 function invitation() { // lien reçu : #maison=CODE, et &cle=… pour le premier gestionnaire
   const h = new URLSearchParams(location.hash.slice(1)); codeEcran = propre(h.get('ecran')) || null; jetonEcran = null; if (codeEcran) return;
