@@ -169,7 +169,7 @@ dialog .haut{display:flex;gap:12px;align-items:flex-start}dialog .haut>div{flex:
 <script src="moteur.js"></script>
 <script>
 'use strict';
-const VERSION = 11;
+const VERSION = 12;
 // Clé publique (« publishable ») : elle ne donne accès qu'aux fonctions mm_*, qui vérifient toutes le code de la maison ou le jeton.
 const URL_BASE = 'https://kdeewhyjwprkfvfmiagn.supabase.co/rest/v1/rpc/', CLE_PUB = 'sb_publishable_p7ZVllrq3xlXQHkR6XHOSw_Z4_P_p9T';
 const M = Moteur, $ = s => document.querySelector(s);
@@ -467,6 +467,8 @@ const champ = (t, h) => `<div class="champ"><b>${t}</b>${h}</div>`;
 const gensCh = () => D.config.membres.map(m => [m.id, past(m, 1) + e(m.prenom)]);
 function confirmer(titre, texte, bouton, suite) { F = { suite }; feuille(titre, `<p>${texte}</p><button class="btn plein large" data-a="oui">${bouton}</button><button class="btn large" data-a="fermer">Annuler</button>`); }
 
+// après une réponse du serveur : ne rouvre pas une fiche que la personne vient de fermer
+const refaireFiche = () => { if ($('#feuille').open && F && F.t === 'fiche') fFiche(F.id); };
 function fFiche(id) {
   const p = trouver(id); if (!p) return fermer(); F = { t: 'fiche', id };
   const t = T(p.tache), f = p.statut === 'fait', br = B && B.liste.includes(p), mien = p.membre === D.moi;
@@ -671,8 +673,8 @@ const A = {
         const fin = M.plus(M.lundiDe(p.jour), 6), suite = L => L.filter(x => x.tache === p.tache && x.statut !== 'fait' && x.jour >= p.jour && x.jour <= fin);
         if (B && B.liste.includes(p)) { suite(B.liste).forEach(x => { x.membre = v; delete x.personne; }); garderB(B); }
         else for (const x of suite(D.passages)) { const r = await passage(x, { membre: v === null ? '' : v }); if (rate(r)) return; Object.assign(x, r); }
-        dessiner(); return fFiche(F.id);
-      } if (B && B.liste.includes(p)) { p[n] = v; delete p.personne; garderB(B); } else { const r = await passage(p, { [n]: v === null ? '' : v }); if (rate(r)) return; Object.assign(p, r); } dessiner(); return fFiche(F.id); }
+        dessiner(); return refaireFiche();
+      } if (B && B.liste.includes(p)) { p[n] = v; delete p.personne; garderB(B); } else { const r = await passage(p, { [n]: v === null ? '' : v }); if (rate(r)) return; Object.assign(p, r); } dessiner(); return refaireFiche(); }
     if (n === 'jours') { const s = new Set(F.v.jours || [1, 2, 3, 4, 5, 6, 7]); s.has(v) ? s.delete(v) : s.add(v); F.v.jours = [...s].sort(); }
     else if (n === 'pour') { const s = new Set(v ? F.v.pour : []); if (v) s.has(v) ? s.delete(v) : s.add(v); F.v.pour = s.size < D.config.membres.length ? [...s] : []; } else F.v[n] = v;
     ({ tache: fTache, piece: fEditPiece, membre: fMembre, ajout: fAjout })[F.t]();
@@ -693,7 +695,7 @@ function fAjout() {
 let occupe = false; // évite les doubles appuis pendant un envoi
 document.addEventListener('click', async ev => {
   if (ev.target === $('#feuille')) return fermer();
-  const b = ev.target.closest('[data-a]'); if (!b || occupe) return;
+  const b = ev.target.closest('[data-a]'); if (!b) return; if (occupe) { if (b.dataset.a === 'fermer') fermer(); return; } // fermer marche toujours, même pendant un envoi
   occupe = true; try { await A[b.dataset.a](b.dataset); } finally { occupe = false; }
 });
 document.addEventListener('input', ev => { const k = ev.target.dataset.f; if (k && F && F.v) F.v[k] = ev.target.value; });

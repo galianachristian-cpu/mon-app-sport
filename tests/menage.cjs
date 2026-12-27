@@ -113,7 +113,7 @@ const L = '2026-11-02', avant = '2026-11-01';
   const browser = await chromium.launch(), errs = [], adr = `http://localhost:${server.address().port}/menage/`;
   const ouvrir = async (hash, avant) => {
     const c = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), p = await c.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => errs.push(e.message));
-    await p.route(/supabase\.co/, r => { const a = r.request().postDataJSON(), q = base.jetons[a.p_jeton] === 'ecran' ? { id: 'ecran', chef: false } : base.config.membres.find(m => m.id === base.jetons[a.p_jeton]), nom = r.request().url().split('mm_')[1]; r.fulfill({ json: !q && !['entree', 'connexion', 'ecran', 'cle_push'].includes(nom) ? { erreur: 'SESSION' } : rpc[nom](a, q) }); });
+    await p.route(/supabase\.co/, async r => { if (base.lent) await new Promise(f => setTimeout(f, base.lent)); const a = r.request().postDataJSON(), q = base.jetons[a.p_jeton] === 'ecran' ? { id: 'ecran', chef: false } : base.config.membres.find(m => m.id === base.jetons[a.p_jeton]), nom = r.request().url().split('mm_')[1]; r.fulfill({ json: !q && !['entree', 'connexion', 'ecran', 'cle_push'].includes(nom) ? { erreur: 'SESSION' } : rpc[nom](a, q) }); });
     if (avant) await p.addInitScript(avant); await p.goto(adr + hash); return p;
   };
   const clic = async (p, s) => { await p.locator(s).first().click(); await p.waitForTimeout(150); };
@@ -145,6 +145,9 @@ const L = '2026-11-02', avant = '2026-11-01';
   await clic(paul, '.corps[data-id=z1]'); await clic(paul, '[data-a=souci]'); check('« je ne peux pas » est transmis', !!base.passages.find(p => p.id === 'z1').souci);
   await clic(lise, 'nav [data-v=jour]'); await lise.evaluate(() => lire()); check('la gestionnaire voit le souci', /ne peut pas/.test(await lise.innerText('#app')));
   await clic(lise, '.ligne[data-id=z1]'); await clic(lise, 'dialog [data-n=membre][data-v*=m1]'); check('elle donne la tâche à quelqu’un d’autre', base.passages.find(p => p.id === 'z1').membre === 'm1'); await clic(lise, '.fermer');
+  // réseau lent : la fiche fermée avant la réponse ne se rouvre pas toute seule
+  await lise.locator('#feuille').evaluate(d => d.close()); await lise.evaluate(() => fFiche('z1')); base.lent = 600; await lise.locator('dialog [data-n=membre][data-v*=m2]').click(); await lise.locator('.fermer').click(); await lise.waitForTimeout(1000); base.lent = 0;
+  check('réseau lent : une fiche fermée reste fermée, le changement est gardé', !(await lise.locator('dialog[open]').count()) && base.passages.find(p => p.id === 'z1').membre === 'm2');
   for (const v of ['planning', 'famille', 'gerer', 'jour']) { await clic(lise, `nav [data-v=${v}]`); check('pas de débordement sur téléphone : ' + v, await lise.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); }
 
   // ajout à la main d'une tâche « la même toute la semaine »
