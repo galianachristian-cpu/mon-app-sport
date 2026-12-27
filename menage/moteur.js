@@ -124,6 +124,26 @@
     return { taches: voir.map(t => t.id), passages: tout.filter(p => poser.includes(p.tache)).map(({ tache, jour, membre }) => ({ tache, jour, membre })) };
   }
 
+  /* Bilan d'une semaine. membres : minutes et nombre de tâches, comparés à la part juste (selon la part de chacun et ses jours d'absence).
+     manques : tâches prévues par leur rythme mais pas posées (jours restants) ; aPrendre : posées sans personne ; soucis : quelqu'un ne peut pas.
+     code : vide, manque (il reste à donner ou à régler), ecart (tout est donné mais quelqu'un en a trop ou pas assez), ok. */
+  function bilan(cfg, lundi, passages, aujourdhui) {
+    const js = [0, 1, 2, 3, 4, 5, 6].map(i => plus(lundi, i)), reste = js.filter(j => j >= aujourdhui), T = Object.fromEntries(cfg.taches.map(t => [t.id, t]));
+    const la = passages.filter(p => T[p.tache] && p.jour >= js[0] && p.jour <= js[6]), qui = p => p.statut === 'fait' ? p.fait_par || p.membre : p.membre;
+    const poids = m => (m.part == null ? 100 : m.part) * js.filter(j => present(m, j)).length, somme = cfg.membres.reduce((s, m) => s + poids(m), 0);
+    const membres = cfg.membres.map(m => { const L = la.filter(p => qui(p) === m.id); return { id: m.id, n: L.length, min: L.reduce((s, p) => s + T[p.tache].min, 0) }; });
+    const total = membres.reduce((s, m) => s + m.min, 0);
+    membres.forEach((m, i) => { m.juste = somme ? total * poids(cfg.membres[i]) / somme : 0; m.ecart = Math.round(m.min - m.juste); });
+    const manques = cfg.taches.filter(t => !t.sup && due(t, lundi)).map(t => {
+      const L = la.filter(p => p.tache === t.id);
+      return { tache: t.id, jours: t.freq.t === 'jours' ? reste.filter(j => t.freq.j.includes(jsem(j)) && !L.some(p => p.jour === j)) : null, n: L.length || !reste.length ? 0 : 1 };
+    }).map(x => x.jours ? { ...x, n: x.jours.length } : x).filter(x => x.n);
+    const ouvertes = la.filter(p => p.statut !== 'fait'), aPrendre = ouvertes.filter(p => !p.membre), soucis = ouvertes.filter(p => p.membre && p.souci);
+    const nManque = manques.reduce((s, x) => s + x.n, 0), marge = Math.max(15, total / Math.max(1, cfg.membres.length) * .15);
+    const code = !la.length ? 'vide' : nManque || aPrendre.length || soucis.length ? 'manque' : membres.some(m => Math.abs(m.ecart) > marge) ? 'ecart' : 'ok';
+    return { code, membres, total, manques, nManque, aPrendre, soucis, marge };
+  }
+
   /* Lumière d'une pièce : part de ses tâches faites depuis moins longtemps que leur rythme. */
   function etatPiece(cfg, piece, dernieres, aujourdhui) {
     let n = 0, ok = 0, vu = false;
@@ -135,6 +155,6 @@
     const r = n ? ok / n : 0;
     return { r, vide: !n, code: !n ? 'vide' : r >= .85 ? 'nickel' : r >= .4 ? 'moyen' : vu ? 'afaire' : 'attente' };
   }
-  G.Moteur = { num, iso, plus, jsem, lundiDe, semaineNo, periode, absent, present, niveau, due, equipe, propre, completer, proposer, etatPiece };
+  G.Moteur = { num, iso, plus, jsem, lundiDe, semaineNo, periode, absent, present, niveau, due, equipe, propre, completer, proposer, bilan, etatPiece };
   if (typeof module !== 'undefined') module.exports = G.Moteur;
 })(globalThis);
