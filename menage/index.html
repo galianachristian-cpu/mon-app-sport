@@ -39,7 +39,7 @@ button{cursor:pointer;background:none;border:0;padding:0;text-align:left;-webkit
 /* pastilles des personnes */
 .pers{--c:#1659b7;display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--c);font-size:23px;flex:none;line-height:1}
 .pers.mini{width:28px;height:28px;font-size:15px}
-.c0{--c:#a9cbff}.c1{--c:#ffb9c9}.c2{--c:#a6e3bf}.c3{--c:#d6c0ff}.c4{--c:#ffcb99}.c5{--c:#9fdfe6}.c9{--c:var(--trait)}
+.c0{--c:#a9cbff}.c1{--c:#ffb9c9}.c2{--c:#a6e3bf}.c3{--c:#d6c0ff}.c4{--c:#ffcb99}.c5{--c:#9fdfe6}.c9{--c:#c9d9e4}
 /* tâche */
 .tache{display:flex;align-items:center;gap:12px;padding:6px 0;border-top:1px solid var(--trait)}
 .liste>.tache:first-child{border-top:0}
@@ -69,7 +69,7 @@ button{cursor:pointer;background:none;border:0;padding:0;text-align:left;-webkit
 nav{position:fixed;inset:auto 0 0;background:var(--carte);border-top:1px solid var(--trait);display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
 nav button{flex:1;min-height:54px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:13px;font-weight:600;color:var(--doux);border-radius:14px;position:relative}
 nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-nav [aria-current]{color:var(--encre);background:color-mix(in srgb,var(--eponge) 38%,transparent)}
+nav [aria-current]{color:var(--encre);background:#ffe9a3;background:color-mix(in srgb,var(--eponge) 38%,transparent)}
 nav em{position:absolute;top:4px;left:calc(50% + 8px);min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#a8321a;color:#fff;font:700 12px/20px system-ui;text-align:center}
 /* planning */
 .sem{display:flex;align-items:center;gap:8px;justify-content:space-between}
@@ -82,7 +82,7 @@ nav em{position:absolute;top:4px;left:calc(50% + 8px);min-width:20px;height:20px
 .jours .auj b{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
 .grille{display:none;width:100%;border-collapse:separate;border-spacing:4px;table-layout:fixed;font-size:14px}
 .grille th{font:650 14px/1.2 system-ui;padding:8px 6px;text-align:left;vertical-align:middle}.grille th:first-child{width:112px}
-.grille td{background:var(--carte);border-radius:10px;padding:5px;vertical-align:top;height:58px}.grille .auj{background:color-mix(in srgb,var(--eponge) 26%,var(--carte));border-radius:10px}
+.grille td{background:var(--carte);border-radius:10px;padding:5px;vertical-align:top;height:58px}.grille .auj{background:#fff3c7;background:color-mix(in srgb,var(--eponge) 26%,var(--carte));border-radius:10px}
 .bloc{display:block;width:100%;padding:6px 7px;border-radius:7px;background:var(--c);color:#12283a;font-size:13px;line-height:1.25;margin-bottom:4px;overflow-wrap:anywhere}
 .bloc.fait{background:none;color:var(--doux);text-decoration:line-through;box-shadow:inset 0 0 0 1px var(--trait)}.bloc.pb{box-shadow:inset 0 0 0 2px #a8321a}
 .bandeau{background:var(--eponge);color:#12283a;border-radius:18px;padding:14px 16px;display:grid;gap:10px}.bandeau .btn{background:#fff;border-color:#fff;color:#12283a}.bandeau .btn.plein{background:#12283a;border-color:#12283a;color:#fff}
@@ -93,11 +93,11 @@ nav em{position:absolute;top:4px;left:calc(50% + 8px);min-width:20px;height:20px
 .liste>.ligne:first-child{border-top:0}.ligne>.t{flex:1;min-width:0;display:grid}.ligne>.t span{font-size:14px;color:var(--doux)}.ligne .fl{color:var(--doux);font-size:20px}
 .ligne button.t{min-height:48px;align-content:center}
 .num{width:32px;height:32px;border-radius:50%;background:var(--eponge);color:#12283a;display:grid;place-items:center;font:750 16px Bricolage,system-ui;flex:none}.num.ok{background:var(--ok);color:var(--carte)}
-.coeur{width:46px;height:46px;display:grid;place-items:center;flex:none;font-size:22px;color:var(--doux);border-radius:14px}.coeur[aria-pressed=true]{color:#c2264d;background:color-mix(in srgb,#c2264d 14%,transparent)}
+.coeur{width:46px;height:46px;display:grid;place-items:center;flex:none;font-size:22px;color:var(--doux);border-radius:14px}.coeur[aria-pressed=true]{color:#c2264d;background:#c2264d24;background:color-mix(in srgb,#c2264d 14%,transparent)}
 .matrice{overflow-x:auto}.matrice table{border-collapse:collapse;width:100%}.matrice th{font-weight:600;font-size:14px;padding:6px 4px;text-align:center}.matrice th:first-child{text-align:left;padding-left:0;min-width:104px}
 .matrice td{padding:2px;border-top:1px solid var(--trait);text-align:center}.matrice tbody th{border-top:1px solid var(--trait)}
 .niv{width:100%;min-width:52px;min-height:46px;border-radius:10px;text-align:center;font-size:12.5px;font-weight:650;line-height:1.1}
-.n2{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}.n1{background:color-mix(in srgb,var(--eponge) 40%,transparent)}.n0{color:var(--doux);background:var(--creux)}
+.n2{background:#17693f33;background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}.n1{background:#ffd23f66;background:color-mix(in srgb,var(--eponge) 40%,transparent)}.n0{color:var(--doux);background:var(--creux)}
 .jauge{height:12px;border-radius:6px;background:var(--creux);overflow:hidden;box-shadow:inset 0 0 0 1px var(--trait)}.jauge i{display:block;height:100%;background:var(--ok)}
 .puce{font-size:13px;font-weight:600;padding:4px 10px;border-radius:9px;background:var(--creux)}
 /* formulaires */
@@ -121,6 +121,19 @@ dialog .haut{display:flex;gap:12px;align-items:flex-start}dialog .haut>div{flex:
 .qui .pers{width:68px;height:68px;font-size:36px}
 .saisie.code{text-align:center;font-size:28px;letter-spacing:.3em}
 #papier{display:none}
+/* écran partagé (iPad de la cuisine) */
+.ecran #app{max-width:none;padding:18px 20px;height:100vh;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.ecran .haut{display:flex;align-items:center;gap:20px}.ecran .haut .h{font:750 52px/1 Bricolage,system-ui;letter-spacing:-.02em}.ecran .haut .d{flex:1}.ecran .haut .d b{display:block;font:700 22px/1.2 Bricolage,system-ui}
+.ecran .haut .btn[aria-pressed=true]{background:var(--eponge);border-color:var(--eponge);color:#12283a}.ecran .haut .btn{min-height:56px;font-size:17px}
+.ecran .corpsec{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+.cols{display:flex;gap:12px;height:100%}.col{flex:1 1 0;min-width:0;background:var(--carte);border-radius:18px;display:flex;flex-direction:column;overflow:hidden}
+.col .t{background:var(--c);color:#12283a;padding:12px 14px;display:flex;align-items:center;gap:10px}.col .t span{font-size:32px;line-height:1}.col .t b{font:700 21px/1.1 Bricolage,system-ui;display:block}.col .t small{font-size:14px}
+.col .l{overflow:auto;padding:8px;flex:1;-webkit-overflow-scrolling:touch}
+.et{display:flex;width:100%;gap:10px;align-items:center;min-height:64px;padding:8px;border-top:1px solid var(--trait)}.et:first-child{border-top:0}
+.et i{width:32px;height:32px;border-radius:10px;border:2.5px solid var(--doux);flex:none;display:grid;place-items:center;font:800 19px/1 system-ui}.et b{display:block;font-weight:650;line-height:1.2}.et small{font-size:14px;color:var(--doux)}.et .al{color:var(--alerte);font-weight:600;display:block}
+.et.fait i{background:var(--eponge);border-color:var(--eponge);color:#12283a}.et.fait b{text-decoration:line-through;color:var(--doux);font-weight:500}
+.ecran .maison{max-width:820px;margin:0 auto}.ecran #toast{bottom:24px;font-size:19px}
+@media (max-width:760px){.ecran #app{height:auto;overflow:visible}.cols{flex-direction:column;height:auto}.col{flex:none}.ecran .haut{flex-wrap:wrap}.ecran .haut .h{font-size:38px}}
 @media (min-width:900px){
  #app{padding:28px 28px 40px 128px}
  nav{inset:0 auto 0 0;width:100px;flex-direction:column;justify-content:center;gap:8px;border-top:0;border-right:1px solid var(--trait);padding:12px 8px}nav button{flex:none;min-height:72px}
@@ -146,7 +159,7 @@ dialog .haut{display:flex;gap:12px;align-items:flex-start}dialog .haut>div{flex:
 <script src="moteur.js"></script>
 <script>
 'use strict';
-const VERSION = 1;
+const VERSION = 2;
 // Clé publique (« publishable ») : elle ne donne accès qu'aux fonctions mm_*, qui vérifient toutes le code de la maison ou le jeton.
 const URL_BASE = 'https://kdeewhyjwprkfvfmiagn.supabase.co/rest/v1/rpc/', CLE_PUB = 'sb_publishable_p7ZVllrq3xlXQHkR6XHOSw_Z4_P_p9T';
 const M = Moteur, $ = s => document.querySelector(s);
@@ -161,6 +174,8 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const POSE = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 
+let codeEcran = null, jetonEcran = null; // iPad partagé : rien n'est gardé dessus, tout vient de l'adresse
+const leJeton = () => codeEcran ? jetonEcran : LS.get('jeton');
 let D = null;                 // dernières données lues
 let vue = 'jour', sous = null, lundi = M.lundiDe(auj()), choisi = auj(), horsLigne = false;
 let B = LS.get('brouillon');  // proposition de planning pas encore envoyée : { du, au, liste }
@@ -177,23 +192,25 @@ const DIT = { RESEAU: 'Pas de réseau. Réessaie dans un instant.', SERVEUR: 'La
 const dire = t => { const o = $('#toast'); o.textContent = t; o.classList.add('on'); clearTimeout(dire.t); dire.t = setTimeout(() => o.classList.remove('on'), 3200); };
 const rate = r => { if (r && r.erreur) { if (r.erreur === 'SESSION') sortir(); else dire(DIT[r.erreur] || 'Ça n’a pas marché. Réessaie.'); return true; } return false; };
 async function lire(discret) {
-  const jeton = LS.get('jeton'); if (!jeton) return entree();
+  if (codeEcran && !jetonEcran) { const c = await rpc('ecran', { p_code: codeEcran }); if (c.jeton) jetonEcran = c.jeton; else if (c.erreur === 'CODE') return eCode(DIT.CODE); else { $('#app').innerHTML = `<div class="entree"><h1>${DIT[c.erreur] || 'Ça ne répond pas'}</h1><button class="btn plein" data-a="relire">Réessayer</button></div>`; clearTimeout(lire.t); lire.t = setTimeout(lire, 20000); return; } }
+  const jeton = leJeton(); if (!jeton) return entree();
   const l = M.lundiDe(auj()), r = await rpc('lire', { p_jeton: jeton, p_du: M.plus(l, -28), p_au: M.plus(l, 41) });
   if (r.erreur === 'SESSION') return sortir();
-  if (r.erreur) { horsLigne = true; D = D || LS.get('copie'); if (!D) { $('#app').innerHTML = `<div class="entree"><h1>Pas de réseau</h1><p>Le planning s’affichera dès que la connexion revient.</p><button class="btn plein" data-a="relire">Réessayer</button></div>`; return; } }
-  else { horsLigne = false; D = r; LS.set('copie', r); if (!D.chef) B = null; }
+  if (r.erreur) { horsLigne = true; D = D || (codeEcran ? null : LS.get('copie')); if (!D) { $('#app').innerHTML = `<div class="entree"><h1>Pas de réseau</h1><p>Le planning s’affichera dès que la connexion revient.</p><button class="btn plein" data-a="relire">Réessayer</button></div>`; return; } }
+  else { horsLigne = false; D = r; if (!codeEcran) LS.set('copie', r); if (!D.chef) B = null; }
   if (B && B.au < auj()) garderB(null);
+  if (!horsLigne) entretenirRappel();
   if (!discret || !$('#feuille').open) dessiner();
 }
 const garderB = b => { B = b; LS.set('brouillon', b); };
 async function reglages(modif) { // le gestionnaire change un réglage : pièces, tâches, famille, compétences, mot
   const c = structuredClone(D.config); modif(c);
-  const r = await rpc('config', { p_jeton: LS.get('jeton'), p_config: c, p_version: D.version });
+  const r = await rpc('config', { p_jeton: leJeton(), p_config: c, p_version: D.version });
   if (r.erreur === 'VERSION') { dire(DIT.VERSION); await lire(); return false; }
   if (rate(r)) return false;
   D.config = c; D.version = r.version; LS.set('copie', D); dessiner(); return true;
 }
-function sortir() { LS.set('jeton', null); LS.set('copie', null); garderB(null); D = null; $('#feuille').close(); entree(); }
+function sortir() { if (codeEcran) { jetonEcran = null; D = null; return lire(); } LS.set('jeton', null); LS.set('copie', null); garderB(null); D = null; $('#feuille').close(); entree(); }
 
 /* ===== Raccourcis ===== */
 const moi = () => P(D.moi), P = id => D.config.membres.find(m => m.id === id) || { prenom: id ? 'Ancien membre' : 'À prendre', emoji: id ? '👤' : '✋', couleur: 9 };
@@ -206,7 +223,7 @@ const passages = j => dansB(j) ? D.passages.filter(p => p.jour === j && p.statut
 const trouver = id => (B && B.liste.find(p => p.id === id)) || D.passages.find(p => p.id === id);
 const actives = () => D.config.taches.filter(t => !t.sup);
 const rythme = t => t.freq.t === 'jours' ? (t.freq.j.length === 7 ? 'Tous les jours' : t.freq.j.map(j => JC[j - 1]).join(', ')) : t.freq.t === 'sem' ? ({ 1: 'Chaque semaine', 2: 'Toutes les 2 semaines', 4: 'Tous les mois', 13: 'Tous les 3 mois', 26: 'Tous les 6 mois' }[t.freq.n] || `Toutes les ${t.freq.n} semaines`) + (t.freq.j ? ', le ' + JS[t.freq.j - 1] : '') : 'Quand on l’ajoute';
-const quiDit = t => t.qui === 'libre' ? 'à prendre par un volontaire' : t.qui && t.qui !== 'auto' ? 'toujours ' + P(t.qui).prenom : 'à tour de rôle';
+const quiDit = t => t.qui === 'semaine' ? 'une personne par semaine' : t.qui === 'libre' ? 'à prendre par un volontaire' : t.qui && t.qui !== 'auto' ? 'toujours ' + P(t.qui).prenom : 'à tour de rôle';
 const semTotal = (id, l) => { let p = 0, f = 0; for (let i = 0; i < 7; i++) passages(M.plus(l, i)).forEach(x => { if ((x.statut === 'fait' ? x.fait_par : x.membre) === id) { const m = T(x.tache).min; p += m; if (x.statut === 'fait') f += m; } }); return { p, f }; };
 
 /* ===== Morceaux d'écran ===== */
@@ -218,6 +235,20 @@ function ligneTache(p, o = {}) {
   <button class="corps" data-a="fiche" data-id="${p.id}"><b>${e(t.nom)}</b><span>${e(inf.filter(Boolean).join(' · '))}</span>${al ? `<span class="al">${e(al)}</span>` : ''}</button>
   ${o.qui ? past(P(f ? p.fait_par : p.membre), 1) : ''}</div>`;
 }
+/* ===== Écran partagé (iPad) : #ecran=CODE ===== */
+let eVue = 'jour', eTouche = Date.now();
+const ECRAN = () => D && D.moi === 'ecran';
+function vEcran() {
+  const a = auj(), l = D.passages.filter(p => p.jour === a || (p.jour < a && p.jour >= M.plus(a, -7) && p.statut !== 'fait')), f = l.filter(p => p.statut === 'fait').length;
+  const qui = p => p.statut === 'fait' ? p.fait_par : p.membre || null, mot = D.config.mot;
+  const col = id => { const L = l.filter(p => qui(p) === id).sort((x, y) => (x.statut === 'fait') - (y.statut === 'fait')), n = L.filter(p => p.statut !== 'fait').length, m = P(id);
+    return `<section class="col c${m.couleur}"><div class="t"><span aria-hidden="true">${e(m.emoji)}</span><div><b>${e(m.prenom)}</b><small>${id && M.absent(m, a) ? 'Absent' : !L.length ? 'Rien aujourd’hui' : n ? pl(n, 'tâche') + ', ' + duree(L.filter(p => p.statut !== 'fait').reduce((s, p) => s + T(p.tache).min, 0)) : 'Tout est fait'}</small></div></div><div class="l">${L.map(p => { const ok = p.statut === 'fait', al = p.statut === 'refaire' ? 'À refaire' + (p.mot ? ' : ' + p.mot : '') : p.souci ? 'Souci : ' + p.souci : !ok && p.jour < a ? 'En retard' : ''; return `<button class="et ${ok ? 'fait' : ''}" data-a="ecoche" data-id="${p.id}" aria-pressed="${ok}"><i>${ok ? '✓' : ''}</i><span><b>${e(T(p.tache).nom)}</b><small>${e([ou(p.tache), duree(T(p.tache).min)].filter(Boolean).join(' · '))}</small>${al ? `<small class="al">${e(al)}</small>` : ''}</span></button>`; }).join('')}</div></section>`; };
+  const cols = `<div class="cols">${D.config.membres.map(m => col(m.id)).join('')}${l.some(p => !qui(p)) ? col(null) : ''}</div>`;
+  return `<header class="haut"><div class="h">${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</div><div class="d"><b>${dt(a, { weekday: 'long', day: 'numeric', month: 'long' })}</b><span class="doux">${l.length ? `${f} sur ${l.length} faites aujourd’hui` : 'Aucune tâche aujourd’hui'}</span></div><button class="btn" data-a="evue" data-v="jour" aria-pressed="${eVue === 'jour'}">Aujourd’hui</button><button class="btn" data-a="evue" data-v="maison" aria-pressed="${eVue === 'maison'}">La maison</button></header>
+  ${horsLigne ? '<p class="note">Pas de réseau : voici le dernier planning connu.</p>' : ''}${mot && mot.texte ? `<div class="mot"><b>${e(P(mot.de).prenom)} :</b> ${e(mot.texte)}</div>` : ''}
+  <div class="corpsec">${eVue === 'jour' ? cols : maisonHtml(D.config, D.dernieres, 'La maison', 'Une pièce propre s’allume. Touche-la pour voir ses tâches.')}</div>`;
+}
+function eQui(p) { F = { t: 'equi', id: p.id }; feuille('Qui l’a faite ?', `<div class="qui">${D.config.membres.map(m => `<button data-a="eparqui" data-v="${m.id}" style="background:var(--creux)">${past(m)}${e(m.prenom)}</button>`).join('')}</div>`, e(T(p.tache).nom)); }
 const LUM = { nickel: 'Nickel', moyen: 'Ça va', afaire: 'À faire', attente: 'À faire', vide: '' };
 function maisonHtml(cfg, dern, titre, texte) {
   const bouton = p => { const s = M.etatPiece(cfg, p.id, dern, auj()); return `<button class="piece ${s.code}" data-a="piece" data-id="${p.id}"><span class="e" aria-hidden="true">${e(p.emoji)}</span>${e(p.nom)}${LUM[s.code] ? `<small>${LUM[s.code]}</small>` : ''}</button>`; };
@@ -235,6 +266,11 @@ function dessinerNav() {
 function dessiner() {
   if (!D) return; if (vue === 'gerer' && !D.chef) vue = 'jour';
   document.title = D.config.nom || 'Ménage Maison';
+  document.body.classList.toggle('ecran', ECRAN());
+  if (ECRAN()) { // on redessine toutes les minutes : garder l'endroit où l'on avait fait défiler
+    const y = [...document.querySelectorAll('.col .l,.corpsec')].map(x => x.scrollTop); $('#nav').hidden = true; $('#app').innerHTML = vEcran();
+    [...document.querySelectorAll('.col .l,.corpsec')].forEach((x, i) => { x.scrollTop = y[i] || 0; }); return;
+  }
   $('#app').innerHTML = (horsLigne ? '<p class="note" style="margin-bottom:14px">Pas de réseau : voici le dernier planning connu.</p>' : '') + ({ jour: vJour, planning: vPlanning, famille: vFamille, gerer: vGerer }[vue])();
   dessinerNav();
 }
@@ -351,7 +387,7 @@ function fFiche(id) {
   if (f && (D.chef || mien || p.fait_par === D.moi)) h += '<button class="btn large" data-a="act" data-x="a_faire">Finalement, pas encore faite</button>';
   if (!f && !br && mien && !p.souci && !D.chef) h += champ('Tu ne peux pas ?', `<div class="choix">${['Je ne suis pas là', 'Pas le temps', 'Je ne sais pas faire', 'Il manque un produit'].map(x => `<button data-a="souci" data-v="${x}">${x}</button>`).join('')}</div>`);
   if (p.souci && mien) h += '<button class="btn large" data-a="souci" data-v="">Finalement je peux</button>';
-  if (D.chef && !f) h += champ('Donner à', choix('membre', [...gensCh(), [null, '✋ À prendre']], p.membre || null)) + champ('Jour', choix('jour', (br ? Array.from({ length: 7 }, (_, i) => M.plus(M.lundiDe(p.jour), i)).filter(j => dansB(j)) : Array.from({ length: 7 }, (_, i) => M.plus(auj(), i)).concat(p.jour > M.plus(auj(), 6) ? [p.jour] : [])).map(j => [j, dt(j, { weekday: 'short', day: 'numeric' })]), p.jour));
+  if (D.chef && !f) h += champ(T(p.tache).qui === 'semaine' ? 'Donner à (pour le reste de la semaine)' : 'Donner à', choix('membre', [...gensCh(), [null, '✋ À prendre']], p.membre || null)) + champ('Jour', choix('jour', (br ? Array.from({ length: 7 }, (_, i) => M.plus(M.lundiDe(p.jour), i)).filter(j => dansB(j)) : Array.from({ length: 7 }, (_, i) => M.plus(auj(), i)).concat(p.jour > M.plus(auj(), 6) ? [p.jour] : [])).map(j => [j, dt(j, { weekday: 'short', day: 'numeric' })]), p.jour));
   if (D.chef && f) h += `<label class="ch">Pas assez bien fait ?<input id="motref" maxlength="200" placeholder="Ce qu’il manque (facultatif)"></label><button class="btn large" data-a="act" data-x="refaire">Demander de refaire</button>`;
   if (D.chef && !f) h += '<button class="btn alerte large" data-a="retirer">Retirer du planning</button>';
   feuille(e(t.nom), h, e([R(t.piece).nom, duree(t.min), dt(p.jour, { weekday: 'long', day: 'numeric', month: 'long' }), P(p.membre).prenom].filter(Boolean).join(' · ')));
@@ -371,7 +407,7 @@ function fTache(id) {
   ${champ('Durée', choix('min', [5, 10, 15, 20, 30, 45, 60, 90].concat([5, 10, 15, 20, 30, 45, 60, 90].includes(v.min) ? [] : [v.min]).map(m => [m, duree(m)]), v.min))}
   ${champ('Rythme', choix('rythme', FREQ, v.rythme))}
   ${v.rythme === 'jx' ? champ('Quels jours ?', choix('jours', JC.map((j, i) => [i + 1, j]), v.jours)) : ''}${v.rythme[0] === 's' ? champ('Un jour précis ?', choix('le', [[null, 'Peu importe'], ...JC.map((j, i) => [i + 1, j])], v.le)) : ''}
-  ${champ('Qui la fait ?', choix('qui', [['auto', 'À tour de rôle'], ['libre', '✋ Volontaire'], ...D.config.membres.map(m => [m.id, past(m, 1) + 'Toujours ' + e(m.prenom)])], v.qui || 'auto'))}
+  ${champ('Qui la fait ?', choix('qui', [['auto', 'À tour de rôle'], ['semaine', 'La même toute la semaine, puis on change'], ['libre', '✋ Volontaire'], ...D.config.membres.map(m => [m.id, past(m, 1) + 'Toujours ' + e(m.prenom)])], v.qui || 'auto'))}
   <label class="ch">Compétence demandée<select data-f="comp">${D.config.comps.map(c => `<option value="${c.id}" ${c.id === v.comp ? 'selected' : ''}>${e(c.nom)}</option>`).join('')}</select></label>
   <label class="ch">Conseils pour bien la faire<textarea data-f="aide" rows="3" maxlength="400" placeholder="Produit à utiliser, où il est rangé…">${e(v.aide || '')}</textarea></label>
   <button class="btn plein large" data-a="okTache">Enregistrer</button>${F.id ? '<button class="btn alerte large" data-a="supTache">Supprimer la tâche</button>' : ''}`);
@@ -405,9 +441,45 @@ function generer(d, n, hasard) {
   for (let i = 0; i < n; i++) { const s = M.proposer(D.config, M.plus(d, 7 * i), histo, auj(), hasard).map(p => ({ ...p, id: 'b' + uid(), statut: 'a_faire' })); liste.push(...s); histo = histo.concat(s); }
   garderB({ efface: d, du: d < auj() ? auj() : d, au: M.plus(d, 7 * n - 1), d, n, liste }); lundi = M.lundiDe(B.du); choisi = B.du; vue = 'planning'; fermer(); dessiner(); scrollTo(0, 0);
 }
+/* ===== Rappels sur ce téléphone ===== */
+const rappels = () => LS.get('rappels') || { matin: null, soir: null };
+const PUSH = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const octets = c => Uint8Array.from(atob(c.replace(/-/g, '+').replace(/_/g, '/')), x => x.charCodeAt(0));
+async function abonner(r) { // abonne l'appareil et range ses heures dans la base ; renvoie l'adresse, ou null
+  const reg = await navigator.serviceWorker.ready; let s = await reg.pushManager.getSubscription();
+  const cle = await rpc('cle_push', {}); if (!cle || cle.erreur) { rate(cle || { erreur: 'SERVEUR' }); return null; }
+  if (s && s.options.applicationServerKey && String(new Uint8Array(s.options.applicationServerKey)) !== String(octets(cle))) { await s.unsubscribe(); s = null; }
+  s = s || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: octets(cle) });
+  const j = s.toJSON(); return rate(await rpc('rappel', { p_jeton: leJeton(), p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_matin: r.matin, p_soir: r.soir })) ? null : j.endpoint;
+}
+async function reglerRappel(r) {
+  const avant = rappels(), neuf = avant.matin == null && avant.soir == null, stop = r.matin == null && r.soir == null;
+  try {
+    if (!stop && await Notification.requestPermission() !== 'granted') { feuille('Notifications bloquées', '<p>Le téléphone refuse les notifications de cette appli. Autorise-les dans ses réglages, puis reviens ici.</p><button class="btn plein large" data-a="fermer">D’accord</button>'); return; }
+    if (stop) await oublierRappel();
+    else { const adresse = await abonner(r); if (!adresse) return;
+      if (neuf) { const x = await fetch(URL_BASE.replace('rest/v1/rpc/', 'functions/v1/rappels'), { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CLE_PUB }, body: JSON.stringify({ jeton: leJeton(), endpoint: adresse }) }).then(q => q.json()).catch(() => ({})); dire(x.ok ? 'Une notification d’essai arrive' : 'Rappel enregistré, mais l’essai n’est pas parti'); } else dire('Rappel enregistré'); }
+    LS.set('rappels', stop ? null : r); LS.set('rappels_le', auj()); fProfil();
+  } catch (x) { dire('Ce téléphone n’a pas accepté les rappels.'); }
+}
+async function oublierRappel() { // aussi quand on change de personne
+  LS.set('rappels', null); if (!PUSH()) return;
+  const reg = await navigator.serviceWorker.getRegistration(), s = reg && await reg.pushManager.getSubscription(); if (!s) return;
+  if (leJeton()) await rpc('rappel', { p_jeton: leJeton(), p_endpoint: s.endpoint, p_p256dh: '', p_auth: '', p_matin: null, p_soir: null });
+  await s.unsubscribe();
+}
+// Une fois par jour : si le téléphone a changé d'adresse de notification, on la remet à jour.
+async function entretenirRappel() { const r = LS.get('rappels'); if (!r || codeEcran || LS.get('rappels_le') === auj() || !PUSH() || Notification.permission !== 'granted') return; LS.set('rappels_le', auj()); try { await abonner(r); } catch {} }
+function rappelsHtml() {
+  if (IOS && !POSE) return '<p class="doux">Sur iPhone, mets d’abord l’appli sur l’écran d’accueil (juste au-dessus), ouvre-la depuis là, puis reviens ici.</p>';
+  if (!PUSH()) return '<p class="doux">Ce navigateur ne sait pas envoyer de rappels.</p>';
+  const r = rappels(), h = (n, L) => `<div class="choix">${[[null, 'Non'], ...L.map(x => [x * 60, x + ' h'])].map(([v, l]) => `<button data-a="rappel" data-n="${n}" data-v="${v}" aria-pressed="${r[n] === v}">${l}</button>`).join('')}</div>`;
+  return `<p class="petit">Le matin : tes tâches du jour</p>${h('matin', [6, 7, 8, 9, 10, 12])}<p class="petit">Le soir : seulement s’il t’en reste</p>${h('soir', [16, 17, 18, 19, 20])}`;
+}
 function fProfil() {
   const c = D.pins.includes(D.moi); F = { t: 'profil' };
   feuille(e(moi().prenom), `${!POSE ? `<div class="champ"><b>Mettre l’appli sur l’écran d’accueil</b><p class="doux">${IOS ? 'Dans Safari, touche le bouton Partager (le carré avec une flèche), puis « Sur l’écran d’accueil ».' : 'Dans le menu ⋮ du navigateur, choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».'}</p></div>` : ''}
+  <div class="champ"><b>Me rappeler mes tâches</b>${rappelsHtml()}</div>
   <div class="champ"><b>${c ? 'Changer mon code' : 'Protéger mon profil par un code'}</b>${c ? '<input class="saisie" id="pin0" type="password" inputmode="numeric" maxlength="8" placeholder="Code actuel" aria-label="Code actuel">' : ''}<input class="saisie" id="pin1" type="password" inputmode="numeric" maxlength="8" placeholder="Nouveau code, 4 à 8 chiffres" aria-label="Nouveau code"><button class="btn" data-a="okPin">Enregistrer le code</button></div>
   <button class="btn large" data-a="relire">Actualiser</button><button class="btn large" data-a="quitter">Changer de personne</button><p class="doux petit">Version ${VERSION}</p>`);
 }
@@ -440,19 +512,23 @@ async function jesuis(id, pin) {
 /* ===== Actions ===== */
 async function agir(p, x, texte) {
   const avant = M.etatPiece(D.config, T(p.tache).piece, D.dernieres, auj()).code;
-  const r = await rpc('action', { p_jeton: LS.get('jeton'), p_id: p.id, p_action: x, p_texte: texte ?? null });
+  const r = await rpc('action', { p_jeton: leJeton(), p_id: p.id, p_action: x, p_texte: texte ?? null });
   if (rate(r)) { if (r.erreur === 'ABSENT' || r.erreur === 'PRIS') lire(); return false; }
   Object.assign(p, r);
-  if (x === 'fait') { D.dernieres[p.tache] = { jour: auj(), par: D.moi }; const ap = M.etatPiece(D.config, T(p.tache).piece, D.dernieres, auj()).code; dire(ap === 'nickel' && avant !== 'nickel' ? `${R(T(p.tache).piece).nom} : nickel, la lumière s’allume` : 'Bien joué'); }
+  if (x === 'fait') { D.dernieres[p.tache] = { jour: auj(), par: p.fait_par }; const ap = M.etatPiece(D.config, T(p.tache).piece, D.dernieres, auj()).code; dire(ap === 'nickel' && avant !== 'nickel' ? `${R(T(p.tache).piece).nom} : nickel, la lumière s’allume` : 'Bien joué'); }
   if (x === 'a_faire' || x === 'refaire') lire(1);
-  LS.set('copie', D); return true;
+  if (!codeEcran) LS.set('copie', D); return true;
 }
 const futurs = f => D.passages.filter(p => p.statut !== 'fait' && p.jour >= auj() && f(p));
-const passage = (p, o) => rpc('passage', { p_jeton: LS.get('jeton'), p_id: p.id || null, p_tache: p.tache, p_jour: o.jour ?? p.jour, p_membre: o.membre === undefined ? p.membre : o.membre, p_suppr: !!o.sup });
+const passage = (p, o) => rpc('passage', { p_jeton: leJeton(), p_id: p.id || null, p_tache: p.tache, p_jour: o.jour ?? p.jour, p_membre: o.membre === undefined ? p.membre : o.membre, p_suppr: !!o.sup });
 const A = {
   voir: () => { vue = 'planning'; lundi = M.lundiDe(auj()); choisi = auj(); dessiner(); scrollTo(0, 0); },
+  evue: b => { eVue = b.v; dessiner(); },
+  ecoche: async b => { const p = trouver(b.id), ok = p.statut === 'fait'; if (!ok && !p.membre) return eQui(p); if (await agir(p, ok ? 'a_faire' : 'fait')) dessiner(); },
+  eparqui: async b => { if (await agir(trouver(F.id), 'fait', b.v)) { fermer(); dessiner(); } },
+  rappel: async b => { const v = JSON.parse(b.v); await reglerRappel({ ...rappels(), [b.n]: v }); },
   relire: () => { fermer(); lire(); }, vue: b => { vue = b.v; sous = null; dessiner(); scrollTo(0, 0); }, sous: b => { sous = b.s; dessiner(); scrollTo(0, 0); }, retour: () => { sous = null; dessiner(); scrollTo(0, 0); }, fermer,
-  jesuis: b => jesuis(b.id), profil: fProfil, quitter: async () => { await rpc('sortie', { p_jeton: LS.get('jeton') }); sortir(); },
+  jesuis: b => jesuis(b.id), profil: fProfil, quitter: async () => { try { await oublierRappel(); } catch {} await rpc('sortie', { p_jeton: leJeton() }); sortir(); },
   sem: b => { lundi = M.plus(lundi, +b.n); dessiner(); }, jour: b => { choisi = b.j; dessiner(); }, imprimer,
   fiche: b => fFiche(b.id), piece: b => fPiece(b.id), preparer: fPreparer, oui: () => F.suite(),
   cocher: async b => { const p = trouver(b.id); if (p.statut !== 'fait' && p.membre && p.membre !== D.moi) return fFiche(b.id); // la tâche d'un autre : on demande avant
@@ -461,15 +537,15 @@ const A = {
   souci: async b => { if (await agir(trouver(F.id), 'souci', b.v)) { fermer(); dire(b.v ? 'C’est transmis' : 'C’est noté'); dessiner(); } },
   retirer: async () => { const p = trouver(F.id); if (B && B.liste.includes(p)) { B.liste = B.liste.filter(x => x !== p); garderB(B); } else { if (rate(await passage(p, { sup: 1 }))) return; D.passages = D.passages.filter(x => x !== p); } fermer(); dessiner(); },
   gen: b => generer(b.d, +b.n), rebattre: () => { generer(B.d, B.n, 1); dire('Nouvelle proposition'); }, abandon: () => { garderB(null); dessiner(); },
-  publier: async () => { const r = await rpc('planifier', { p_jeton: LS.get('jeton'), p_du: B.efface, p_au: B.au, p_passages: B.liste.map(({ tache, jour, membre }) => ({ tache, jour, membre })) }); if (rate(r)) return; garderB(null); if (!(D.config.guide || {}).envoi) await reglages(c => { c.guide = { ...c.guide, envoi: 1 }; }); await lire(); dire('Planning envoyé à la famille'); },
+  publier: async () => { const r = await rpc('planifier', { p_jeton: leJeton(), p_du: B.efface, p_au: B.au, p_passages: B.liste.map(({ tache, jour, membre }) => ({ tache, jour, membre })) }); if (rate(r)) return; garderB(null); if (!(D.config.guide || {}).envoi) await reglages(c => { c.guide = { ...c.guide, envoi: 1 }; }); await lire(); dire('Planning envoyé à la famille'); },
   ajouter: () => { F = { t: 'ajout', v: { tache: actives()[0]?.id, jour: choisi < auj() ? auj() : choisi, membre: null } }; fAjout(); },
   okAjout: async () => { const v = F.v; if (dansB(v.jour)) { B.liste.push({ ...v, id: 'b' + uid(), statut: 'a_faire' }); garderB(B); } else { const r = await passage(v, {}); if (rate(r)) return; D.passages.push(r); } lundi = M.lundiDe(v.jour); choisi = v.jour; fermer(); dessiner(); },
   mot: () => { F = { t: 'mot' }; feuille('Un mot pour la famille', `<label class="ch">Ton message<textarea id="mottxt" rows="4" maxlength="300">${e(D.config.mot?.texte || '')}</textarea></label><button class="btn plein large" data-a="okMot">Afficher</button>${D.config.mot?.texte ? '<button class="btn large" data-a="supMot">Enlever le mot</button>' : ''}`); },
   okMot: async () => { const x = $('#mottxt').value.trim(); if (await reglages(c => { c.mot = { texte: x, de: D.moi }; })) fermer(); }, supMot: async () => { if (await reglages(c => { c.mot = null; })) fermer(); },
-  inviter: () => { F = null; const l = lienMaison(); feuille('Inviter la famille', `<p>Envoie ce lien à chacun. Il suffit de l’ouvrir et de toucher son prénom.</p><p class="note" style="overflow-wrap:anywhere;font-weight:500">${e(l)}</p><button class="btn plein large" data-a="partager">Envoyer le lien</button><p class="doux petit">Garde-le dans la famille : il ouvre votre planning.</p>`); },
+  inviter: () => { F = null; const l = lienMaison(); feuille('Inviter la famille', `<p>Envoie ce lien à chacun. Il suffit de l’ouvrir et de toucher son prénom.</p><p class="note" style="overflow-wrap:anywhere;font-weight:500">${e(l)}</p><button class="btn plein large" data-a="partager">Envoyer le lien</button><p class="doux petit">Garde-le dans la famille : il ouvre votre planning.</p><div class="champ"><b>Sur une tablette fixée au mur</b><p class="doux" style="overflow-wrap:anywhere">Ouvre plutôt cette adresse : ${e(l.replace('#maison=', '#ecran='))}</p></div>`); },
   partager: async () => { const l = lienMaison(); try { if (navigator.share) return await navigator.share({ title: 'Ménage Maison', text: 'Notre planning du ménage. Ouvre et touche ton prénom :', url: l }); await navigator.clipboard.writeText(l); dire('Lien copié'); } catch (x) { if (x.name !== 'AbortError') dire('Copie le lien à la main'); } },
   guide: async b => { if (await reglages(c => { c.guide = { ...c.guide, [b.k]: 1 }; })) A.retour(); },
-  coeur: b => reglages(c => { const t = c.taches.find(x => x.id === b.id); t.qui = t.qui === D.moi ? 'auto' : D.moi; }),
+  coeur: b => reglages(c => { const t = c.taches.find(x => x.id === b.id); if (t.qui === D.moi) t.qui = t.quiAvant || 'auto'; else { t.quiAvant = t.qui; t.qui = D.moi; } }),
   niveau: b => reglages(c => { const m = c.membres.find(x => x.id === b.m); m.comp = { ...m.comp, [b.c]: (M.niveau(m, b.c) + 2) % 3 }; }),
   tache: b => { F = null; fTache(b.id); }, editpiece: b => { F = null; fEditPiece(b.id); }, membre: b => { F = null; fMembre(b.id); },
   okTache: async () => {
@@ -487,11 +563,17 @@ const A = {
     const pb = futurs(p => p.membre === id && M.absent(m, p.jour)); fermer();
     if (pb.length) confirmer(`${e(m.prenom)} est absent`, `${pl(pb.length, 'tâche')} ${pb.length > 1 ? 'tombent' : 'tombe'} pendant son absence. Les mettre dans « À prendre » ?`, 'Oui', async () => { for (const p of pb) await passage(p, { membre: '' }); fermer(); lire(); }); },
   supMembre: () => { const id = F.id; confirmer(`Retirer ${e(P(id).prenom)} ?`, 'Cette personne n’aura plus accès à l’appli. Ses tâches à venir passent dans « À prendre ».', 'Retirer', async () => { const L = futurs(p => p.membre === id); if (await reglages(c => { c.membres = c.membres.filter(m => m.id !== id); c.taches.forEach(t => { if (t.qui === id) t.qui = 'auto'; }); })) { for (const p of L) await passage(p, { membre: '' }); fermer(); lire(); } }); },
-  oubli: async () => { if (!rate(await rpc('pin', { p_jeton: LS.get('jeton'), p_ancien: null, p_nouveau: null, p_membre: F.id }))) { D.pins = D.pins.filter(x => x !== F.id); fermer(); dire('Code effacé'); } },
-  okPin: async () => { const n = $('#pin1').value; if (!/^\d{4,8}$/.test(n)) return dire(DIT.PIN_A_CREER); if (!rate(await rpc('pin', { p_jeton: LS.get('jeton'), p_ancien: $('#pin0')?.value || null, p_nouveau: n }))) { D.pins.push(D.moi); fermer(); dire('Code enregistré'); } },
+  oubli: async () => { if (!rate(await rpc('pin', { p_jeton: leJeton(), p_ancien: null, p_nouveau: null, p_membre: F.id }))) { D.pins = D.pins.filter(x => x !== F.id); fermer(); dire('Code effacé'); } },
+  okPin: async () => { const n = $('#pin1').value; if (!/^\d{4,8}$/.test(n)) return dire(DIT.PIN_A_CREER); if (!rate(await rpc('pin', { p_jeton: leJeton(), p_ancien: $('#pin0')?.value || null, p_nouveau: n }))) { D.pins.push(D.moi); fermer(); dire('Code enregistré'); } },
   ch: async b => {
     const v = JSON.parse(b.v), n = b.n;
-    if (F.t === 'fiche') { const p = trouver(F.id); if (B && B.liste.includes(p)) { p[n] = v; delete p.personne; garderB(B); } else { const r = await passage(p, { [n]: v === null ? '' : v }); if (rate(r)) return; Object.assign(p, r); } dessiner(); return fFiche(F.id); }
+    if (F.t === 'fiche') { const p = trouver(F.id);
+      if (n === 'membre' && T(p.tache).qui === 'semaine') { // toute la semaine change de main, à partir de ce jour
+        const fin = M.plus(M.lundiDe(p.jour), 6), suite = L => L.filter(x => x.tache === p.tache && x.statut !== 'fait' && x.jour >= p.jour && x.jour <= fin);
+        if (B && B.liste.includes(p)) { suite(B.liste).forEach(x => { x.membre = v; delete x.personne; }); garderB(B); }
+        else for (const x of suite(D.passages)) { const r = await passage(x, { membre: v === null ? '' : v }); if (rate(r)) return; Object.assign(x, r); }
+        dessiner(); return fFiche(F.id);
+      } if (B && B.liste.includes(p)) { p[n] = v; delete p.personne; garderB(B); } else { const r = await passage(p, { [n]: v === null ? '' : v }); if (rate(r)) return; Object.assign(p, r); } dessiner(); return fFiche(F.id); }
     if (n === 'jours') { const s = new Set(F.v.jours || [1, 2, 3, 4, 5, 6, 7]); s.has(v) ? s.delete(v) : s.add(v); F.v.jours = [...s].sort(); } else F.v[n] = v;
     ({ tache: fTache, piece: fEditPiece, membre: fMembre, ajout: fAjout })[F.t]();
   }
@@ -513,17 +595,19 @@ document.addEventListener('submit', async ev => {
   try { if (ev.target.dataset.s === 'code') { const c = propre($('#codem').value); if (c) { LS.set('code', c); await entree(); } } else await jesuis(F.id, $('#pin').value || '-'); } finally { occupe = false; }
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && D && !occupe) lire(1); });
-setInterval(() => { if (!document.hidden && D && !occupe) lire(1); }, 60000);
+document.addEventListener('touchstart', () => { eTouche = Date.now(); }, { passive: true });
+setInterval(() => { if (document.hidden || !D || occupe) return; if (ECRAN() && Date.now() - eTouche > 18e4) { eVue = 'jour'; if ($('#feuille').open) fermer(); } lire(1); }, 60000);
 
 function invitation() { // lien reçu : #maison=CODE, et &cle=… pour le premier gestionnaire
-  const h = new URLSearchParams(location.hash.slice(1)), c = propre(h.get('maison')); if (!c) return;
+  const h = new URLSearchParams(location.hash.slice(1)); codeEcran = propre(h.get('ecran')) || null; jetonEcran = null; if (codeEcran) return;
+  const c = propre(h.get('maison')); if (!c) return;
   if (LS.get('code') !== c) { LS.set('jeton', null); LS.set('copie', null); LS.set('code', c); }
   if (h.get('cle')) LS.set('cle', propre(h.get('cle')));
-  // Sur iPhone et iPad, l'appli posée sur l'écran d'accueil ne partage rien avec Safari : on garde le code dans l'adresse (et pas de manifeste, qui l'effacerait).
+  // Sur iPhone et iPad, l'appli posée sur l'écran d'accueil ne partage rien avec Safari : on garde le code dans l'adresse (manifest-ios.webmanifest n'a pas de start_url, qui l'effacerait).
   if (!IOS) history.replaceState(null, '', location.pathname);
 }
-if (IOS) document.querySelector('link[rel=manifest]').remove();
-invitation(); addEventListener('hashchange', () => { invitation(); lire(); });
+if (IOS) document.querySelector('link[rel=manifest]').href = 'manifest-ios.webmanifest';
+invitation(); addEventListener('hashchange', () => { D = null; invitation(); lire(); });
 lire();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>

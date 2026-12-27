@@ -54,6 +54,19 @@
         une.push([t, voulu.length ? voulu : jours]);
       }
     });
+    // « une personne par semaine » : le suivant dans l'ordre de la famille ; ses jours d'absence vont à quelqu'un d'autre
+    const tenant = t => {
+      const cette = faits.find(p => p.tache === t.id), dates = une.filter(u => u[0] === t).map(u => u[1][0]), n = membres.length;
+      if (cette && membres.some(m => m.id === cette.membre)) return cette.membre;
+      const vieux = histo.filter(p => p.tache === t.id && p.jour < lundi && p.membre).sort((a, b) => a.jour < b.jour ? 1 : -1), der = vieux.length ? lundiDe(vieux[0].jour) : null, nb = {};
+      vieux.filter(p => p.jour >= der).forEach(p => { nb[p.membre] = (nb[p.membre] || 0) + 1; });
+      const dernier = Object.keys(nb).sort((a, b) => nb[b] - nb[a])[0], i = membres.findIndex(m => m.id === dernier);
+      const rang = i >= 0 ? i + 1 : hasard ? G.Math.floor(G.Math.random() * n) : 0, tour = membres.map((_, k) => membres[(rang + k) % n]).filter(m => niveau(m, t.comp) > 0);
+      const jrs = m => dates.filter(j => present(m, j)).length;
+      return (tour.find(m => jrs(m) > dates.length / 2) || tour.find(jrs) || {}).id;
+    };
+    const semaine = {}; dues.filter(t => t.qui === 'semaine').forEach(t => { semaine[t.id] = tenant(t); });
+    for (let i = une.length - 1; i >= 0; i--) { const [t, d] = une[i], m = membres.find(x => x.id === semaine[t.id]), j = m && d.find(x => present(m, x)); if (j) { compter(m.id, t, j); out.push({ tache: t.id, jour: j, membre: m.id }); une.splice(i, 1); } }
     une.sort((a, b) => (a[0].qui && a[0].qui !== 'auto' ? 0 : 1) - (b[0].qui && b[0].qui !== 'auto' ? 0 : 1) || a[1].length - b[1].length || b[0].min - a[0].min);
     une.forEach(([t, d]) => poser(t, d));
     return out;
