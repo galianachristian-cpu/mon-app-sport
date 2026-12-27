@@ -18,6 +18,8 @@
 
   /* Propose une semaine. histo : passages déjà connus (faits ou prévus). hasard : 0 à 1, pour obtenir une autre proposition. */
   function proposer(cfg, lundi, histo, aujourdhui, hasard) {
+    // tâche.debut { lundi, qui, jour (facultatif, 1 à 7) } : cette semaine-là, c'est cette personne qui commence ; ensuite la tâche tourne comme prévu
+    cfg = { ...cfg, taches: cfg.taches.map(t => t.debut && t.debut.lundi === lundi ? { ...t, qui: t.debut.qui, freq: t.debut.jour ? { ...t.freq, j: t.debut.jour } : t.freq } : t) };
     const gens = t => equipe(cfg, t).filter(m => (m.part == null ? 100 : m.part) > 0), out = [];
     const jours = [0, 1, 2, 3, 4, 5, 6].map(i => plus(lundi, i)).filter(j => j >= aujourdhui), fin = plus(lundi, 6);
     if (!jours.length) return out;
@@ -87,12 +89,13 @@
       const part = m => (m.part == null ? 100 : m.part) / 100, G0 = {}, alea = {};
       const base = faits.filter(p => T[p.tache]).map(p => ({ tache: p.tache, jour: p.jour, membre: p.fait_par || p.membre })), tout = base.concat(L), mobiles = L.slice(debut).filter(p => p.membre && p.dates);
       cfg.membres.forEach(m => { G0[m.id] = tout.filter(p => p.membre === m.id); });
+      const juste = tout.reduce((s, p) => s + T[p.tache].min, 0) / Math.max(.01, cfg.membres.reduce((s, m) => s + part(m), 0)); // minutes pour une part entière
       const cout = (m, X) => {
         let s = 0, c = 0; const j = {}, k = {}, q = {}, g = {}, n = {};
         X.forEach(p => { const t = T[p.tache]; s += t.min; j[p.jour] = (j[p.jour] || 0) + t.min; k[t.comp] = (k[t.comp] || 0) + t.min; q[t.id] = (q[t.id] || 0) + 1; const lieu = t.piece + p.jour; g[lieu] = (g[lieu] || 0) + 1; n[p.jour] = (n[p.jour] || 0) + 1;
           if (avant[t.id] === m.id && t.freq.t === 'sem') c += 300; if (niveau(m, t.comp) === 1) c += 150; if (t.min >= 30 && t.freq.t === 'sem' && ![3, 6, 7].includes(jsem(p.jour))) c += 200;
           if (hasard) c += (alea[t.id + m.id + p.jour] ??= G.Math.random() * 300 * hasard); });
-        c += s * s * 2 / part(m); for (const x in j) c += j[x] * j[x] * .8 / part(m) + (n[x] === 1 && j[x] < 30 ? 900 : 0); for (const x in g) c -= (g[x] - 1) * 350; for (const x in k) c += k[x] * k[x] * .3; for (const x in q) c += (q[x] - 1) * (q[x] - 1) * 60;
+        c += s * s * 2 / part(m) + Math.max(0, s - juste * part(m) - 10) ** 2 * 8; for (const x in j) c += j[x] * j[x] * .8 / part(m) + (n[x] === 1 && j[x] < 30 ? 900 : 0); for (const x in g) c -= (g[x] - 1) * 350; for (const x in k) c += k[x] * k[x] * .3; for (const x in q) c += (q[x] - 1) * (q[x] - 1) * 60;
         return c;
       };
       const M0 = Object.fromEntries(cfg.membres.map(m => [m.id, m])), C = Object.fromEntries(cfg.membres.map(m => [m.id, cout(m, G0[m.id])]));
