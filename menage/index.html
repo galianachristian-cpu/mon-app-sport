@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ménage Maison</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#12283f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ménage">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<style>
+@font-face{font-family:Bricolage;src:url(police.woff2) format('woff2');font-weight:200 800;font-display:swap}
+:root{color-scheme:light;--fond:#e6eff5;--carte:#fff;--creux:#f1f6f9;--encre:#12283a;--doux:#4d6375;--trait:#c9d9e4;--lien:#1659b7;--ok:#17693f;--alerte:#a8321a;--alerte-f:#fdece7;--eponge:#ffd23f;--nuit:#12283f}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--fond:#0b1722;--carte:#142534;--creux:#1b3042;--encre:#e9f1f7;--doux:#a3b7c6;--trait:#2b4357;--lien:#93c0ff;--ok:#7fd8a6;--alerte:#ffab98;--alerte-f:#3a1f1b;--nuit:#0a1c2e}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100dvh}
+h1,h2,h3,.gros,.nb{font-family:Bricolage,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:30px;font-weight:750;letter-spacing:-.02em}h2{font-size:21px;font-weight:700}h3{font-size:16px;font-weight:700}
+p{margin:0}button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:left;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--lien);outline-offset:2px;border-radius:8px}
+.doux{color:var(--doux)}.petit{font-size:14px}[hidden]{display:none!important}
+#app{max-width:1240px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(104px + env(safe-area-inset-bottom))}
+.tete{display:flex;align-items:center;gap:12px;margin-bottom:18px}.tete>div{flex:1;min-width:0}
+.pile{display:grid;gap:14px;align-content:start;min-width:0}
+.carte{background:var(--carte);border-radius:18px;padding:16px;min-width:0}
+.carte>h2+*{margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:14px;font-weight:650;text-align:center;background:var(--creux);border:1px solid var(--trait)}
+.btn.plein{background:var(--eponge);border-color:var(--eponge);color:#12283a}
+.btn.alerte{color:var(--alerte)}.btn.large{width:100%}.btn:disabled{opacity:.5}
+.rang{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lien{color:var(--lien);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+/* pastilles des personnes */
+.pers{--c:#1659b7;display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--c);font-size:23px;flex:none;line-height:1}
+.pers.mini{width:28px;height:28px;font-size:15px}
+.c0{--c:#a9cbff}.c1{--c:#ffb9c9}.c2{--c:#a6e3bf}.c3{--c:#d6c0ff}.c4{--c:#ffcb99}.c5{--c:#9fdfe6}.c9{--c:var(--trait)}
+/* tâche */
+.tache{display:flex;align-items:center;gap:12px;padding:6px 0;border-top:1px solid var(--trait)}
+.liste>.tache:first-child{border-top:0}
+.coche{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:14px}
+.coche i{width:30px;height:30px;border-radius:10px;border:2.5px solid var(--doux);display:grid;place-items:center;transition:background .15s,border-color .15s}
+.fait .coche i{background:var(--eponge);border-color:var(--eponge)}
+.coche svg{width:20px;height:20px;stroke:#12283a;stroke-width:3.4;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24}
+.fait .coche svg{stroke-dashoffset:0;transition:stroke-dashoffset .25s .05s}
+.corps{flex:1;min-width:0;padding:6px 0;min-height:48px;display:grid;align-content:center}
+.corps b{font-weight:600;overflow-wrap:anywhere}.fait .corps b{text-decoration:line-through;text-decoration-color:var(--doux);color:var(--doux);font-weight:500}
+.corps span{font-size:14px;color:var(--doux)}.corps .al{color:var(--alerte);font-weight:600}
+/* la maison en coupe : une pièce propre s'allume */
+.maison{background:linear-gradient(#0d1f33,#1d3f5f 70%,#2a5573);border-radius:22px;padding:18px 14px 0;color:#e9f1f7;overflow:hidden;position:relative}
+.maison h2{padding:0 4px}.maison>p{padding:4px 4px 0;color:#b9cddc;font-size:14px}
+.toit{display:block;width:100%;height:74px;margin-top:8px}
+.murs{background:#e9dfcd;padding:6px;margin:0 5.5%;display:grid;gap:6px}
+.etage{display:flex;flex-wrap:wrap;gap:6px}
+.piece{flex:1 1 var(--l,28%);min-height:76px;padding:8px 6px;display:grid;justify-items:center;align-content:center;gap:2px;text-align:center;font-size:13px;font-weight:600;line-height:1.15;background:#22394e;color:#d5e2ec;border-radius:3px;transition:background .6s,color .6s;overflow-wrap:anywhere}
+.piece .e{font-size:22px;line-height:1.2;filter:grayscale(.75) brightness(.8);transition:filter .6s}
+.piece small{font-weight:500;font-size:12px;opacity:.95}
+.piece.moyen{background:#c2a04a;color:#1d1600}.piece.moyen .e{filter:none}
+.piece.nickel{background:radial-gradient(circle at 50% 0,#fff2b8,#ffd23f 85%);color:#2b2204}.piece.nickel .e{filter:none}
+.piece:focus-visible{outline-color:#fff}
+.sol{background:#2f5b3d;margin:0 -14px;padding:10px 6%;display:flex;flex-wrap:wrap;gap:6px;min-height:22px}
+.sol .piece{background:#23462f;border-radius:10px;min-height:56px}.sol .piece.moyen{background:#c2a04a}.sol .piece.nickel{background:#ffd23f}
+/* barre du bas ou de côté */
+nav{position:fixed;inset:auto 0 0;background:var(--carte);border-top:1px solid var(--trait);display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{flex:1;min-height:54px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:13px;font-weight:600;color:var(--doux);border-radius:14px;position:relative}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-current]{color:var(--encre);background:color-mix(in srgb,var(--eponge) 38%,transparent)}
+nav em{position:absolute;top:4px;left:calc(50% + 8px);min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#a8321a;color:#fff;font:700 12px/20px system-ui;text-align:center}
+/* planning */
+.sem{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.rond{width:46px;height:46px;border-radius:50%;background:var(--carte);display:grid;place-items:center;font-size:22px;flex:none}
+.jours{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.jours button{min-height:62px;border-radius:14px;display:grid;justify-items:center;align-content:center;font-size:13px;color:var(--doux);background:var(--carte)}
+.jours b{font:700 19px/1.15 Bricolage,system-ui;color:var(--encre)}
+.jours i{height:5px;width:24px;border-radius:3px;background:var(--trait);overflow:hidden;margin-top:4px}.jours i u{display:block;height:100%;background:var(--ok)}
+.jours [aria-pressed=true]{background:var(--eponge);color:#12283a}.jours [aria-pressed=true] b{color:#12283a}
+.jours .auj b{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.grille{display:none;width:100%;border-collapse:separate;border-spacing:4px;table-layout:fixed;font-size:14px}
+.grille th{font:650 14px/1.2 system-ui;padding:8px 6px;text-align:left;vertical-align:middle}.grille th:first-child{width:112px}
+.grille td{background:var(--carte);border-radius:10px;padding:5px;vertical-align:top;height:58px}.grille .auj{background:color-mix(in srgb,var(--eponge) 26%,var(--carte));border-radius:10px}
+.bloc{display:block;width:100%;padding:6px 7px;border-radius:7px;background:var(--c);color:#12283a;font-size:13px;line-height:1.25;margin-bottom:4px;overflow-wrap:anywhere}
+.bloc.fait{background:none;color:var(--doux);text-decoration:line-through;box-shadow:inset 0 0 0 1px var(--trait)}.bloc.pb{box-shadow:inset 0 0 0 2px #a8321a}
+.bandeau{background:var(--eponge);color:#12283a;border-radius:18px;padding:14px 16px;display:grid;gap:10px}.bandeau .btn{background:#fff;border-color:#fff;color:#12283a}.bandeau .btn.plein{background:#12283a;border-color:#12283a;color:#fff}
+.note{background:var(--alerte-f);color:var(--alerte);border-radius:14px;padding:10px 14px;font-weight:600;font-size:15px}
+.mot{border-left:0;background:var(--eponge);color:#12283a;border-radius:4px 18px 18px 18px;padding:12px 16px}
+/* réglages */
+.ligne{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 0;border-top:1px solid var(--trait)}
+.liste>.ligne:first-child{border-top:0}.ligne>.t{flex:1;min-width:0;display:grid}.ligne>.t span{font-size:14px;color:var(--doux)}.ligne .fl{color:var(--doux);font-size:20px}
+.ligne button.t{min-height:48px;align-content:center}
+.num{width:32px;height:32px;border-radius:50%;background:var(--eponge);color:#12283a;display:grid;place-items:center;font:750 16px Bricolage,system-ui;flex:none}.num.ok{background:var(--ok);color:var(--carte)}
+.coeur{width:46px;height:46px;display:grid;place-items:center;flex:none;font-size:22px;color:var(--doux);border-radius:14px}.coeur[aria-pressed=true]{color:#c2264d;background:color-mix(in srgb,#c2264d 14%,transparent)}
+.matrice{overflow-x:auto}.matrice table{border-collapse:collapse;width:100%}.matrice th{font-weight:600;font-size:14px;padding:6px 4px;text-align:center}.matrice th:first-child{text-align:left;padding-left:0;min-width:104px}
+.matrice td{padding:2px;border-top:1px solid var(--trait);text-align:center}.matrice tbody th{border-top:1px solid var(--trait)}
+.niv{width:100%;min-width:52px;min-height:46px;border-radius:10px;text-align:center;font-size:12.5px;font-weight:650;line-height:1.1}
+.n2{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}.n1{background:color-mix(in srgb,var(--eponge) 40%,transparent)}.n0{color:var(--doux);background:var(--creux)}
+.jauge{height:12px;border-radius:6px;background:var(--creux);overflow:hidden;box-shadow:inset 0 0 0 1px var(--trait)}.jauge i{display:block;height:100%;background:var(--ok)}
+.puce{font-size:13px;font-weight:600;padding:4px 10px;border-radius:9px;background:var(--creux)}
+/* formulaires */
+label.ch{display:grid;gap:6px;font-weight:600;font-size:15px}
+.ch input,.ch select,.ch textarea,.saisie{width:100%;min-height:50px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--trait);background:var(--creux);font-size:17px;font-weight:400}
+.choix{display:flex;flex-wrap:wrap;gap:8px}
+.choix button{min-height:46px;min-width:46px;padding:8px 14px;border-radius:12px;background:var(--creux);border:1.5px solid var(--trait);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600}
+.choix [aria-pressed=true]{border-color:var(--encre);background:var(--eponge);color:#12283a}
+.champ{display:grid;gap:8px}.champ>b{font-size:15px}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:90dvh;background:var(--carte);color:var(--encre);border-radius:24px 24px 0 0;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#0a1826a6}
+dialog .in{padding:18px 18px calc(22px + env(safe-area-inset-bottom));display:grid;gap:16px}
+dialog .haut{display:flex;gap:12px;align-items:flex-start}dialog .haut>div{flex:1;min-width:0}
+.fermer{width:44px;height:44px;border-radius:50%;background:var(--creux);display:grid;place-items:center;font-size:20px;flex:none;margin:-4px -4px 0 0}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#12283a;color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:50;width:max-content;max-width:calc(100vw - 32px);border:1px solid #ffffff33}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* entrée */
+.entree{min-height:100dvh;display:grid;align-content:center;gap:20px;max-width:480px;margin:auto;padding:24px 20px}
+.entree .maison{padding-bottom:0}
+.qui{display:grid;grid-template-columns:1fr 1fr;gap:12px}.qui button{background:var(--carte);border-radius:20px;padding:18px 10px;display:grid;justify-items:center;gap:8px;font:700 19px Bricolage,system-ui}
+.qui .pers{width:68px;height:68px;font-size:36px}
+.saisie.code{text-align:center;font-size:28px;letter-spacing:.3em}
+#papier{display:none}
+@media (min-width:900px){
+ #app{padding:28px 28px 40px 128px}
+ nav{inset:0 auto 0 0;width:100px;flex-direction:column;justify-content:center;gap:8px;border-top:0;border-right:1px solid var(--trait);padding:12px 8px}nav button{flex:none;min-height:72px}
+ .deux{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}.trois{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grille{display:table}.jours,.jourliste{display:none}
+ dialog{margin:auto;border-radius:24px}#toast{bottom:28px}h1{font-size:36px}.piece{min-height:92px;flex-basis:var(--g,15%)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+ @page{size:A4 landscape;margin:9mm}
+ body{background:#fff;color:#000}body>*:not(#papier){display:none!important}
+ #papier{display:block}#papier h1{font-size:22px;margin-bottom:8px}
+ #papier table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px;line-height:1.3}#papier th,#papier td{border:1px solid #888;padding:4px;vertical-align:top;text-align:left}#papier th:first-child{width:74px}#papier td div{margin-bottom:6px}
+}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav" hidden aria-label="Menu"></nav>
+<dialog id="feuille"></dialog>
+<div id="toast" role="status"></div>
+<div id="papier"></div>
+<script src="moteur.js"></script>
+<script>
+'use strict';
+const VERSION = 1;
+// Clé publique (« publishable ») : elle ne donne accès qu'aux fonctions mm_*, qui vérifient toutes le code de la maison ou le jeton.
+const URL_BASE = 'https://kdeewhyjwprkfvfmiagn.supabase.co/rest/v1/rpc/', CLE_PUB = 'sb_publishable_p7ZVllrq3xlXQHkR6XHOSw_Z4_P_p9T';
+const M = Moteur, $ = s => document.querySelector(s);
+const e = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const LS = { get: k => { try { return JSON.parse(localStorage.getItem('menage_' + k)); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem('menage_' + k) : localStorage.setItem('menage_' + k, JSON.stringify(v)); } catch {} } };
+const JS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'], JC = ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'];
+const auj = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const dt = (s, o) => new Date(s + 'T12:00:00').toLocaleDateString('fr-FR', o);
+const duree = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : '');
+const pl = (n, mot) => n + ' ' + mot + (n > 1 ? 's' : '');
+const uid = () => Math.random().toString(36).slice(2, 9);
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const POSE = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+
+let D = null;                 // dernières données lues
+let vue = 'jour', sous = null, lundi = M.lundiDe(auj()), choisi = auj(), horsLigne = false;
+let B = LS.get('brouillon');  // proposition de planning pas encore envoyée : { du, au, liste }
+
+/* ===== Échanges avec la base ===== */
+async function rpc(nom, args) {
+  let r;
+  try { r = await fetch(URL_BASE + 'mm_' + nom, { method: 'POST', headers: { apikey: CLE_PUB, 'Content-Type': 'application/json' }, body: JSON.stringify(args) }); }
+  catch { return { erreur: 'RESEAU' }; }
+  if (!r.ok) return { erreur: 'SERVEUR' };
+  return r.json();
+}
+const DIT = { RESEAU: 'Pas de réseau. Réessaie dans un instant.', SERVEUR: 'La base ne répond pas. Réessaie dans un instant.', DROIT: 'Seul le gestionnaire peut faire ça.', ABSENT: 'Cette tâche a été retirée du planning.', PRIS: 'Quelqu’un vient de la prendre.', PIN: 'Ce n’est pas le bon code.', BLOQUE: 'Trop d’essais. Réessaie dans 10 minutes.', CODE: 'Ce code de maison n’existe pas.', PIN_A_CREER: 'Choisis un code de 4 à 8 chiffres.', CHEF_SANS_CODE: 'Cette personne doit d’abord se choisir un code, dans son profil.', VERSION: 'Les réglages ont changé sur un autre appareil. Recommence.' };
+const dire = t => { const o = $('#toast'); o.textContent = t; o.classList.add('on'); clearTimeout(dire.t); dire.t = setTimeout(() => o.classList.remove('on'), 3200); };
+const rate = r => { if (r && r.erreur) { if (r.erreur === 'SESSION') sortir(); else dire(DIT[r.erreur] || 'Ça n’a pas marché. Réessaie.'); return true; } return false; };
+async function lire(discret) {
+  const jeton = LS.get('jeton'); if (!jeton) return entree();
+  const l = M.lundiDe(auj()), r = await rpc('lire', { p_jeton: jeton, p_du: M.plus(l, -28), p_au: M.plus(l, 41) });
+  if (r.erreur === 'SESSION') return sortir();
+  if (r.erreur) { horsLigne = true; D = D || LS.get('copie'); if (!D) { $('#app').innerHTML = `<div class="entree"><h1>Pas de réseau</h1><p>Le planning s’affichera dès que la connexion revient.</p><button class="btn plein" data-a="relire">Réessayer</button></div>`; return; } }
+  else { horsLigne = false; D = r; LS.set('copie', r); if (!D.chef) B = null; }
+  if (B && B.au < auj()) garderB(null);
+  if (!discret || !$('#feuille').open) dessiner();
+}
+const garderB = b => { B = b; LS.set('brouillon', b); };
+async function reglages(modif) { // le gestionnaire change un réglage : pièces, tâches, famille, compétences, mot
+  const c = structuredClone(D.config); modif(c);
+  const r = await rpc('config', { p_jeton: LS.get('jeton'), p_config: c, p_version: D.version });
+  if (r.erreur === 'VERSION') { dire(DIT.VERSION); await lire(); return false; }
+  if (rate(r)) return false;
+  D.config = c; D.version = r.version; LS.set('copie', D); dessiner(); return true;
+}
+function sortir() { LS.set('jeton', null); LS.set('copie', null); garderB(null); D = null; $('#feuille').close(); entree(); }
+
+/* ===== Raccourcis ===== */
+const moi = () => P(D.moi), P = id => D.config.membres.find(m => m.id === id) || { prenom: id ? 'Ancien membre' : 'À prendre', emoji: id ? '👤' : '✋', couleur: 9 };
+const T = id => D.config.taches.find(t => t.id === id) || { nom: 'Tâche supprimée', min: 0, sup: true };
+const R = id => D.config.pieces.find(p => p.id === id) || { nom: '', emoji: '🏠' };
+const ou = id => { const p = R(T(id).piece); return p.nom && p.etage !== 9 ? p.nom : ''; }; // la pièce, sauf pour « toute la maison »
+const past = (m, mini) => `<span class="pers ${mini ? 'mini' : ''} c${m.couleur}" aria-hidden="true">${e(m.emoji)}</span>`;
+const dansB = j => B && j >= B.du && j <= B.au;
+const passages = j => dansB(j) ? D.passages.filter(p => p.jour === j && p.statut === 'fait').concat(B.liste.filter(p => p.jour === j)) : D.passages.filter(p => p.jour === j);
+const trouver = id => (B && B.liste.find(p => p.id === id)) || D.passages.find(p => p.id === id);
+const actives = () => D.config.taches.filter(t => !t.sup);
+const rythme = t => t.freq.t === 'jours' ? (t.freq.j.length === 7 ? 'Tous les jours' : t.freq.j.map(j => JC[j - 1]).join(', ')) : t.freq.t === 'sem' ? ({ 1: 'Chaque semaine', 2: 'Toutes les 2 semaines', 4: 'Tous les mois', 13: 'Tous les 3 mois', 26: 'Tous les 6 mois' }[t.freq.n] || `Toutes les ${t.freq.n} semaines`) + (t.freq.j ? ', le ' + JS[t.freq.j - 1] : '') : 'Quand on l’ajoute';
+const quiDit = t => t.qui === 'libre' ? 'à prendre par un volontaire' : t.qui && t.qui !== 'auto' ? 'toujours ' + P(t.qui).prenom : 'à tour de rôle';
+const semTotal = (id, l) => { let p = 0, f = 0; for (let i = 0; i < 7; i++) passages(M.plus(l, i)).forEach(x => { if ((x.statut === 'fait' ? x.fait_par : x.membre) === id) { const m = T(x.tache).min; p += m; if (x.statut === 'fait') f += m; } }); return { p, f }; };
+
+/* ===== Morceaux d'écran ===== */
+function ligneTache(p, o = {}) {
+  const t = T(p.tache), r = R(t.piece), f = p.statut === 'fait', retard = !f && p.jour < auj(), br = B && B.liste.includes(p);
+  const inf = [r.nom, duree(t.min)]; if (f && p.fait_par !== p.membre) inf.push('fait par ' + P(p.fait_par).prenom);
+  let al = p.statut === 'refaire' ? 'À refaire' + (p.mot ? ' : ' + p.mot : '') : p.souci ? 'Souci : ' + p.souci : retard ? 'Prévu ' + dt(p.jour, { weekday: 'long', day: 'numeric' }) : p.personne ? 'Personne de disponible' : '';
+  return `<div class="tache ${f ? 'fait' : ''}">${br ? '' : `<button class="coche" data-a="cocher" data-id="${p.id}" aria-pressed="${f}" aria-label="${e(t.nom)} : ${f ? 'annuler' : 'c’est fait'}"><i><svg viewBox="0 0 24 24"><path d="M5 13l5 5 9-11"/></svg></i></button>`}
+  <button class="corps" data-a="fiche" data-id="${p.id}"><b>${e(t.nom)}</b><span>${e(inf.filter(Boolean).join(' · '))}</span>${al ? `<span class="al">${e(al)}</span>` : ''}</button>
+  ${o.qui ? past(P(f ? p.fait_par : p.membre), 1) : ''}</div>`;
+}
+const LUM = { nickel: 'Nickel', moyen: 'Ça va', afaire: 'À faire', attente: 'À faire', vide: '' };
+function maisonHtml(cfg, dern, titre, texte) {
+  const bouton = p => { const s = M.etatPiece(cfg, p.id, dern, auj()); return `<button class="piece ${s.code}" data-a="piece" data-id="${p.id}"><span class="e" aria-hidden="true">${e(p.emoji)}</span>${e(p.nom)}${LUM[s.code] ? `<small>${LUM[s.code]}</small>` : ''}</button>`; };
+  const de = x => cfg.pieces.filter(p => p.etage === x).map(bouton).join('');
+  return `<section class="maison"><h2>${titre}</h2><p>${texte}</p>
+  <svg class="toit" viewBox="0 0 400 74" preserveAspectRatio="none" aria-hidden="true"><path fill="#7d4436" d="M292 10h26v46h-26z"/><path fill="#b4583f" d="M200 4 400 74H0z"/><path fill="none" stroke="#8f4433" stroke-width="2" d="M114 34h172M57 54h286"/></svg>
+  <div class="murs">${[2, 1, 0].map(n => { const h = de(n), k = cfg.pieces.filter(p => p.etage === n).length; return h && `<div class="etage" style="--l:${k === 4 ? 40 : 28}%;--g:${k > 5 ? 28 : Math.floor(100 / k) - 3}%">${h}</div>`; }).join('')}</div><div class="sol">${de(-1)}</div></section>`;
+}
+function dessinerNav() {
+  const n = $('#nav'); n.hidden = !D; if (!D) return;
+  const al = D.chef ? aRegler().length : 0;
+  const I = { jour: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M9.5 14.5l2 2 3.5-4"/>', planning: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>', famille: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-4 2.5-6 6-6s6 2 6 6M16 5a3.5 3.5 0 010 6.500M18 14.500c2 .8 3 2.700 3 5.500"/>', gerer: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>' };
+  n.innerHTML = [['jour', 'Aujourd’hui'], ['planning', 'Planning'], ['famille', 'Famille'], ...(D.chef ? [['gerer', 'Gérer']] : [])].map(([k, l]) => `<button data-a="vue" data-v="${k}" ${vue === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>${l}${k === 'gerer' && al ? `<em>${al}</em>` : ''}</button>`).join('');
+}
+function dessiner() {
+  if (!D) return; if (vue === 'gerer' && !D.chef) vue = 'jour';
+  document.title = D.config.nom || 'Ménage Maison';
+  $('#app').innerHTML = (horsLigne ? '<p class="note" style="margin-bottom:14px">Pas de réseau : voici le dernier planning connu.</p>' : '') + ({ jour: vJour, planning: vPlanning, famille: vFamille, gerer: vGerer }[vue])();
+  dessinerNav();
+}
+const tete = (h, s, retour) => `<header class="tete">${retour ? '<button class="rond" data-a="retour" aria-label="Retour">‹</button>' : ''}<div><h1>${h}</h1>${s ? `<p class="doux">${s}</p>` : ''}</div><button data-a="profil" aria-label="Mon profil">${past(moi())}</button></header>`;
+
+/* ===== Aujourd'hui ===== */
+function vJour() {
+  const a = auj(), l = D.passages, miens = l.filter(p => p.membre === D.moi && (p.jour === a || (p.jour < a && p.jour >= M.plus(a, -7) && p.statut !== 'fait'))).sort((x, y) => (x.statut === 'fait') - (y.statut === 'fait') || (x.jour < y.jour ? -1 : 1));
+  const reste = miens.filter(p => p.statut !== 'fait'), libres = l.filter(p => !p.membre && p.statut !== 'fait' && p.jour >= M.plus(a, -7) && p.jour <= M.plus(M.lundiDe(a), 6));
+  const autres = l.filter(p => p.jour === a && p.membre && p.membre !== D.moi), suite = l.filter(p => p.membre === D.moi && p.jour > a && p.jour <= M.plus(a, 6)).sort((x, y) => x.jour < y.jour ? -1 : 1);
+  const rien = !l.some(p => p.jour >= M.lundiDe(a)), regler = D.chef ? aRegler() : [], mot = D.config.mot;
+  return tete('Bonjour ' + e(moi().prenom), dt(a, { weekday: 'long', day: 'numeric', month: 'long' })) + `<div class="pile deux"><div class="pile">
+  ${mot && mot.texte ? `<div class="mot"><b>Le mot de ${e(P(mot.de).prenom)}</b><p style="white-space:pre-line">${e(mot.texte)}</p></div>` : ''}
+  ${regler.length ? `<section class="carte"><h2>À régler</h2><div class="liste">${regler.map(x => x.h).join('')}</div></section>` : ''}
+  <section class="carte"><h2>${reste.length ? `${pl(reste.length, 'tâche')} pour toi, ${duree(reste.reduce((s, p) => s + T(p.tache).min, 0))}` : miens.length ? 'C’est fini pour aujourd’hui' : 'Rien pour toi aujourd’hui'}</h2>
+  ${miens.length ? `<div class="liste">${miens.map(p => ligneTache(p)).join('')}</div>` : `<p class="doux">${rien ? (D.chef ? 'Le planning n’est pas encore prêt. Tout se passe dans l’onglet Gérer.' : 'Le planning de la semaine n’est pas encore arrivé.') : 'Profite, ou donne un coup de main sur une tâche à prendre.'}</p>`}</section>
+  ${libres.length ? `<section class="carte"><h2>À prendre</h2><div class="liste">${libres.map(p => ligneTache(p)).join('')}</div></section>` : ''}
+  ${autres.length ? `<section class="carte"><h2>Les autres aujourd’hui</h2><div class="liste">${D.config.membres.filter(m => autres.some(p => p.membre === m.id)).map(m => { const L = autres.filter(p => p.membre === m.id), f = L.filter(p => p.statut === 'fait').length, r = L.filter(p => p.statut !== 'fait'); return `<button class="ligne" data-a="voir">${past(m)}<span class="t"><b>${e(m.prenom)} : ${f === L.length ? 'tout est fait' : `${f} sur ${L.length}`}</b>${r.length ? `<span>${e(r.map(p => T(p.tache).nom + (ou(p.tache) ? ' (' + ou(p.tache) + ')' : '')).join(', '))}</span>` : ''}</span><span class="fl">›</span></button>`; }).join('')}</div></section>` : ''}
+  ${suite.length ? `<section class="carte"><h2>Tes prochains jours</h2><div class="liste">${suite.slice(0, 6).map(p => `<button class="ligne" data-a="fiche" data-id="${p.id}"><span class="t"><b>${e(T(p.tache).nom)}</b><span>${dt(p.jour, { weekday: 'long', day: 'numeric' })} · ${e(R(T(p.tache).piece).nom)} · ${duree(T(p.tache).min)}</span></span></button>`).join('')}</div></section>` : ''}
+  </div><div class="pile">${maisonHtml(D.config, D.dernieres, 'La maison', 'Une pièce propre s’allume. Touche-la pour voir ses tâches.')}
+  ${D.config.pieces.some(p => p.etage === 9) ? `<section class="carte"><h2>Toute la maison</h2><div class="liste">${D.config.pieces.filter(p => p.etage === 9).map(p => `<button class="ligne" data-a="piece" data-id="${p.id}"><span aria-hidden="true" style="font-size:24px">${e(p.emoji)}</span><span class="t"><b>${e(p.nom)}</b><span>${LUM[M.etatPiece(D.config, p.id, D.dernieres, a).code] || 'Pas de tâche'}</span></span><span class="fl">›</span></button>`).join('')}</div></section>` : ''}</div></div>`;
+}
+function aRegler() {
+  const a = auj(), l = M.lundiDe(a), out = [];
+  D.passages.filter(p => p.souci && p.statut !== 'fait' && p.jour >= M.plus(a, -7)).forEach(p => out.push({ h: `<button class="ligne" data-a="fiche" data-id="${p.id}">${past(P(p.membre), 1)}<span class="t"><b>${e(P(p.membre).prenom)} ne peut pas : ${e(T(p.tache).nom)}</b><span>${e(p.souci)} · ${dt(p.jour, { weekday: 'long' })}</span></span><span class="fl">›</span></button>` }));
+  const sem = x => D.passages.some(p => p.jour >= x && p.jour <= M.plus(x, 6));
+  if (!sem(l) && M.jsem(a) < 6) out.push({ h: '<button class="ligne" data-a="preparer"><span class="t"><b>Préparer cette semaine</b><span>Aucune tâche n’est encore donnée</span></span><span class="fl">›</span></button>' });
+  else if (M.jsem(a) >= 5 && !sem(M.plus(l, 7))) out.push({ h: '<button class="ligne" data-a="preparer"><span class="t"><b>Préparer la semaine prochaine</b><span>Elle commence lundi</span></span><span class="fl">›</span></button>' });
+  return out;
+}
+
+/* ===== Planning ===== */
+const semTitre = l => l === M.lundiDe(auj()) ? 'Cette semaine' : l === M.plus(M.lundiDe(auj()), 7) ? 'Semaine prochaine' : 'Semaine du ' + dt(l, { day: 'numeric', month: 'long' });
+function vPlanning() {
+  const js = [0, 1, 2, 3, 4, 5, 6].map(i => M.plus(lundi, i)), gens = [...D.config.membres.map(m => m.id), null];
+  if (!js.includes(choisi)) choisi = js.includes(auj()) ? auj() : js[0];
+  const du = passages(choisi), l0 = M.lundiDe(auj()), parPers = (id, L) => L.filter(p => p.statut === 'fait' ? p.fait_par === id : (p.membre || null) === id);
+  const absents = D.config.membres.filter(m => M.absent(m, choisi));
+  return tete('Planning', '') + `<div class="pile">
+  ${B ? `<div class="bandeau"><div><h2>Proposition à relire</h2><p>${B.du === B.au ? 'Pour le ' : `Du ${dt(B.du, { weekday: 'long', day: 'numeric', month: 'long' })} au `}${dt(B.au, { weekday: 'long', day: 'numeric', month: 'long' })}. Touche une tâche pour changer la personne ou le jour. Personne ne la voit encore.</p></div><div class="rang"><button class="btn plein" data-a="publier">Envoyer à la famille</button><button class="btn" data-a="rebattre">Autre proposition</button><button class="btn" data-a="abandon">Abandonner</button></div>
+  <div class="rang petit">${D.config.membres.map(m => `<span>${e(m.prenom)} : <b>${duree(semTotal(m.id, lundi).p)}</b></span>`).join('')}</div></div>` : ''}
+  <div class="sem"><button class="rond" data-a="sem" data-n="-7" aria-label="Semaine d’avant" ${lundi <= M.plus(l0, -28) ? 'disabled style="opacity:.35"' : ''}>‹</button><h2 style="text-align:center">${semTitre(lundi)}</h2><button class="rond" data-a="sem" data-n="7" aria-label="Semaine d’après" ${lundi >= M.plus(l0, 35) ? 'disabled style="opacity:.35"' : ''}>›</button></div>
+  <div class="jours">${js.map((j, i) => { const L = passages(j), f = L.filter(p => p.statut === 'fait').length; return `<button data-a="jour" data-j="${j}" aria-pressed="${j === choisi}" aria-label="${dt(j, { weekday: 'long', day: 'numeric', month: 'long' })}, ${f} sur ${L.length} faites" class="${j === auj() ? 'auj' : ''}">${JC[i]}<b>${+j.slice(8)}</b><i><u style="width:${L.length ? f / L.length * 100 : 0}%"></u></i></button>`; }).join('')}</div>
+  <div class="pile jourliste">${absents.length ? `<p class="doux petit">Absent ce jour : ${absents.map(m => e(m.prenom)).join(', ')}</p>` : ''}${gens.map(id => { const L = parPers(id, du); return L.length ? `<section class="carte"><div class="rang" style="margin-bottom:6px">${past(P(id), 1)}<h3>${e(P(id).prenom)}</h3><span class="doux petit">${duree(L.reduce((s, p) => s + T(p.tache).min, 0))}</span></div><div class="liste">${L.map(p => ligneTache(p)).join('')}</div></section>` : ''; }).join('') || '<section class="carte"><p class="doux">Aucune tâche ce jour.</p></section>'}</div>
+  <table class="grille"><thead><tr><th><span hidden>Personne</span></th>${js.map((j, i) => `<th class="${j === auj() ? 'auj' : ''}">${JS[i]} ${+j.slice(8)}</th>`).join('')}</tr></thead><tbody>${gens.map(id => { if (!id && !js.some(j => parPers(null, passages(j)).length)) return ''; return `<tr><th><div class="rang">${past(P(id), 1)}${e(P(id).prenom)}</div></th>${js.map(j => `<td class="c${P(id).couleur} ${j === auj() ? 'auj' : ''}">${id && M.absent(P(id), j) ? '<span class="doux petit">Absent</span>' : ''}${parPers(id, passages(j)).map(p => `<button class="bloc ${p.statut === 'fait' ? 'fait' : ''} ${p.souci || p.personne || p.statut === 'refaire' || (p.statut !== 'fait' && p.jour < auj()) ? 'pb' : ''}" data-a="fiche" data-id="${p.id}"><b>${e(T(p.tache).nom)}</b>${ou(p.tache) ? '<br>' + e(ou(p.tache)) : ''}</button>`).join('')}</td>`).join('')}</tr>`; }).join('')}</tbody></table>
+  <div class="rang">${D.chef ? '<button class="btn" data-a="ajouter">Ajouter une tâche</button>' : ''}<button class="btn" data-a="imprimer">Imprimer pour le frigo</button></div></div>`;
+}
+function imprimer() {
+  const js = [0, 1, 2, 3, 4, 5, 6].map(i => M.plus(lundi, i));
+  $('#papier').innerHTML = `<h1>${e(D.config.nom)} : semaine du ${dt(lundi, { day: 'numeric', month: 'long' })}</h1><table><tr><th></th>${js.map(j => `<th>${dt(j, { weekday: 'long', day: 'numeric' })}</th>`).join('')}</tr>${[...D.config.membres.map(m => m.id), null].map(id => js.some(j => passages(j).some(p => (p.membre || null) === id)) ? `<tr><th>${e(P(id).prenom)}</th>${js.map(j => `<td>${passages(j).filter(p => (p.membre || null) === id).map(p => `<div>${p.statut === 'fait' ? '☑' : '☐'} <b>${e(T(p.tache).nom)}</b>${ou(p.tache) ? '<br>' + e(ou(p.tache)) : ''}</div>`).join('')}</td>`).join('')}</tr>` : '').join('')}</table>`;
+  window.print();
+}
+
+/* ===== Famille ===== */
+function vFamille() {
+  const l = M.lundiDe(auj()), tot = D.config.membres.map(m => semTotal(m.id, l)), max = Math.max(1, ...tot.map(t => t.p));
+  return tete('Famille', 'Qui fait quoi cette semaine') + `<div class="pile trois">${D.config.membres.map((m, i) => { const abs = M.absent(m, auj()), sait = D.config.comps.filter(c => M.niveau(m, c.id) === 2), app = D.config.comps.filter(c => M.niveau(m, c.id) === 1), garde = actives().filter(t => t.qui === m.id);
+    return `<section class="carte pile"><div class="rang">${past(m)}<div style="flex:1"><h2>${e(m.prenom)}</h2><p class="doux petit">${abs ? 'Absent aujourd’hui' : m.chef ? 'Organise le planning' : `${m.part == null || m.part >= 100 ? 'Part entière' : 'Part de ' + m.part + ' %'}`}</p></div></div>
+    <div><div class="jauge" style="width:${Math.max(12, tot[i].p / max * 100)}%"><i style="width:${tot[i].p ? tot[i].f / tot[i].p * 100 : 0}%"></i></div><p class="petit" style="margin-top:6px">${tot[i].p ? `${duree(tot[i].f)} faites sur ${duree(tot[i].p)}` : 'Rien de prévu cette semaine'}</p></div>
+    ${garde.length ? `<div><h3>S’occupe toujours de</h3><p class="doux">${garde.map(t => e(t.nom) + (R(t.piece).nom ? ' (' + e(R(t.piece).nom) + ')' : '')).join(', ')}</p></div>` : ''}
+    <div><h3 style="margin-bottom:8px">Sait faire</h3><div class="rang">${sait.map(c => `<span class="puce">${e(c.emoji)} ${e(c.nom)}</span>`).join('') || '<span class="doux">Pas encore rempli</span>'}</div></div>
+    ${app.length ? `<div><h3 style="margin-bottom:8px">Apprend</h3><div class="rang">${app.map(c => `<span class="puce">${e(c.emoji)} ${e(c.nom)}</span>`).join('')}</div></div>` : ''}</section>`; }).join('')}</div>`;
+}
+
+/* ===== Gérer ===== */
+function vGerer() { return sous ? ({ taches: gTaches, comps: gComps, pieces: gPieces, famille: gFamille }[sous])() : gAccueil(); }
+const lg = (a, x, t, s) => `<button class="ligne" data-a="${a}" ${x}><span class="t"><b>${t}</b><span>${s}</span></span><span class="fl">›</span></button>`;
+function gAccueil() {
+  const g = D.config.guide || {}, fini = g.pieces && g.taches && g.comps && g.envoi;
+  const pas = (n, ok, s, t, d) => `<button class="ligne" data-a="${s === 'preparer' ? 'preparer' : 'sous'}" data-s="${s}"><span class="num ${ok ? 'ok' : ''}">${ok ? '✓' : n}</span><span class="t"><b>${t}</b><span>${d}</span></span><span class="fl">›</span></button>`;
+  return tete('Gérer', 'C’est toi qui organises') + `<div class="pile deux"><div class="pile">
+  ${fini ? '' : `<section class="carte"><h2>Pour démarrer</h2><div class="liste">${pas(1, g.pieces, 'pieces', 'Vérifie les pièces', 'La liste est une supposition : corrige-la')}${pas(2, g.taches, 'taches', 'Choisis ce que tu gardes', 'Un cœur sur les tâches que tu préfères faire toi-même')}${pas(3, g.comps, 'comps', 'Dis qui sait faire quoi', 'On ne donne à chacun que ce qu’il sait faire')}${pas(4, g.envoi, 'preparer', 'Envoie le premier planning', 'L’appli propose, tu corriges, tu envoies')}</div></section>`}
+  <section class="carte"><h2>Le planning</h2><p class="doux">L’appli répartit les tâches de façon équitable, selon les compétences et les absences. Tu gardes le dernier mot.</p><button class="btn plein large" style="margin-top:12px" data-a="preparer">${B ? 'Reprendre la proposition' : 'Préparer un planning'}</button></section>
+  <section class="carte"><h2>Un mot pour la famille</h2><p class="doux">${D.config.mot && D.config.mot.texte ? e(D.config.mot.texte) : 'Il s’affiche en haut de l’écran de chacun.'}</p><button class="btn large" style="margin-top:12px" data-a="mot">${D.config.mot && D.config.mot.texte ? 'Changer le mot' : 'Écrire un mot'}</button></section></div>
+  <div class="pile"><section class="carte"><h2>Réglages</h2><div class="liste">${lg('sous', 'data-s="taches"', 'Les tâches', pl(actives().length, 'tâche') + ', leur rythme et qui les fait')}${lg('sous', 'data-s="comps"', 'Qui sait faire quoi', 'Les compétences de chacun')}${lg('sous', 'data-s="pieces"', 'Les pièces', pl(D.config.pieces.length, 'endroit'))}${lg('sous', 'data-s="famille"', 'La famille', 'Absences, jours disponibles, part de chacun')}${lg('inviter', '', 'Inviter la famille', 'Envoyer le lien de l’appli')}</div></section></div></div>`;
+}
+const ok3 = k => D.config.guide && D.config.guide[k] ? '' : `<button class="btn plein large" data-a="guide" data-k="${k}">C’est bon pour moi</button>`;
+function gTaches() {
+  return tete('Les tâches', 'Un cœur : tu la gardes pour toi', 1) + `<div class="pile"><button class="btn" data-a="tache">Ajouter une tâche</button>${D.config.pieces.map(p => { const L = actives().filter(t => t.piece === p.id); return L.length ? `<section class="carte"><h2>${e(p.emoji)} ${e(p.nom)}</h2><div class="liste">${L.map(t => `<div class="ligne"><button class="t" data-a="tache" data-id="${t.id}"><b>${e(t.nom)}</b><span>${rythme(t)} · ${duree(t.min)} · ${e(quiDit(t))}</span></button><button class="coeur" data-a="coeur" data-id="${t.id}" aria-pressed="${t.qui === D.moi}" aria-label="Je garde : ${e(t.nom)}">${t.qui === D.moi ? '♥' : '♡'}</button></div>`).join('')}</div></section>` : ''; }).join('')}${ok3('taches')}</div>`;
+}
+const NIV = ['Pas confié', 'Apprend', 'Sait faire'];
+function gComps() {
+  return tete('Qui sait faire quoi', 'Touche une case pour changer', 1) + `<div class="pile"><section class="carte matrice"><table><thead><tr><th></th>${D.config.membres.map(m => `<th>${past(m, 1)}<br>${e(m.prenom)}</th>`).join('')}</tr></thead><tbody>${D.config.comps.map(c => `<tr><th>${e(c.emoji)} ${e(c.nom)}</th>${D.config.membres.map(m => { const n = M.niveau(m, c.id); return `<td><button class="niv n${n}" data-a="niveau" data-m="${m.id}" data-c="${c.id}" aria-label="${e(m.prenom)}, ${e(c.nom)} : ${NIV[n]}">${NIV[n]}</button></td>`; }).join('')}</tr>`).join('')}</tbody></table></section><p class="doux petit">« Apprend » : la tâche peut lui être donnée, un peu moins souvent. « Pas confié » : jamais proposée.</p>${ok3('comps')}</div>`;
+}
+const ETAGES = [[2, '2e étage'], [1, '1er étage'], [0, 'Rez-de-chaussée'], [-1, 'Extérieur'], [9, 'Toute la maison']];
+function gPieces() {
+  return tete('Les pièces', '', 1) + `<div class="pile"><button class="btn" data-a="editpiece">Ajouter une pièce</button><div class="pile trois">${ETAGES.map(([n, nom]) => { const L = D.config.pieces.filter(p => p.etage === n); return L.length ? `<section class="carte"><h2>${nom}</h2><div class="liste">${L.map(p => `<button class="ligne" data-a="editpiece" data-id="${p.id}"><span style="font-size:24px" aria-hidden="true">${e(p.emoji)}</span><span class="t"><b>${e(p.nom)}</b><span>${pl(actives().filter(t => t.piece === p.id).length, 'tâche')}</span></span><span class="fl">›</span></button>`).join('')}</div></section>` : ''; }).join('')}</div>${ok3('pieces')}</div>`;
+}
+function gFamille() {
+  return tete('La famille', '', 1) + `<div class="pile"><section class="carte"><div class="liste">${D.config.membres.map(m => { const abs = (m.absences || []).filter(a => a.au >= auj()); return `<button class="ligne" data-a="membre" data-id="${m.id}">${past(m)}<span class="t"><b>${e(m.prenom)}</b><span>${[m.chef ? 'Gestionnaire' : '', (m.part ?? 100) >= 100 ? 'Part entière' : 'Part de ' + m.part + ' %', abs.length ? 'Absent du ' + dt(abs[0].du, { day: 'numeric', month: 'short' }) + ' au ' + dt(abs[0].au, { day: 'numeric', month: 'short' }) : ''].filter(Boolean).join(' · ')}</span></span><span class="fl">›</span></button>`; }).join('')}</div></section><button class="btn" data-a="membre">Ajouter quelqu’un</button></div>`;
+}
+
+/* ===== Fenêtres ===== */
+let F = null; // état du formulaire ouvert
+function feuille(titre, corps, sousTitre) {
+  const d = $('#feuille'), y = d.open ? d.scrollTop : 0;
+  d.innerHTML = `<div class="in"><div class="haut"><div><h2>${titre}</h2>${sousTitre ? `<p class="doux">${sousTitre}</p>` : ''}</div><button class="fermer" data-a="fermer" aria-label="Fermer">✕</button></div>${corps}</div>`;
+  if (!d.open) d.showModal(); d.scrollTop = y;
+}
+const fermer = () => $('#feuille').close();
+const choix = (nom, opts, val) => `<div class="choix">${opts.map(([v, l]) => `<button type="button" data-a="ch" data-n="${nom}" data-v="${e(JSON.stringify(v))}" aria-pressed="${Array.isArray(val) ? val.includes(v) : v === val}">${l}</button>`).join('')}</div>`;
+const champ = (t, h) => `<div class="champ"><b>${t}</b>${h}</div>`;
+const gensCh = () => D.config.membres.map(m => [m.id, past(m, 1) + e(m.prenom)]);
+function confirmer(titre, texte, bouton, suite) { F = { suite }; feuille(titre, `<p>${texte}</p><button class="btn plein large" data-a="oui">${bouton}</button><button class="btn large" data-a="fermer">Annuler</button>`); }
+
+function fFiche(id) {
+  const p = trouver(id); if (!p) return fermer(); F = { t: 'fiche', id };
+  const t = T(p.tache), f = p.statut === 'fait', br = B && B.liste.includes(p), mien = p.membre === D.moi;
+  let h = '';
+  if (p.statut === 'refaire' && p.mot) h += `<p class="note">À refaire : ${e(p.mot)}</p>`;
+  if (p.souci) h += `<p class="note">${e(P(p.membre).prenom)} ne peut pas : ${e(p.souci)}</p>`;
+  if (t.aide) h += `<p style="white-space:pre-line">${e(t.aide)}</p>`;
+  if (!br) h += f ? `<p>Fait par ${e(P(p.fait_par).prenom)}${p.fait_le ? ', ' + new Date(p.fait_le).toLocaleString('fr-FR', { weekday: 'long', hour: '2-digit', minute: '2-digit' }) : ''}.</p>` : `${!p.membre ? '<button class="btn plein large" data-a="act" data-x="prendre">Je la prends</button>' : ''}<button class="btn ${p.membre ? 'plein' : ''} large" data-a="act" data-x="fait">${mien || !p.membre ? 'C’est fait' : 'Je l’ai faite à sa place'}</button>`;
+  if (f && (D.chef || mien || p.fait_par === D.moi)) h += '<button class="btn large" data-a="act" data-x="a_faire">Finalement, pas encore faite</button>';
+  if (!f && !br && mien && !p.souci && !D.chef) h += champ('Tu ne peux pas ?', `<div class="choix">${['Je ne suis pas là', 'Pas le temps', 'Je ne sais pas faire', 'Il manque un produit'].map(x => `<button data-a="souci" data-v="${x}">${x}</button>`).join('')}</div>`);
+  if (p.souci && mien) h += '<button class="btn large" data-a="souci" data-v="">Finalement je peux</button>';
+  if (D.chef && !f) h += champ('Donner à', choix('membre', [...gensCh(), [null, '✋ À prendre']], p.membre || null)) + champ('Jour', choix('jour', (br ? Array.from({ length: 7 }, (_, i) => M.plus(M.lundiDe(p.jour), i)).filter(j => dansB(j)) : Array.from({ length: 7 }, (_, i) => M.plus(auj(), i)).concat(p.jour > M.plus(auj(), 6) ? [p.jour] : [])).map(j => [j, dt(j, { weekday: 'short', day: 'numeric' })]), p.jour));
+  if (D.chef && f) h += `<label class="ch">Pas assez bien fait ?<input id="motref" maxlength="200" placeholder="Ce qu’il manque (facultatif)"></label><button class="btn large" data-a="act" data-x="refaire">Demander de refaire</button>`;
+  if (D.chef && !f) h += '<button class="btn alerte large" data-a="retirer">Retirer du planning</button>';
+  feuille(e(t.nom), h, e([R(t.piece).nom, duree(t.min), dt(p.jour, { weekday: 'long', day: 'numeric', month: 'long' }), P(p.membre).prenom].filter(Boolean).join(' · ')));
+}
+function fPiece(id) {
+  F = null; const p = R(id), L = actives().filter(t => t.piece === id);
+  feuille(e(p.emoji + ' ' + p.nom), `<div class="liste">${L.map(t => { const d = D.dernieres[t.id], pr = D.passages.filter(x => x.tache === t.id && x.statut !== 'fait' && x.jour >= auj()).sort((a, b) => a.jour < b.jour ? -1 : 1)[0];
+    return `<div class="ligne"><span class="t"><b>${e(t.nom)}</b><span>${d ? `Fait ${d.jour === auj() ? 'aujourd’hui' : d.jour === M.plus(auj(), -1) ? 'hier' : 'le ' + dt(d.jour, { day: 'numeric', month: 'long' })} par ${e(P(d.par).prenom)}` : 'Pas encore fait'}</span><span>${pr ? `Prévu ${pr.jour === auj() ? 'aujourd’hui' : dt(pr.jour, { weekday: 'long', day: 'numeric' })} : ${e(P(pr.membre).prenom)}` : rythme(t)}</span></span></div>`; }).join('') || '<p class="doux">Aucune tâche dans cette pièce.</p>'}</div>`);
+}
+const FREQ = [['j7', 'Tous les jours'], ['jx', 'Certains jours'], ['s1', 'Chaque semaine'], ['s2', 'Toutes les 2 semaines'], ['s4', 'Tous les mois'], ['s13', 'Tous les 3 mois'], ['s26', 'Tous les 6 mois'], ['fois', 'Quand je l’ajoute']];
+function fTache(id) {
+  if (!F || F.t !== 'tache') { const t = id ? T(id) : { nom: '', piece: D.config.pieces[0]?.id, min: 15, comp: D.config.comps[0].id, freq: { t: 'sem', n: 1, j: null }, qui: 'auto', aide: '' };
+    F = { t: 'tache', id, v: { ...t, rythme: t.freq.t === 'fois' ? 'fois' : t.freq.t === 'sem' ? 's' + t.freq.n : t.freq.j.length === 7 ? 'j7' : 'jx', jours: t.freq.t === 'jours' ? t.freq.j : [1], le: t.freq.t === 'sem' ? t.freq.j || null : null } }; }
+  const v = F.v;
+  feuille(F.id ? 'Modifier la tâche' : 'Nouvelle tâche', `<label class="ch">Nom<input data-f="nom" value="${e(v.nom)}" maxlength="60" placeholder="Par exemple : nettoyer le four"></label>
+  <label class="ch">Pièce<select data-f="piece">${D.config.pieces.map(p => `<option value="${p.id}" ${p.id === v.piece ? 'selected' : ''}>${e(p.nom)}</option>`).join('')}</select></label>
+  ${champ('Durée', choix('min', [5, 10, 15, 20, 30, 45, 60, 90].concat([5, 10, 15, 20, 30, 45, 60, 90].includes(v.min) ? [] : [v.min]).map(m => [m, duree(m)]), v.min))}
+  ${champ('Rythme', choix('rythme', FREQ, v.rythme))}
+  ${v.rythme === 'jx' ? champ('Quels jours ?', choix('jours', JC.map((j, i) => [i + 1, j]), v.jours)) : ''}${v.rythme[0] === 's' ? champ('Un jour précis ?', choix('le', [[null, 'Peu importe'], ...JC.map((j, i) => [i + 1, j])], v.le)) : ''}
+  ${champ('Qui la fait ?', choix('qui', [['auto', 'À tour de rôle'], ['libre', '✋ Volontaire'], ...D.config.membres.map(m => [m.id, past(m, 1) + 'Toujours ' + e(m.prenom)])], v.qui || 'auto'))}
+  <label class="ch">Compétence demandée<select data-f="comp">${D.config.comps.map(c => `<option value="${c.id}" ${c.id === v.comp ? 'selected' : ''}>${e(c.nom)}</option>`).join('')}</select></label>
+  <label class="ch">Conseils pour bien la faire<textarea data-f="aide" rows="3" maxlength="400" placeholder="Produit à utiliser, où il est rangé…">${e(v.aide || '')}</textarea></label>
+  <button class="btn plein large" data-a="okTache">Enregistrer</button>${F.id ? '<button class="btn alerte large" data-a="supTache">Supprimer la tâche</button>' : ''}`);
+}
+const EMOP = ['🍳', '🛋️', '🛏️', '🛁', '🚿', '🚽', '🧺', '🚪', '🪜', '🧸', '🎮', '💻', '🚗', '🌳', '📦', '🏠'], EMOM = ['🦊', '🐻', '🦉', '🐼', '🦁', '🐸', '🐨', '🐙', '🦄', '🐝', '🐧', '🐯'];
+function fEditPiece(id) {
+  if (!F || F.t !== 'piece') F = { t: 'piece', id, v: id ? { ...R(id) } : { nom: '', emoji: '🚪', etage: 0 } };
+  const v = F.v;
+  feuille(F.id ? 'Modifier la pièce' : 'Nouvelle pièce', `<label class="ch">Nom<input data-f="nom" value="${e(v.nom)}" maxlength="30"></label>${champ('Où ?', choix('etage', ETAGES, v.etage))}${champ('Image', choix('emoji', EMOP.map(x => [x, `<span style="font-size:22px">${x}</span>`]), v.emoji))}<button class="btn plein large" data-a="okPiece">Enregistrer</button>${F.id ? '<button class="btn alerte large" data-a="supPiece">Supprimer la pièce</button>' : ''}`);
+}
+function fMembre(id) {
+  if (!F || F.t !== 'membre') F = { t: 'membre', id, v: id ? structuredClone(P(id)) : { prenom: '', emoji: EMOM.find(x => !D.config.membres.some(m => m.emoji === x)), couleur: [0, 1, 2, 3, 4, 5].find(c => !D.config.membres.some(m => m.couleur === c)) ?? 0, chef: false, part: 100, jours: [1, 2, 3, 4, 5, 6, 7], comp: {}, absences: [] } };
+  const v = F.v;
+  feuille(F.id ? e(v.prenom) : 'Ajouter quelqu’un', `<label class="ch">Prénom<input data-f="prenom" value="${e(v.prenom)}" maxlength="20"></label>
+  ${champ('Image', choix('emoji', EMOM.map(x => [x, `<span style="font-size:22px">${x}</span>`]), v.emoji))}${champ('Couleur', choix('couleur', [0, 1, 2, 3, 4, 5].map(c => [c, `<span class="pers mini c${c}"></span>`]), v.couleur))}
+  ${champ('Part du ménage', choix('part', [[100, 'Entière'], [75, '75 %'], [50, 'Moitié'], [25, 'Un quart'], [0, 'Aucune']], v.part ?? 100))}
+  ${champ('Jours où on peut lui donner une tâche', choix('jours', JC.map((j, i) => [i + 1, j]), v.jours || [1, 2, 3, 4, 5, 6, 7]))}
+  ${champ('Absences', `${(v.absences || []).filter(a => a.au >= auj()).map(a => `<div class="rang"><span style="flex:1">Du ${dt(a.du, { day: 'numeric', month: 'long' })} au ${dt(a.au, { day: 'numeric', month: 'long' })}</span><button class="lien" data-a="absSup" data-v="${a.du}">Enlever</button></div>`).join('')}<div class="rang"><label class="ch" style="flex:1">Du<input type="date" id="absdu" min="${auj()}"></label><label class="ch" style="flex:1">Au<input type="date" id="absau" min="${auj()}"></label></div><button class="btn" data-a="absAjout">Ajouter cette absence</button>`)}
+  ${F.id && F.id !== D.moi ? champ('Gestionnaire', choix('chef', [[false, 'Non'], [true, 'Oui, peut tout modifier']], !!v.chef)) : ''}
+  <button class="btn plein large" data-a="okMembre">Enregistrer</button>${F.id && F.id !== D.moi ? `${D.pins.includes(F.id) && !P(F.id).chef ? '<button class="btn large" data-a="oubli">Effacer son code oublié</button>' : ''}<button class="btn alerte large" data-a="supMembre">Retirer de l’appli</button>` : ''}`);
+}
+function fPreparer() {
+  if (B) { fermer(); vue = 'planning'; lundi = M.lundiDe(B.du); return dessiner(); }
+  const l = M.lundiDe(auj()), fin = M.jsem(auj()) >= 5; F = null;
+  const o = (d, n, t, s) => `<button class="ligne" data-a="gen" data-d="${d}" data-n="${n}"><span class="t"><b>${t}</b><span>${s}</span></span><span class="fl">›</span></button>`;
+  const li = [o(l, 1, 'Cette semaine', `D’aujourd’hui à dimanche ${+M.plus(l, 6).slice(8)}`), o(M.plus(l, 7), 1, 'La semaine prochaine', 'À partir du ' + dt(M.plus(l, 7), { weekday: 'long', day: 'numeric', month: 'long' })), o(M.plus(l, 7), 4, 'Les 4 prochaines semaines', 'Pour être tranquille un mois')];
+  feuille('Préparer un planning', `<div class="liste">${(fin ? [li[1], li[2], li[0]] : li).join('')}</div><p class="doux petit">Ce qui est déjà fait reste. Le reste de la période est remplacé quand tu envoies.</p>`);
+}
+function generer(d, n, hasard) {
+  const liste = []; let histo = D.passages.filter(p => p.jour < d || p.statut === 'fait');
+  for (let i = 0; i < n; i++) { const s = M.proposer(D.config, M.plus(d, 7 * i), histo, auj(), hasard).map(p => ({ ...p, id: 'b' + uid(), statut: 'a_faire' })); liste.push(...s); histo = histo.concat(s); }
+  garderB({ efface: d, du: d < auj() ? auj() : d, au: M.plus(d, 7 * n - 1), d, n, liste }); lundi = M.lundiDe(B.du); choisi = B.du; vue = 'planning'; fermer(); dessiner(); scrollTo(0, 0);
+}
+function fProfil() {
+  const c = D.pins.includes(D.moi); F = { t: 'profil' };
+  feuille(e(moi().prenom), `${!POSE ? `<div class="champ"><b>Mettre l’appli sur l’écran d’accueil</b><p class="doux">${IOS ? 'Dans Safari, touche le bouton Partager (le carré avec une flèche), puis « Sur l’écran d’accueil ».' : 'Dans le menu ⋮ du navigateur, choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».'}</p></div>` : ''}
+  <div class="champ"><b>${c ? 'Changer mon code' : 'Protéger mon profil par un code'}</b>${c ? '<input class="saisie" id="pin0" type="password" inputmode="numeric" maxlength="8" placeholder="Code actuel" aria-label="Code actuel">' : ''}<input class="saisie" id="pin1" type="password" inputmode="numeric" maxlength="8" placeholder="Nouveau code, 4 à 8 chiffres" aria-label="Nouveau code"><button class="btn" data-a="okPin">Enregistrer le code</button></div>
+  <button class="btn large" data-a="relire">Actualiser</button><button class="btn large" data-a="quitter">Changer de personne</button><p class="doux petit">Version ${VERSION}</p>`);
+}
+
+/* ===== Entrée dans l'appli ===== */
+const propre = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const lienMaison = () => location.origin + location.pathname + '#maison=' + LS.get('code');
+let E = {};
+async function entree() {
+  $('#nav').hidden = true; vue = 'jour'; sous = null;
+  const code = LS.get('code'); if (!code) return eCode();
+  const r = await rpc('entree', { p_code: code });
+  if (r.erreur === 'CODE') { LS.set('code', null); return eCode(DIT.CODE); }
+  if (r.erreur) { $('#app').innerHTML = `<div class="entree"><h1>${DIT[r.erreur] || 'Ça ne répond pas'}</h1><button class="btn plein" data-a="relire">Réessayer</button></div>`; return; }
+  E = r; $('#app').innerHTML = `<div class="entree"><div><h1>${e(r.nom)}</h1><p class="doux" style="font-size:18px;margin-top:6px">Qui es-tu ?</p></div><div class="qui">${r.membres.map(m => `<button data-a="jesuis" data-id="${m.id}">${past(m)}${e(m.prenom)}</button>`).join('')}</div></div>`;
+}
+function eCode(err) { $('#nav').hidden = true; $('#app').innerHTML = `<form class="entree" data-s="code"><div><h1>Ménage Maison</h1><p class="doux" style="margin-top:8px">Ouvre le lien d’invitation reçu, ou tape le code de la maison.</p></div>${err ? `<p class="note">${err}</p>` : ''}<label class="ch">Code de la maison<input id="codem" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX"></label><button class="btn plein large">Entrer</button></form>`; }
+async function jesuis(id, pin) {
+  const m = E.membres.find(x => x.id === id), r = await rpc('connexion', { p_code: LS.get('code'), p_membre: id, p_pin: pin || null, p_cle: LS.get('cle') });
+  if (r.jeton) { LS.set('jeton', r.jeton); if (m.chef) LS.set('cle', null); if (IOS && !POSE) history.replaceState(null, '', '#maison=' + LS.get('code')); fermer(); $('#app').innerHTML = ''; return lire(); }
+  if (r.erreur === 'CLE') return confirmer('Profil réservé', `${e(m.prenom)} doit ouvrir l’appli une première fois avec son lien personnel.`, 'D’accord', fermer);
+  if (r.erreur === 'PIN' || r.erreur === 'PIN_A_CREER') {
+    const neuf = r.erreur === 'PIN_A_CREER'; F = { t: 'pin', id };
+    feuille(neuf ? `Bienvenue ${e(m.prenom)}` : `Bonjour ${e(m.prenom)}`, `<form class="pile" data-s="pin"><p>${neuf ? 'Choisis un code de 4 à 8 chiffres. Il protège ton espace d’organisation.' : 'Tape ton code.'}</p>${pin ? `<p class="note">${neuf ? DIT.PIN_A_CREER : DIT.PIN}</p>` : ''}<input class="saisie code" id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="Code"><button class="btn plein large">${neuf ? 'Choisir ce code' : 'Entrer'}</button></form>`);
+    return $('#pin').focus();
+  }
+  dire(DIT[r.erreur] || 'Ça n’a pas marché. Réessaie.');
+}
+
+/* ===== Actions ===== */
+async function agir(p, x, texte) {
+  const avant = M.etatPiece(D.config, T(p.tache).piece, D.dernieres, auj()).code;
+  const r = await rpc('action', { p_jeton: LS.get('jeton'), p_id: p.id, p_action: x, p_texte: texte ?? null });
+  if (rate(r)) { if (r.erreur === 'ABSENT' || r.erreur === 'PRIS') lire(); return false; }
+  Object.assign(p, r);
+  if (x === 'fait') { D.dernieres[p.tache] = { jour: auj(), par: D.moi }; const ap = M.etatPiece(D.config, T(p.tache).piece, D.dernieres, auj()).code; dire(ap === 'nickel' && avant !== 'nickel' ? `${R(T(p.tache).piece).nom} : nickel, la lumière s’allume` : 'Bien joué'); }
+  if (x === 'a_faire' || x === 'refaire') lire(1);
+  LS.set('copie', D); return true;
+}
+const futurs = f => D.passages.filter(p => p.statut !== 'fait' && p.jour >= auj() && f(p));
+const passage = (p, o) => rpc('passage', { p_jeton: LS.get('jeton'), p_id: p.id || null, p_tache: p.tache, p_jour: o.jour ?? p.jour, p_membre: o.membre === undefined ? p.membre : o.membre, p_suppr: !!o.sup });
+const A = {
+  voir: () => { vue = 'planning'; lundi = M.lundiDe(auj()); choisi = auj(); dessiner(); scrollTo(0, 0); },
+  relire: () => { fermer(); lire(); }, vue: b => { vue = b.v; sous = null; dessiner(); scrollTo(0, 0); }, sous: b => { sous = b.s; dessiner(); scrollTo(0, 0); }, retour: () => { sous = null; dessiner(); scrollTo(0, 0); }, fermer,
+  jesuis: b => jesuis(b.id), profil: fProfil, quitter: async () => { await rpc('sortie', { p_jeton: LS.get('jeton') }); sortir(); },
+  sem: b => { lundi = M.plus(lundi, +b.n); dessiner(); }, jour: b => { choisi = b.j; dessiner(); }, imprimer,
+  fiche: b => fFiche(b.id), piece: b => fPiece(b.id), preparer: fPreparer, oui: () => F.suite(),
+  cocher: async b => { const p = trouver(b.id); if (p.statut !== 'fait' && p.membre && p.membre !== D.moi) return fFiche(b.id); // la tâche d'un autre : on demande avant
+    if (await agir(p, p.statut === 'fait' ? 'a_faire' : 'fait')) dessiner(); },
+  act: async b => { const p = trouver(F.id); if (await agir(p, b.x, b.x === 'refaire' ? $('#motref').value : null)) { fermer(); dessiner(); } },
+  souci: async b => { if (await agir(trouver(F.id), 'souci', b.v)) { fermer(); dire(b.v ? 'C’est transmis' : 'C’est noté'); dessiner(); } },
+  retirer: async () => { const p = trouver(F.id); if (B && B.liste.includes(p)) { B.liste = B.liste.filter(x => x !== p); garderB(B); } else { if (rate(await passage(p, { sup: 1 }))) return; D.passages = D.passages.filter(x => x !== p); } fermer(); dessiner(); },
+  gen: b => generer(b.d, +b.n), rebattre: () => { generer(B.d, B.n, 1); dire('Nouvelle proposition'); }, abandon: () => { garderB(null); dessiner(); },
+  publier: async () => { const r = await rpc('planifier', { p_jeton: LS.get('jeton'), p_du: B.efface, p_au: B.au, p_passages: B.liste.map(({ tache, jour, membre }) => ({ tache, jour, membre })) }); if (rate(r)) return; garderB(null); if (!(D.config.guide || {}).envoi) await reglages(c => { c.guide = { ...c.guide, envoi: 1 }; }); await lire(); dire('Planning envoyé à la famille'); },
+  ajouter: () => { F = { t: 'ajout', v: { tache: actives()[0]?.id, jour: choisi < auj() ? auj() : choisi, membre: null } }; fAjout(); },
+  okAjout: async () => { const v = F.v; if (dansB(v.jour)) { B.liste.push({ ...v, id: 'b' + uid(), statut: 'a_faire' }); garderB(B); } else { const r = await passage(v, {}); if (rate(r)) return; D.passages.push(r); } lundi = M.lundiDe(v.jour); choisi = v.jour; fermer(); dessiner(); },
+  mot: () => { F = { t: 'mot' }; feuille('Un mot pour la famille', `<label class="ch">Ton message<textarea id="mottxt" rows="4" maxlength="300">${e(D.config.mot?.texte || '')}</textarea></label><button class="btn plein large" data-a="okMot">Afficher</button>${D.config.mot?.texte ? '<button class="btn large" data-a="supMot">Enlever le mot</button>' : ''}`); },
+  okMot: async () => { const x = $('#mottxt').value.trim(); if (await reglages(c => { c.mot = { texte: x, de: D.moi }; })) fermer(); }, supMot: async () => { if (await reglages(c => { c.mot = null; })) fermer(); },
+  inviter: () => { F = null; const l = lienMaison(); feuille('Inviter la famille', `<p>Envoie ce lien à chacun. Il suffit de l’ouvrir et de toucher son prénom.</p><p class="note" style="overflow-wrap:anywhere;font-weight:500">${e(l)}</p><button class="btn plein large" data-a="partager">Envoyer le lien</button><p class="doux petit">Garde-le dans la famille : il ouvre votre planning.</p>`); },
+  partager: async () => { const l = lienMaison(); try { if (navigator.share) return await navigator.share({ title: 'Ménage Maison', text: 'Notre planning du ménage. Ouvre et touche ton prénom :', url: l }); await navigator.clipboard.writeText(l); dire('Lien copié'); } catch (x) { if (x.name !== 'AbortError') dire('Copie le lien à la main'); } },
+  guide: async b => { if (await reglages(c => { c.guide = { ...c.guide, [b.k]: 1 }; })) A.retour(); },
+  coeur: b => reglages(c => { const t = c.taches.find(x => x.id === b.id); t.qui = t.qui === D.moi ? 'auto' : D.moi; }),
+  niveau: b => reglages(c => { const m = c.membres.find(x => x.id === b.m); m.comp = { ...m.comp, [b.c]: (M.niveau(m, b.c) + 2) % 3 }; }),
+  tache: b => { F = null; fTache(b.id); }, editpiece: b => { F = null; fEditPiece(b.id); }, membre: b => { F = null; fMembre(b.id); },
+  okTache: async () => {
+    const v = F.v, nom = v.nom.trim(); if (!nom) return dire('Donne un nom à la tâche.'); if (v.rythme === 'jx' && !v.jours.length) return dire('Choisis au moins un jour.');
+    const freq = v.rythme === 'fois' ? { t: 'fois' } : v.rythme === 'j7' ? { t: 'jours', j: [1, 2, 3, 4, 5, 6, 7] } : v.rythme === 'jx' ? { t: 'jours', j: [...v.jours].sort() } : { t: 'sem', n: +v.rythme.slice(1), j: v.le };
+    const t = { id: F.id || 't' + uid(), nom, piece: v.piece, min: v.min, comp: v.comp, freq, qui: v.qui || 'auto', dec: v.dec ?? -M.semaineNo(M.lundiDe(auj())), aide: (v.aide || '').trim() };
+    if (await reglages(c => { const i = c.taches.findIndex(x => x.id === t.id); i < 0 ? c.taches.push(t) : c.taches[i] = t; })) { fermer(); dire('Enregistré, compris dans le prochain planning'); }
+  },
+  supTache: () => { const id = F.id, L = futurs(p => p.tache === id); confirmer('Supprimer cette tâche ?', `« ${e(T(id).nom)} » disparaît des réglages${L.length ? ` et du planning à venir (${L.length} fois)` : ''}.`, 'Supprimer', async () => { if (await reglages(c => { c.taches.find(t => t.id === id).sup = true; })) { await oter(p => p.tache === id); fermer(); lire(); } }); },
+  okPiece: async () => { const v = F.v, id = F.id || 'p' + uid(); if (!v.nom.trim()) return dire('Donne un nom à la pièce.'); if (await reglages(c => { const n = { id, nom: v.nom.trim(), emoji: v.emoji, etage: v.etage }, i = c.pieces.findIndex(x => x.id === id); i < 0 ? c.pieces.push(n) : c.pieces[i] = n; })) fermer(); },
+  supPiece: () => { const id = F.id, L = actives().filter(t => t.piece === id).map(t => t.id); confirmer('Supprimer cette pièce ?', `« ${e(R(id).nom)} »${L.length ? ` et ${L.length > 1 ? 'ses ' + L.length + ' tâches disparaissent' : 'sa tâche disparaissent'}` : ' disparaît'}.`, 'Supprimer', async () => { if (await reglages(c => { c.pieces = c.pieces.filter(p => p.id !== id); c.taches.forEach(t => { if (t.piece === id) t.sup = true; }); })) { await oter(p => L.includes(p.tache)); fermer(); lire(); } }); },
+  absAjout: () => { const du = $('#absdu').value, au = $('#absau').value || du; if (!du || au < du) return dire('Choisis les deux dates.'); F.v.absences = [...(F.v.absences || []), { du, au }].sort((a, b) => a.du < b.du ? -1 : 1); fMembre(); }, absSup: b => { F.v.absences = F.v.absences.filter(a => a.du !== b.v); fMembre(); },
+  okMembre: async () => { const v = F.v, id = F.id || 'm' + uid(); if (!v.prenom.trim()) return dire('Il manque le prénom.'); const m = { ...v, id, prenom: v.prenom.trim() };
+    if (!await reglages(c => { const i = c.membres.findIndex(x => x.id === id); i < 0 ? c.membres.push(m) : c.membres[i] = m; })) return;
+    const pb = futurs(p => p.membre === id && M.absent(m, p.jour)); fermer();
+    if (pb.length) confirmer(`${e(m.prenom)} est absent`, `${pl(pb.length, 'tâche')} ${pb.length > 1 ? 'tombent' : 'tombe'} pendant son absence. Les mettre dans « À prendre » ?`, 'Oui', async () => { for (const p of pb) await passage(p, { membre: '' }); fermer(); lire(); }); },
+  supMembre: () => { const id = F.id; confirmer(`Retirer ${e(P(id).prenom)} ?`, 'Cette personne n’aura plus accès à l’appli. Ses tâches à venir passent dans « À prendre ».', 'Retirer', async () => { const L = futurs(p => p.membre === id); if (await reglages(c => { c.membres = c.membres.filter(m => m.id !== id); c.taches.forEach(t => { if (t.qui === id) t.qui = 'auto'; }); })) { for (const p of L) await passage(p, { membre: '' }); fermer(); lire(); } }); },
+  oubli: async () => { if (!rate(await rpc('pin', { p_jeton: LS.get('jeton'), p_ancien: null, p_nouveau: null, p_membre: F.id }))) { D.pins = D.pins.filter(x => x !== F.id); fermer(); dire('Code effacé'); } },
+  okPin: async () => { const n = $('#pin1').value; if (!/^\d{4,8}$/.test(n)) return dire(DIT.PIN_A_CREER); if (!rate(await rpc('pin', { p_jeton: LS.get('jeton'), p_ancien: $('#pin0')?.value || null, p_nouveau: n }))) { D.pins.push(D.moi); fermer(); dire('Code enregistré'); } },
+  ch: async b => {
+    const v = JSON.parse(b.v), n = b.n;
+    if (F.t === 'fiche') { const p = trouver(F.id); if (B && B.liste.includes(p)) { p[n] = v; delete p.personne; garderB(B); } else { const r = await passage(p, { [n]: v === null ? '' : v }); if (rate(r)) return; Object.assign(p, r); } dessiner(); return fFiche(F.id); }
+    if (n === 'jours') { const s = new Set(F.v.jours || [1, 2, 3, 4, 5, 6, 7]); s.has(v) ? s.delete(v) : s.add(v); F.v.jours = [...s].sort(); } else F.v[n] = v;
+    ({ tache: fTache, piece: fEditPiece, membre: fMembre, ajout: fAjout })[F.t]();
+  }
+};
+async function oter(f) { for (const p of futurs(f)) await passage(p, { sup: 1 }); if (B) { B.liste = B.liste.filter(p => !f(p)); garderB(B); } }
+function fAjout() {
+  const v = F.v, js = Array.from({ length: 14 }, (_, i) => M.plus(auj(), i));
+  feuille('Ajouter au planning', `<label class="ch">Tâche<select data-f="tache">${D.config.pieces.map(p => { const L = actives().filter(t => t.piece === p.id); return L.length ? `<optgroup label="${e(p.nom)}">${L.map(t => `<option value="${t.id}" ${t.id === v.tache ? 'selected' : ''}>${e(t.nom)}</option>`).join('')}</optgroup>` : ''; }).join('')}</select></label>${champ('Pour', choix('membre', [...gensCh(), [null, '✋ À prendre']], v.membre))}${champ('Jour', choix('jour', (js.includes(v.jour) ? js : [...js, v.jour]).map(j => [j, dt(j, { weekday: 'short', day: 'numeric' })]), v.jour))}<button class="btn plein large" data-a="okAjout">Ajouter</button>`);
+}
+let occupe = false; // évite les doubles appuis pendant un envoi
+document.addEventListener('click', async ev => {
+  if (ev.target === $('#feuille')) return fermer();
+  const b = ev.target.closest('[data-a]'); if (!b || occupe) return;
+  occupe = true; try { await A[b.dataset.a](b.dataset); } finally { occupe = false; }
+});
+document.addEventListener('input', ev => { const k = ev.target.dataset.f; if (k && F && F.v) F.v[k] = ev.target.value; });
+document.addEventListener('submit', async ev => {
+  ev.preventDefault(); if (occupe) return; occupe = true;
+  try { if (ev.target.dataset.s === 'code') { const c = propre($('#codem').value); if (c) { LS.set('code', c); await entree(); } } else await jesuis(F.id, $('#pin').value || '-'); } finally { occupe = false; }
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && D && !occupe) lire(1); });
+setInterval(() => { if (!document.hidden && D && !occupe) lire(1); }, 60000);
+
+function invitation() { // lien reçu : #maison=CODE, et &cle=… pour le premier gestionnaire
+  const h = new URLSearchParams(location.hash.slice(1)), c = propre(h.get('maison')); if (!c) return;
+  if (LS.get('code') !== c) { LS.set('jeton', null); LS.set('copie', null); LS.set('code', c); }
+  if (h.get('cle')) LS.set('cle', propre(h.get('cle')));
+  // Sur iPhone et iPad, l'appli posée sur l'écran d'accueil ne partage rien avec Safari : on garde le code dans l'adresse (et pas de manifeste, qui l'effacerait).
+  if (!IOS) history.replaceState(null, '', location.pathname);
+}
+if (IOS) document.querySelector('link[rel=manifest]').remove();
+invitation(); addEventListener('hashchange', () => { invitation(); lire(); });
+lire();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

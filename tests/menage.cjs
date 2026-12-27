@@ -1,0 +1,97 @@
+// Vérifie « Ménage Maison » (menage/) : répartition des tâches, puis écrans avec une base simulée (prénoms inventés).
+// Lancer : node tests/menage.cjs
+const http = require('http'), fs = require('fs'), path = require('path');
+const M = require('../menage/moteur.js');
+const { chromium } = require('playwright');
+const ROOT = path.join(__dirname, '..'), TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png' };
+const fails = []; let n = 0;
+const check = (nom, ok, detail) => { n++; if (ok) console.log('  ok  ' + nom); else { fails.push(nom); console.log('  ÉCHEC  ' + nom + (detail ? ' → ' + detail : '')); } };
+
+const tous = [1, 2, 3, 4, 5, 6, 7];
+const membre = (id, prenom, o) => ({ id, prenom, emoji: '🐻', couleur: 0, chef: false, part: 100, jours: tous, comp: {}, absences: [], ...o });
+const tache = (id, o) => ({ id, nom: 'Tâche ' + id, piece: 'p1', min: 15, comp: 'c1', freq: { t: 'sem', n: 1, j: null }, qui: 'auto', dec: 0, aide: '', ...o });
+const config = o => ({ nom: 'Test', mot: null, guide: {}, membres: [membre('m1', 'Lise', { chef: true }), membre('m2', 'Paul', { couleur: 1 }), membre('m3', 'Tom', { couleur: 2 })],
+  pieces: [{ id: 'p1', nom: 'Cuisine', emoji: '🍳', etage: 0 }, { id: 'p2', nom: 'Hall', emoji: '🚪', etage: 1 }], comps: [{ id: 'c1', nom: 'Aspirateur', emoji: '🌀' }, { id: 'c2', nom: 'Vitres', emoji: '🪟' }],
+  taches: [tache('t1', { freq: { t: 'jours', j: tous } }), tache('t2'), tache('t3', { min: 30 }), tache('t4', { piece: 'p2' }), tache('t5', { piece: 'p2', min: 45 })], ...o });
+const L = '2026-11-02', avant = '2026-11-01';
+
+/* 1. Répartition */
+{
+  const c = config(), r = M.proposer(c, L, [], avant), min = id => r.filter(p => p.membre === id).reduce((s, p) => s + c.taches.find(t => t.id === p.tache).min, 0);
+  check('chaque tâche due est posée une fois, la quotidienne sept fois', r.length === 11 && r.filter(p => p.tache === 't1').length === 7);
+  const v = ['m1', 'm2', 'm3'].map(min); check('minutes équilibrées entre les personnes', Math.max(...v) - Math.min(...v) <= 15, v.join('/'));
+  const sans = M.proposer(config({ membres: [membre('m1', 'Lise', { comp: { c1: 0 } }), membre('m2', 'Paul')] }), L, [], avant);
+  check('une compétence « pas confiée » n’est jamais donnée', sans.every(p => p.membre === 'm2'));
+  const abs = M.proposer(config({ membres: [membre('m1', 'Lise', { absences: [{ du: L, au: M.plus(L, 6) }] }), membre('m2', 'Paul', { jours: [6, 7] })] }), L, [], avant);
+  check('absences et jours disponibles respectés, sinon « à prendre » et signalé', abs.every(p => p.membre !== 'm1' && (p.membre ? M.jsem(p.jour) >= 6 : p.personne)));
+  const garde = config(); garde.taches[1].qui = 'm3'; garde.membres[2].part = 0; garde.taches[2].qui = 'libre'; const g = M.proposer(garde, L, [], avant);
+  check('tâche réservée : toujours la même personne, même avec une part nulle', g.find(p => p.tache === 't2').membre === 'm3' && g.filter(p => p.membre === 'm3').length === 1);
+  check('tâche pour volontaire : laissée à prendre', g.find(p => p.tache === 't3').membre === null);
+  const quatre = config({ taches: [tache('t9', { freq: { t: 'sem', n: 4, j: 3 } })] }); let vus = [];
+  for (let i = 0; i < 8; i++) vus.push(...M.proposer(quatre, M.plus(L, 7 * i), [], avant));
+  check('toutes les 4 semaines : deux fois en 8 semaines, le mercredi', vus.length === 2 && M.num(vus[1].jour) - M.num(vus[0].jour) === 28 && M.jsem(vus[0].jour) === 3);
+  const fait = M.proposer(c, L, [{ tache: 't2', jour: L, membre: 'm2', fait_par: 'm2', statut: 'fait' }], M.plus(L, 2));
+  check('semaine entamée : rien dans le passé, rien de déjà fait', fait.every(p => p.jour >= M.plus(L, 2) && p.tache !== 't2'));
+  const dim = M.proposer(c, L, [], M.plus(L, 6)), jour = {}; dim.filter(p => p.tache !== 't1').forEach(p => jour[p.membre] = (jour[p.membre] || 0) + c.taches.find(t => t.id === p.tache).min);
+  check('dimanche : on n’entasse pas toute la semaine sur un jour', Object.values(jour).every(x => x <= 45), JSON.stringify(jour));
+  const tour = M.proposer(config({ taches: [tache('t2')] }), L, [{ tache: 't2', jour: avant, membre: 'm1', statut: 'fait', fait_par: 'm1' }], avant);
+  check('à tour de rôle : pas la même personne deux semaines de suite', tour[0].membre !== 'm1');
+  const e = d => M.etatPiece(c, 'p2', d, '2026-11-10').code, d = (a, b) => ({ t4: { jour: a, par: 'm1' }, t5: { jour: b, par: 'm1' } });
+  check('lumière des pièces : nickel, ça va, à faire', e(d('2026-11-08', '2026-11-09')) === 'nickel' && e(d('2026-11-08', '2026-10-01')) === 'moyen' && e(d('2026-10-01', '2026-10-01')) === 'afaire' && e({}) === 'attente');
+}
+
+/* 2. Écrans, avec une base simulée qui suit les mêmes règles que sql/ */
+(async () => {
+  const src = fs.readFileSync(path.join(ROOT, 'menage/index.html'), 'utf8'), sw = fs.readFileSync(path.join(ROOT, 'menage/sw.js'), 'utf8'), racine = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  check('même version dans index.html et sw.js', src.match(/const VERSION = (\d+)/)[1] === sw.match(/menage-v(\d+)/)[1]);
+  check('l’appli du foyer laisse menage/ tranquille (copies hors ligne)', racine.includes("includes('/menage/')) return;") && racine.includes("!k.startsWith('menage-')"));
+  const base = { config: config(), version: 1, passages: [], pins: {}, jetons: {} }; let k = 0;
+  base.config.membres[1].prenom = '<b>Paul</b>'; // un prénom ne doit jamais devenir du HTML
+  const rpc = {
+    entree: a => a.p_code !== 'MAISON' ? { erreur: 'CODE' } : { nom: 'Test', membres: base.config.membres },
+    connexion: a => { const m = base.config.membres.find(x => x.id === a.p_membre); if (m.chef && !base.pins[m.id]) { if (a.p_cle !== 'CLE') return { erreur: 'CLE' }; if (!/^\d{4,8}$/.test(a.p_pin || '')) return { erreur: 'PIN_A_CREER' }; base.pins[m.id] = a.p_pin; } else if (base.pins[m.id] && base.pins[m.id] !== a.p_pin) return { erreur: 'PIN' }; base.jetons['j' + ++k] = m.id; return { jeton: 'j' + k }; },
+    lire: (a, q) => ({ moi: q.id, chef: q.chef, config: base.config, version: base.version, pins: Object.keys(base.pins), passages: base.passages, dernieres: Object.fromEntries(base.passages.filter(p => p.statut === 'fait').map(p => [p.tache, { jour: p.jour, par: p.fait_par }])) }),
+    config: (a, q) => !q.chef ? { erreur: 'DROIT' } : a.p_version !== base.version ? { erreur: 'VERSION' } : (base.config = a.p_config, { version: ++base.version }),
+    planifier: (a, q) => { if (!q.chef) return { erreur: 'DROIT' }; base.passages = base.passages.filter(p => p.statut === 'fait' || p.jour < a.p_du || p.jour > a.p_au).concat(a.p_passages.map(p => ({ ...p, id: 'x' + ++k, statut: 'a_faire', souci: null, mot: null }))); return { ok: 1 }; },
+    action: (a, q) => { const p = base.passages.find(x => x.id === a.p_id); if (a.p_action === 'fait') Object.assign(p, { statut: 'fait', fait_par: q.id, fait_le: new Date().toISOString() }); if (a.p_action === 'a_faire') Object.assign(p, { statut: 'a_faire', fait_par: null }); if (a.p_action === 'prendre') p.membre = q.id; if (a.p_action === 'souci') p.souci = a.p_texte; return p; },
+    passage: (a, q) => { if (!q.chef) return { erreur: 'DROIT' }; const p = base.passages.find(x => x.id === a.p_id); if (a.p_suppr) { base.passages = base.passages.filter(x => x !== p); return { ok: 1 }; } return Object.assign(p, { jour: a.p_jour, membre: a.p_membre || null, souci: null }); }
+  };
+  const server = http.createServer((q, r) => { const f = path.join(ROOT, q.url.split('?')[0].replace(/\/$/, '/index.html')); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
+  await new Promise(r => server.listen(0, r));
+  const browser = await chromium.launch(), errs = [], adr = `http://localhost:${server.address().port}/menage/`;
+  const ouvrir = async hash => {
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), p = await c.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => errs.push(e.message));
+    await p.route(/supabase\.co/, r => { const a = r.request().postDataJSON(), q = base.config.membres.find(m => m.id === base.jetons[a.p_jeton]), nom = r.request().url().split('mm_')[1]; r.fulfill({ json: !q && !['entree', 'connexion'].includes(nom) ? { erreur: 'SESSION' } : rpc[nom](a, q) }); });
+    await p.goto(adr + hash); return p;
+  };
+  const clic = async (p, s) => { await p.locator(s).first().click(); await p.waitForTimeout(150); };
+
+  const paul = await ouvrir('#maison=maison'); await paul.waitForSelector('.qui');
+  check('le code d’invitation ne reste pas dans l’adresse', !(await paul.evaluate(() => location.hash)));
+  await clic(paul, '[data-a=jesuis][data-id=m1]'); check('gestionnaire : impossible d’entrer sans sa clé', /réservé/.test(await paul.innerText('dialog'))); await clic(paul, '.fermer');
+  await clic(paul, '[data-a=jesuis][data-id=m2]'); await paul.waitForSelector('nav button');
+  check('un membre ne voit pas « Gérer »', await paul.locator('nav button').count() === 3);
+  check('un prénom ne peut pas injecter de HTML', (await paul.innerText('h1')).includes('<b>Paul</b>'));
+
+  const lise = await ouvrir('#maison=MAISON&cle=CLE'); await lise.waitForSelector('.qui'); await clic(lise, '[data-a=jesuis][data-id=m1]');
+  await lise.fill('#pin', '12'); await lise.keyboard.press('Enter'); await lise.waitForSelector('dialog .note'); check('code trop court refusé', !base.pins.m1);
+  await lise.fill('#pin', '1234'); await lise.keyboard.press('Enter'); await lise.waitForSelector('nav button'); check('la gestionnaire a « Gérer »', await lise.locator('nav button').count() === 4);
+  await clic(lise, 'nav [data-v=gerer]'); await clic(lise, '[data-s=taches]'); await clic(lise, '[data-a=coeur][data-id=t2]'); check('le cœur réserve la tâche', base.config.taches[1].qui === 'm1');
+  await clic(lise, '[data-a=retour]'); await clic(lise, '[data-s=comps]'); await clic(lise, '[data-m=m3][data-c=c1]'); await clic(lise, '[data-m=m3][data-c=c1]'); check('compétence changée d’une touche', base.config.membres[2].comp.c1 === 0);
+  await clic(lise, '[data-a=retour]'); await clic(lise, '.btn[data-a=preparer]');
+  await lise.evaluate(() => generer(M.lundiDe(auj()), 1)); await lise.waitForSelector('.bandeau');
+  check('une proposition reste privée tant qu’elle n’est pas envoyée', base.passages.length === 0);
+  await clic(lise, '[data-a=publier]'); await lise.waitForSelector('.bandeau', { state: 'detached' });
+  check('planning envoyé, sans la personne à qui on ne confie pas la tâche', base.passages.length > 0 && base.passages.every(p => p.membre !== 'm3'));
+
+  base.passages.push({ id: 'z1', tache: 't4', jour: M.lundiDe(new Date().toLocaleDateString('sv')), membre: 'm2', statut: 'a_faire' }, { id: 'z2', tache: 't3', jour: new Date().toLocaleDateString('sv'), membre: 'm2', statut: 'a_faire' });
+  await paul.evaluate(() => lire()); await clic(paul, '.coche[data-id=z2]'); check('cocher : la tâche est faite et signée', base.passages.find(p => p.id === 'z2').fait_par === 'm2');
+  await clic(paul, '.corps[data-id=z1]'); await clic(paul, '[data-a=souci]'); check('« je ne peux pas » est transmis', !!base.passages.find(p => p.id === 'z1').souci);
+  await clic(lise, 'nav [data-v=jour]'); await lise.evaluate(() => lire()); check('la gestionnaire voit le souci', /ne peut pas/.test(await lise.innerText('#app')));
+  await clic(lise, '.ligne[data-id=z1]'); await clic(lise, 'dialog [data-n=membre][data-v*=m1]'); check('elle donne la tâche à quelqu’un d’autre', base.passages.find(p => p.id === 'z1').membre === 'm1'); await clic(lise, '.fermer');
+  for (const v of ['planning', 'famille', 'gerer', 'jour']) { await clic(lise, `nav [data-v=${v}]`); check('pas de débordement sur téléphone : ' + v, await lise.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); }
+  base.jetons = {}; await lise.evaluate(() => lire()); await lise.waitForSelector('.qui'); check('accès retiré : retour à l’écran d’entrée', true);
+  check('aucune erreur JavaScript', !errs.length, errs.join(' | '));
+  await browser.close(); server.close();
+  console.log(`\n${n - fails.length}/${n} vérifications réussies`); process.exit(fails.length ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
