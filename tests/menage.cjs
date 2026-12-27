@@ -64,6 +64,14 @@ const L = '2026-11-02', avant = '2026-11-01';
   const e1 = eq(false), e2 = eq(true); check('équité : à 15 minutes près dans la semaine, chaque jour prévu respecté', e2.ecart <= 15 && e2.r.length === 24 && e2.r.filter(p => p.tache === 'l1').map(p => M.jsem(p.jour)).sort().join() === '1,3,6' && !('dates' in e2.r[0]), e1.min.join('/') + ' ' + e2.min.join('/') + ' ' + e2.r.length);
   check('équité : partager le pliage varie les tâches de la personne qui fait le linge', e2.types > e1.types && e2.types >= 3 && e2.r.filter(p => p.tache === 'l1').every(p => p.membre === 'm2'), e1.types + ' → ' + e2.types);
   const main = config({ taches: [tache('t1', { freq: { t: 'jours', j: tous }, qui: 'semaine' })] }); check('la personne choisie à la main pour la semaine la garde', M.proposer(main, L, [{ tache: 't1', jour: L, membre: 'm3', statut: 'a_faire' }], avant).every(p => p.membre === 'm3'));
+  // bilan de la semaine
+  { const bc = config(), bp = M.proposer(bc, L, [], avant).map((p, i) => ({ ...p, id: 'x' + i, statut: 'a_faire' })), b = M.bilan(bc, L, bp, avant);
+    check('bilan : semaine complète et équilibrée', b.code === 'ok' && !b.nManque && b.membres.reduce((s, m) => s + m.n, 0) === 11, JSON.stringify(b.membres));
+    const m = M.bilan(bc, L, bp.filter(p => p.tache !== 't2' && !(p.tache === 't1' && p.jour === M.plus(L, 3))), avant); check('bilan : les tâches oubliées sont signalées, jour compris', m.code === 'manque' && m.nManque === 2 && m.manques.find(x => x.tache === 't1').jours.join() === M.plus(L, 3));
+    const u = M.bilan(bc, L, bp.map(p => ({ ...p, membre: 'm1' })), avant); check('bilan : tout sur une personne, écart signalé', u.code === 'ecart' && u.membres[0].ecart > 60 && u.membres[1].ecart < 0);
+    check('bilan : tâche sans personne et souci signalés', M.bilan(bc, L, bp.map((p, i) => i === 0 ? { ...p, membre: null } : i === 1 ? { ...p, souci: 'Pas le temps' } : p), avant).code === 'manque');
+    const ab2 = config(); ab2.membres[0].absences = [{ du: L, au: M.plus(L, 6) }]; const ba = M.bilan(ab2, L, M.proposer(ab2, L, [], avant), avant); check('bilan : une personne absente toute la semaine n’est pas « en dessous »', ba.membres[0].juste === 0 && ba.membres[0].ecart === 0 && ba.code === 'ok', JSON.stringify(ba.membres));
+    check('bilan : une semaine passée ne réclame plus rien, une semaine vide le dit', M.bilan(bc, L, bp.slice(0, 3), M.plus(L, 9)).nManque === 0 && M.bilan(bc, L, [], avant).code === 'vide'); }
   const e = d => M.etatPiece(c, 'p2', d, '2026-11-10').code, d = (a, b) => ({ t4: { jour: a, par: 'm1' }, t5: { jour: b, par: 'm1' } });
   check('lumière des pièces : nickel, ça va, à faire', e(d('2026-11-08', '2026-11-09')) === 'nickel' && e(d('2026-11-08', '2026-10-01')) === 'moyen' && e(d('2026-10-01', '2026-10-01')) === 'afaire' && e({}) === 'attente');
 }
@@ -148,6 +156,13 @@ const L = '2026-11-02', avant = '2026-11-01';
     check('au doigt : la tâche change de personne, le quai se ferme', g().membre === 'm3' && g().jour === M.plus(S, 2) && !(await lise.locator('#quai').count()), JSON.stringify(g()));
     await lise.waitForTimeout(400); await clic(lise, '.corps[data-id=g1]'); check('un simple appui ouvre toujours la fiche', await lise.locator('dialog[open]').count() === 1); await clic(lise, '.fermer');
     await paul.evaluate(() => lire()); await clic(paul, 'nav [data-v=planning]'); check('les autres membres ne peuvent pas glisser', !(await paul.locator('.glisse-ok').count()));
+    base.passages = garde; await lise.evaluate(() => { lundi = M.lundiDe(auj()); return lire(); }); }
+
+  // bilan de la semaine sur le planning
+  { const garde = base.passages, S = M.plus(M.lundiDe(new Date().toLocaleDateString('sv')), 7); base.passages = [{ id: 'k1', tache: 't3', jour: S, membre: 'm1', statut: 'a_faire' }];
+    await lise.evaluate(() => lire()); await clic(lise, 'nav [data-v=planning]'); await lise.evaluate(s => { lundi = s; dessiner(); }, S);
+    check('bilan affiché sur le planning', /Pas encore complet/.test(await lise.innerText('.bilan')) && await lise.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); if (process.env.CAPTURE) await lise.screenshot({ path: process.env.CAPTURE + '-bilan.png' });
+    await clic(lise, '[data-a=bilan]'); check('détail du bilan : tâches oubliées et bouton pour préparer', /Pas encore données/.test(await lise.innerText('dialog')) && await lise.locator('dialog [data-a=preparer]').count() === 1); if (process.env.CAPTURE) await lise.screenshot({ path: process.env.CAPTURE + '-detail.png' }); await clic(lise, '.fermer');
     base.passages = garde; await lise.evaluate(() => { lundi = M.lundiDe(auj()); return lire(); }); }
 
   // écran partagé (iPad)
