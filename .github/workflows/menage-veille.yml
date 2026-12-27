@@ -1,0 +1,20 @@
+# La base gratuite de « Ménage Maison » se met en pause après une semaine sans visite (vacances).
+# Une question sans effet, deux fois par semaine, la garde éveillée. La clé ci-dessous est publique.
+name: Ménage Maison, garder la base éveillée
+
+on:
+  schedule:
+    - cron: '17 5 * * 1,4'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  veille:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          curl -sS --fail --retry 3 -X POST https://kdeewhyjwprkfvfmiagn.supabase.co/rest/v1/rpc/mm_entree \
+            -H 'apikey: sb_publishable_p7ZVllrq3xlXQHkR6XHOSw_Z4_P_p9T' -H 'Content-Type: application/json' \
+            -d '{"p_code":"VEILLE"}'
