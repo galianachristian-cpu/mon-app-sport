@@ -57,6 +57,13 @@ const L = '2026-11-02', avant = '2026-11-01';
   check('tâches propres : posées pour les bonnes personnes, sans les communes ni les volontaires', c1.taches.join() === 't1,t2,t3,t4' && ps.length === 10 && ps.every(p => p.tache === 't4' ? p.membre === 'm1' : ['m2', 'm4'].includes(p.membre)), JSON.stringify(c1.taches));
   const c2 = M.completer(pr, L, [{ tache: 't2', jour: M.plus(L, 3), membre: 'm2', statut: 'a_faire' }], avant, ['t4']);
   check('tâches propres : ni ce qui est déjà posé, ni ce qui a été retiré', !c2.passages.some(p => ['t2', 't4'].includes(p.tache)) && c2.taches.includes('t2') && c2.passages.some(p => p.tache === 't3'));
+  // équité : une seule personne sait faire le linge ; le reste s'équilibre autour, et partager le pliage lui donne des tâches variées
+  const eq = partage => { const g = ['m1', 'm2', 'm3', 'm4'].map(id => membre(id, id, { comp: id === 'm2' ? {} : { linge: 0 } })), ts = []; for (let i = 0; i < 14; i++) ts.push(tache('a' + i, { min: 10 + i % 3 * 10, comp: 'x' + i % 5, freq: i % 4 ? { t: 'sem', n: 1, j: null } : { t: 'jours', j: [3, 6] } }));
+    ts.push(tache('l1', { min: 20, comp: 'linge', freq: { t: 'jours', j: [1, 3, 6] } }), tache('l2', { min: 20, comp: partage ? 'plier' : 'linge', freq: { t: 'jours', j: [2, 4, 7] } }));
+    const r = M.proposer(config({ membres: g, taches: ts }), L, [], avant), min = g.map(m => r.filter(p => p.membre === m.id).reduce((s, p) => s + ts.find(t => t.id === p.tache).min, 0)); return { r, min, ecart: Math.max(...min) - Math.min(...min), types: new Set(r.filter(p => p.membre === 'm2').map(p => ts.find(t => t.id === p.tache).comp)).size }; };
+  const e1 = eq(false), e2 = eq(true); check('équité : à 15 minutes près dans la semaine, chaque jour prévu respecté', e2.ecart <= 15 && e2.r.length === 24 && e2.r.filter(p => p.tache === 'l1').map(p => M.jsem(p.jour)).sort().join() === '1,3,6' && !('dates' in e2.r[0]), e1.min.join('/') + ' ' + e2.min.join('/') + ' ' + e2.r.length);
+  check('équité : partager le pliage varie les tâches de la personne qui fait le linge', e2.types > e1.types && e2.types >= 3 && e2.r.filter(p => p.tache === 'l1').every(p => p.membre === 'm2'), e1.types + ' → ' + e2.types);
+  const main = config({ taches: [tache('t1', { freq: { t: 'jours', j: tous }, qui: 'semaine' })] }); check('la personne choisie à la main pour la semaine la garde', M.proposer(main, L, [{ tache: 't1', jour: L, membre: 'm3', statut: 'a_faire' }], avant).every(p => p.membre === 'm3'));
   const e = d => M.etatPiece(c, 'p2', d, '2026-11-10').code, d = (a, b) => ({ t4: { jour: a, par: 'm1' }, t5: { jour: b, par: 'm1' } });
   check('lumière des pièces : nickel, ça va, à faire', e(d('2026-11-08', '2026-11-09')) === 'nickel' && e(d('2026-11-08', '2026-10-01')) === 'moyen' && e(d('2026-10-01', '2026-10-01')) === 'afaire' && e({}) === 'attente');
 }
@@ -99,6 +106,7 @@ const L = '2026-11-02', avant = '2026-11-01';
   const lise = await ouvrir('#maison=MAISON&cle=CLE'); await lise.waitForSelector('.qui'); await clic(lise, '[data-a=jesuis][data-id=m1]');
   await lise.fill('#pin', '12'); await lise.keyboard.press('Enter'); await lise.waitForSelector('dialog .note'); check('code trop court refusé', !base.pins.m1);
   await lise.fill('#pin', '1234'); await lise.keyboard.press('Enter'); await lise.waitForSelector('nav button'); check('la gestionnaire a « Gérer »', await lise.locator('nav button').count() === 4);
+  check('la gestionnaire voit le numéro de version dès le premier écran', new RegExp('Version ' + src.match(/const VERSION = (\d+)/)[1]).test(await lise.innerText('header')) && !/Version/.test(await paul.innerText('header')));
   await clic(lise, 'nav [data-v=gerer]'); await clic(lise, '[data-s=taches]'); await clic(lise, '[data-a=coeur][data-id=t2]'); check('le cœur réserve la tâche', base.config.taches[1].qui === 'm1');
   await clic(lise, '[data-a=retour]'); await clic(lise, '[data-s=comps]'); await clic(lise, '[data-m=m3][data-c=c1]'); await clic(lise, '[data-m=m3][data-c=c1]'); check('compétence changée d’une touche', base.config.membres[2].comp.c1 === 0);
   await clic(lise, '[data-a=retour]'); await clic(lise, '[data-s=pieces]'); await clic(lise, '[data-a=editpiece][data-id=p2]'); await clic(lise, 'dialog [data-n=pour][data-v*=m1]'); await clic(lise, 'dialog [data-n=pour][data-v*=m2]'); await clic(lise, '[data-a=okPiece]');

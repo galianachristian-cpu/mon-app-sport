@@ -159,7 +159,7 @@ dialog .haut{display:flex;gap:12px;align-items:flex-start}dialog .haut>div{flex:
 <script src="moteur.js"></script>
 <script>
 'use strict';
-const VERSION = 5;
+const VERSION = 6;
 // Clé publique (« publishable ») : elle ne donne accès qu'aux fonctions mm_*, qui vérifient toutes le code de la maison ou le jeton.
 const URL_BASE = 'https://kdeewhyjwprkfvfmiagn.supabase.co/rest/v1/rpc/', CLE_PUB = 'sb_publishable_p7ZVllrq3xlXQHkR6XHOSw_Z4_P_p9T';
 const M = Moteur, $ = s => document.querySelector(s);
@@ -284,7 +284,7 @@ function vJour() {
   const reste = miens.filter(p => p.statut !== 'fait'), libres = l.filter(p => !p.membre && p.statut !== 'fait' && p.jour >= M.plus(a, -7) && p.jour <= M.plus(M.lundiDe(a), 6));
   const autres = l.filter(p => p.jour === a && p.membre && p.membre !== D.moi), suite = l.filter(p => p.membre === D.moi && p.jour > a && p.jour <= M.plus(a, 6)).sort((x, y) => x.jour < y.jour ? -1 : 1);
   const rien = !l.some(p => p.jour >= M.lundiDe(a)), regler = D.chef ? aRegler() : [], mot = D.config.mot;
-  return tete('Bonjour ' + e(moi().prenom), dt(a, { weekday: 'long', day: 'numeric', month: 'long' })) + `<div class="pile deux"><div class="pile">
+  return tete('Bonjour ' + e(moi().prenom), dt(a, { weekday: 'long', day: 'numeric', month: 'long' }) + (D.chef ? ' · Version ' + VERSION : '')) + `<div class="pile deux"><div class="pile">
   ${mot && mot.texte ? `<div class="mot"><b>Le mot de ${e(P(mot.de).prenom)}</b><p style="white-space:pre-line">${e(mot.texte)}</p></div>` : ''}
   ${regler.length ? `<section class="carte"><h2>À régler</h2><div class="liste">${regler.map(x => x.h).join('')}</div></section>` : ''}
   <section class="carte"><h2>${reste.length ? `${pl(reste.length, 'tâche')} pour toi, ${duree(reste.reduce((s, p) => s + T(p.tache).min, 0))}` : miens.length ? 'C’est fini pour aujourd’hui' : 'Rien pour toi aujourd’hui'}</h2>
@@ -343,7 +343,7 @@ const lg = (a, x, t, s) => `<button class="ligne" data-a="${a}" ${x}><span class
 function gAccueil() {
   const g = D.config.guide || {}, fini = g.pieces && g.taches && g.comps && g.envoi;
   const pas = (n, ok, s, t, d) => `<button class="ligne" data-a="${s === 'preparer' ? 'preparer' : 'sous'}" data-s="${s}"><span class="num ${ok ? 'ok' : ''}">${ok ? '✓' : n}</span><span class="t"><b>${t}</b><span>${d}</span></span><span class="fl">›</span></button>`;
-  return tete('Gérer', 'C’est toi qui organises') + `<div class="pile deux"><div class="pile">
+  return tete('Gérer', 'C’est toi qui organises · Version ' + VERSION) + `<div class="pile deux"><div class="pile">
   ${fini ? '' : `<section class="carte"><h2>Pour démarrer</h2><div class="liste">${pas(1, g.pieces, 'pieces', 'Vérifie les pièces', 'La liste est une supposition : corrige-la')}${pas(2, g.taches, 'taches', 'Choisis ce que tu gardes', 'Un cœur sur les tâches que tu préfères faire toi-même')}${pas(3, g.comps, 'comps', 'Dis qui sait faire quoi', 'On ne donne à chacun que ce qu’il sait faire')}${pas(4, g.envoi, 'preparer', 'Envoie le premier planning', 'L’appli propose, tu corriges, tu envoies')}</div></section>`}
   <section class="carte"><h2>Le planning</h2><p class="doux">L’appli répartit les tâches de façon équitable, selon les compétences et les absences. Tu gardes le dernier mot.</p><button class="btn plein large" style="margin-top:12px" data-a="preparer">${B ? 'Reprendre la proposition' : 'Préparer un planning'}</button></section>
   <section class="carte"><h2>Un mot pour la famille</h2><p class="doux">${D.config.mot && D.config.mot.texte ? e(D.config.mot.texte) : 'Il s’affiche en haut de l’écran de chacun.'}</p><button class="btn large" style="margin-top:12px" data-a="mot">${D.config.mot && D.config.mot.texte ? 'Changer le mot' : 'Écrire un mot'}</button></section></div>
@@ -439,7 +439,7 @@ function fPreparer() {
   feuille('Préparer un planning', `<div class="liste">${(fin ? [li[1], li[2], li[0]] : li).join('')}</div><p class="doux petit">Les tâches propres à chacun (sa chambre, sa salle de bain…) se posent déjà toutes seules pour la semaine suivante. Ici, tu répartis tout le reste. Ce qui est déjà fait reste ; le reste de la période est remplacé quand tu envoies.</p>`);
 }
 function generer(d, n, hasard) {
-  const liste = []; let histo = D.passages.filter(p => p.jour < d || p.statut === 'fait');
+  const liste = []; let histo = D.passages.filter(p => p.jour < d || p.statut === 'fait' || T(p.tache).qui === 'semaine'); // la personne choisie pour la semaine la garde
   for (let i = 0; i < n; i++) { const s = M.proposer(D.config, M.plus(d, 7 * i), histo, auj(), hasard).map(p => ({ ...p, id: 'b' + uid(), statut: 'a_faire' })); liste.push(...s); histo = histo.concat(s); }
   garderB({ efface: d, du: d < auj() ? auj() : d, au: M.plus(d, 7 * n - 1), d, n, liste }); lundi = M.lundiDe(B.du); choisi = B.du; vue = 'planning'; fermer(); dessiner(); scrollTo(0, 0);
 }
