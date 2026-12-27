@@ -13,9 +13,12 @@
   const niveau = (m, comp) => { const n = (m.comp || {})[comp]; return n == null ? 2 : n; };  // 2 sait faire, 1 apprend, 0 on ne lui confie pas
   const due = (t, lundi) => t.freq.t === 'jours' || (t.freq.t === 'sem' && (((semaineNo(lundi) + (t.dec || 0)) % t.freq.n) + t.freq.n) % t.freq.n === 0);
 
+  // Pièce réservée (piece.pour : liste de personnes) : seules elles sont proposées pour ses tâches. Sans liste, tout le monde.
+  const equipe = (cfg, t) => { const p = cfg.pieces.find(x => x.id === t.piece), L = p && p.pour ? cfg.membres.filter(m => p.pour.includes(m.id)) : []; return L.length ? L : cfg.membres; };
+
   /* Propose une semaine. histo : passages déjà connus (faits ou prévus). hasard : 0 à 1, pour obtenir une autre proposition. */
   function proposer(cfg, lundi, histo, aujourdhui, hasard) {
-    const membres = cfg.membres.filter(m => (m.part == null ? 100 : m.part) > 0), out = [];
+    const gens = t => equipe(cfg, t).filter(m => (m.part == null ? 100 : m.part) > 0), out = [];
     const jours = [0, 1, 2, 3, 4, 5, 6].map(i => plus(lundi, i)).filter(j => j >= aujourdhui), fin = plus(lundi, 6);
     if (!jours.length) return out;
     const sem = {}, jr = {}, nb = {}, avant = {};
@@ -36,7 +39,7 @@
       if (t.qui === 'libre') return out.push({ tache: t.id, jour: dates[dates.length - 1], membre: null });
       let best = null, trop = false;
       const fixe = t.qui && t.qui !== 'auto' ? cfg.membres.find(m => m.id === t.qui) : null;
-      (fixe ? [fixe] : membres).forEach(m => dates.forEach(j => {
+      (fixe ? [fixe] : gens(t)).forEach(m => dates.forEach(j => {
         if (absent(m, j) || (!fixe && (!present(m, j) || niveau(m, t.comp) === 0))) return;
         if (plein(m, t, j)) { trop = true; return; }
         const s = poids(m, t, j); if (!best || s < best.s) best = { s, m: m.id, j };
@@ -56,7 +59,7 @@
     });
     // « une personne par semaine » : le suivant dans l'ordre de la famille ; ses jours d'absence vont à quelqu'un d'autre
     const tenant = t => {
-      const cette = faits.find(p => p.tache === t.id), dates = une.filter(u => u[0] === t).map(u => u[1][0]), n = membres.length;
+      const membres = gens(t), cette = faits.find(p => p.tache === t.id), dates = une.filter(u => u[0] === t).map(u => u[1][0]), n = membres.length;
       if (cette && membres.some(m => m.id === cette.membre)) return cette.membre;
       const vieux = histo.filter(p => p.tache === t.id && p.jour < lundi && p.membre).sort((a, b) => a.jour < b.jour ? 1 : -1), der = vieux.length ? lundiDe(vieux[0].jour) : null, nb = {};
       vieux.filter(p => p.jour >= der).forEach(p => { nb[p.membre] = (nb[p.membre] || 0) + 1; });
@@ -66,7 +69,7 @@
       return (tour.find(m => jrs(m) > dates.length / 2) || tour.find(jrs) || {}).id;
     };
     const semaine = {}; dues.filter(t => t.qui === 'semaine').forEach(t => { semaine[t.id] = tenant(t); });
-    for (let i = une.length - 1; i >= 0; i--) { const [t, d] = une[i], m = membres.find(x => x.id === semaine[t.id]), j = m && d.find(x => present(m, x)); if (j) { compter(m.id, t, j); out.push({ tache: t.id, jour: j, membre: m.id }); une.splice(i, 1); } }
+    for (let i = une.length - 1; i >= 0; i--) { const [t, d] = une[i], m = cfg.membres.find(x => x.id === semaine[t.id]), j = m && d.find(x => present(m, x)); if (j) { compter(m.id, t, j); out.push({ tache: t.id, jour: j, membre: m.id }); une.splice(i, 1); } }
     une.sort((a, b) => (a[0].qui && a[0].qui !== 'auto' ? 0 : 1) - (b[0].qui && b[0].qui !== 'auto' ? 0 : 1) || a[1].length - b[1].length || b[0].min - a[0].min);
     une.forEach(([t, d]) => poser(t, d));
     return out;
@@ -83,6 +86,6 @@
     const r = n ? ok / n : 0;
     return { r, vide: !n, code: !n ? 'vide' : r >= .85 ? 'nickel' : r >= .4 ? 'moyen' : vu ? 'afaire' : 'attente' };
   }
-  G.Moteur = { num, iso, plus, jsem, lundiDe, semaineNo, periode, absent, present, niveau, due, proposer, etatPiece };
+  G.Moteur = { num, iso, plus, jsem, lundiDe, semaineNo, periode, absent, present, niveau, due, equipe, proposer, etatPiece };
   if (typeof module !== 'undefined') module.exports = G.Moteur;
 })(globalThis);

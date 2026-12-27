@@ -159,7 +159,7 @@ dialog .haut{display:flex;gap:12px;align-items:flex-start}dialog .haut>div{flex:
 <script src="moteur.js"></script>
 <script>
 'use strict';
-const VERSION = 2;
+const VERSION = 3;
 // Clé publique (« publishable ») : elle ne donne accès qu'aux fonctions mm_*, qui vérifient toutes le code de la maison ou le jeton.
 const URL_BASE = 'https://kdeewhyjwprkfvfmiagn.supabase.co/rest/v1/rpc/', CLE_PUB = 'sb_publishable_p7ZVllrq3xlXQHkR6XHOSw_Z4_P_p9T';
 const M = Moteur, $ = s => document.querySelector(s);
@@ -223,7 +223,9 @@ const passages = j => dansB(j) ? D.passages.filter(p => p.jour === j && p.statut
 const trouver = id => (B && B.liste.find(p => p.id === id)) || D.passages.find(p => p.id === id);
 const actives = () => D.config.taches.filter(t => !t.sup);
 const rythme = t => t.freq.t === 'jours' ? (t.freq.j.length === 7 ? 'Tous les jours' : t.freq.j.map(j => JC[j - 1]).join(', ')) : t.freq.t === 'sem' ? ({ 1: 'Chaque semaine', 2: 'Toutes les 2 semaines', 4: 'Tous les mois', 13: 'Tous les 3 mois', 26: 'Tous les 6 mois' }[t.freq.n] || `Toutes les ${t.freq.n} semaines`) + (t.freq.j ? ', le ' + JS[t.freq.j - 1] : '') : 'Quand on l’ajoute';
-const quiDit = t => t.qui === 'semaine' ? 'une personne par semaine' : t.qui === 'libre' ? 'à prendre par un volontaire' : t.qui && t.qui !== 'auto' ? 'toujours ' + P(t.qui).prenom : 'à tour de rôle';
+const liste = L => L.length > 1 ? L.slice(0, -1).join(', ') + ' et ' + L[L.length - 1] : L.join('');
+const reserve = t => { const L = M.equipe(D.config, t); return L.length < D.config.membres.length ? liste(L.map(m => m.prenom)) : ''; };
+const quiDit = t => t.qui === 'semaine' ? 'une personne par semaine' + (reserve(t) ? ' : ' + reserve(t) : '') : t.qui === 'libre' ? 'à prendre par un volontaire' : t.qui && t.qui !== 'auto' ? 'toujours ' + P(t.qui).prenom : reserve(t) ? 'par ' + reserve(t) : 'à tour de rôle';
 const semTotal = (id, l) => { let p = 0, f = 0; for (let i = 0; i < 7; i++) passages(M.plus(l, i)).forEach(x => { if ((x.statut === 'fait' ? x.fait_par : x.membre) === id) { const m = T(x.tache).min; p += m; if (x.statut === 'fait') f += m; } }); return { p, f }; };
 
 /* ===== Morceaux d'écran ===== */
@@ -357,7 +359,7 @@ function gComps() {
 }
 const ETAGES = [[2, '2e étage'], [1, '1er étage'], [0, 'Rez-de-chaussée'], [-1, 'Extérieur'], [9, 'Toute la maison']];
 function gPieces() {
-  return tete('Les pièces', '', 1) + `<div class="pile"><button class="btn" data-a="editpiece">Ajouter une pièce</button><div class="pile trois">${ETAGES.map(([n, nom]) => { const L = D.config.pieces.filter(p => p.etage === n); return L.length ? `<section class="carte"><h2>${nom}</h2><div class="liste">${L.map(p => `<button class="ligne" data-a="editpiece" data-id="${p.id}"><span style="font-size:24px" aria-hidden="true">${e(p.emoji)}</span><span class="t"><b>${e(p.nom)}</b><span>${pl(actives().filter(t => t.piece === p.id).length, 'tâche')}</span></span><span class="fl">›</span></button>`).join('')}</div></section>` : ''; }).join('')}</div>${ok3('pieces')}</div>`;
+  return tete('Les pièces', '', 1) + `<div class="pile"><button class="btn" data-a="editpiece">Ajouter une pièce</button><div class="pile trois">${ETAGES.map(([n, nom]) => { const L = D.config.pieces.filter(p => p.etage === n); return L.length ? `<section class="carte"><h2>${nom}</h2><div class="liste">${L.map(p => `<button class="ligne" data-a="editpiece" data-id="${p.id}"><span style="font-size:24px" aria-hidden="true">${e(p.emoji)}</span><span class="t"><b>${e(p.nom)}</b><span>${pl(actives().filter(t => t.piece === p.id).length, 'tâche')}${reserve({ piece: p.id }) ? ' · ' + e(reserve({ piece: p.id })) : ''}</span></span><span class="fl">›</span></button>`).join('')}</div></section>` : ''; }).join('')}</div>${ok3('pieces')}</div>`;
 }
 function gFamille() {
   return tete('La famille', '', 1) + `<div class="pile"><section class="carte"><div class="liste">${D.config.membres.map(m => { const abs = (m.absences || []).filter(a => a.au >= auj()); return `<button class="ligne" data-a="membre" data-id="${m.id}">${past(m)}<span class="t"><b>${e(m.prenom)}</b><span>${[m.chef ? 'Gestionnaire' : '', (m.part ?? 100) >= 100 ? 'Part entière' : 'Part de ' + m.part + ' %', abs.length ? 'Absent du ' + dt(abs[0].du, { day: 'numeric', month: 'short' }) + ' au ' + dt(abs[0].au, { day: 'numeric', month: 'short' }) : ''].filter(Boolean).join(' · ')}</span></span><span class="fl">›</span></button>`; }).join('')}</div></section><button class="btn" data-a="membre">Ajouter quelqu’un</button></div>`;
@@ -416,7 +418,7 @@ const EMOP = ['🍳', '🛋️', '🛏️', '🛁', '🚿', '🚽', '🧺', '�
 function fEditPiece(id) {
   if (!F || F.t !== 'piece') F = { t: 'piece', id, v: id ? { ...R(id) } : { nom: '', emoji: '🚪', etage: 0 } };
   const v = F.v;
-  feuille(F.id ? 'Modifier la pièce' : 'Nouvelle pièce', `<label class="ch">Nom<input data-f="nom" value="${e(v.nom)}" maxlength="30"></label>${champ('Où ?', choix('etage', ETAGES, v.etage))}${champ('Image', choix('emoji', EMOP.map(x => [x, `<span style="font-size:22px">${x}</span>`]), v.emoji))}<button class="btn plein large" data-a="okPiece">Enregistrer</button>${F.id ? '<button class="btn alerte large" data-a="supPiece">Supprimer la pièce</button>' : ''}`);
+  feuille(F.id ? 'Modifier la pièce' : 'Nouvelle pièce', `<label class="ch">Nom<input data-f="nom" value="${e(v.nom)}" maxlength="30"></label>${champ('Où ?', choix('etage', ETAGES, v.etage))}${champ('Qui s’en occupe ?', choix('pour', [[null, 'Tout le monde'], ...gensCh()], v.pour?.length ? v.pour : null) + '<p class="doux petit">Ses tâches tournent seulement entre les personnes choisies.</p>')}${champ('Image', choix('emoji', EMOP.map(x => [x, `<span style="font-size:22px">${x}</span>`]), v.emoji))}<button class="btn plein large" data-a="okPiece">Enregistrer</button>${F.id ? '<button class="btn alerte large" data-a="supPiece">Supprimer la pièce</button>' : ''}`);
 }
 function fMembre(id) {
   if (!F || F.t !== 'membre') F = { t: 'membre', id, v: id ? structuredClone(P(id)) : { prenom: '', emoji: EMOM.find(x => !D.config.membres.some(m => m.emoji === x)), couleur: [0, 1, 2, 3, 4, 5].find(c => !D.config.membres.some(m => m.couleur === c)) ?? 0, chef: false, part: 100, jours: [1, 2, 3, 4, 5, 6, 7], comp: {}, absences: [] } };
@@ -555,14 +557,14 @@ const A = {
     if (await reglages(c => { const i = c.taches.findIndex(x => x.id === t.id); i < 0 ? c.taches.push(t) : c.taches[i] = t; })) { fermer(); dire('Enregistré, compris dans le prochain planning'); }
   },
   supTache: () => { const id = F.id, L = futurs(p => p.tache === id); confirmer('Supprimer cette tâche ?', `« ${e(T(id).nom)} » disparaît des réglages${L.length ? ` et du planning à venir (${L.length} fois)` : ''}.`, 'Supprimer', async () => { if (await reglages(c => { c.taches.find(t => t.id === id).sup = true; })) { await oter(p => p.tache === id); fermer(); lire(); } }); },
-  okPiece: async () => { const v = F.v, id = F.id || 'p' + uid(); if (!v.nom.trim()) return dire('Donne un nom à la pièce.'); if (await reglages(c => { const n = { id, nom: v.nom.trim(), emoji: v.emoji, etage: v.etage }, i = c.pieces.findIndex(x => x.id === id); i < 0 ? c.pieces.push(n) : c.pieces[i] = n; })) fermer(); },
+  okPiece: async () => { const v = F.v, id = F.id || 'p' + uid(); if (!v.nom.trim()) return dire('Donne un nom à la pièce.'); if (await reglages(c => { const n = { id, nom: v.nom.trim(), emoji: v.emoji, etage: v.etage, ...(v.pour?.length ? { pour: v.pour } : {}) }, i = c.pieces.findIndex(x => x.id === id); i < 0 ? c.pieces.push(n) : c.pieces[i] = n; })) fermer(); },
   supPiece: () => { const id = F.id, L = actives().filter(t => t.piece === id).map(t => t.id); confirmer('Supprimer cette pièce ?', `« ${e(R(id).nom)} »${L.length ? ` et ${L.length > 1 ? 'ses ' + L.length + ' tâches disparaissent' : 'sa tâche disparaissent'}` : ' disparaît'}.`, 'Supprimer', async () => { if (await reglages(c => { c.pieces = c.pieces.filter(p => p.id !== id); c.taches.forEach(t => { if (t.piece === id) t.sup = true; }); })) { await oter(p => L.includes(p.tache)); fermer(); lire(); } }); },
   absAjout: () => { const du = $('#absdu').value, au = $('#absau').value || du; if (!du || au < du) return dire('Choisis les deux dates.'); F.v.absences = [...(F.v.absences || []), { du, au }].sort((a, b) => a.du < b.du ? -1 : 1); fMembre(); }, absSup: b => { F.v.absences = F.v.absences.filter(a => a.du !== b.v); fMembre(); },
   okMembre: async () => { const v = F.v, id = F.id || 'm' + uid(); if (!v.prenom.trim()) return dire('Il manque le prénom.'); const m = { ...v, id, prenom: v.prenom.trim() };
     if (!await reglages(c => { const i = c.membres.findIndex(x => x.id === id); i < 0 ? c.membres.push(m) : c.membres[i] = m; })) return;
     const pb = futurs(p => p.membre === id && M.absent(m, p.jour)); fermer();
     if (pb.length) confirmer(`${e(m.prenom)} est absent`, `${pl(pb.length, 'tâche')} ${pb.length > 1 ? 'tombent' : 'tombe'} pendant son absence. Les mettre dans « À prendre » ?`, 'Oui', async () => { for (const p of pb) await passage(p, { membre: '' }); fermer(); lire(); }); },
-  supMembre: () => { const id = F.id; confirmer(`Retirer ${e(P(id).prenom)} ?`, 'Cette personne n’aura plus accès à l’appli. Ses tâches à venir passent dans « À prendre ».', 'Retirer', async () => { const L = futurs(p => p.membre === id); if (await reglages(c => { c.membres = c.membres.filter(m => m.id !== id); c.taches.forEach(t => { if (t.qui === id) t.qui = 'auto'; }); })) { for (const p of L) await passage(p, { membre: '' }); fermer(); lire(); } }); },
+  supMembre: () => { const id = F.id; confirmer(`Retirer ${e(P(id).prenom)} ?`, 'Cette personne n’aura plus accès à l’appli. Ses tâches à venir passent dans « À prendre ».', 'Retirer', async () => { const L = futurs(p => p.membre === id); if (await reglages(c => { c.membres = c.membres.filter(m => m.id !== id); c.taches.forEach(t => { if (t.qui === id) t.qui = 'auto'; }); c.pieces.forEach(p => { if (p.pour) p.pour = p.pour.filter(x => x !== id); }); })) { for (const p of L) await passage(p, { membre: '' }); fermer(); lire(); } }); },
   oubli: async () => { if (!rate(await rpc('pin', { p_jeton: leJeton(), p_ancien: null, p_nouveau: null, p_membre: F.id }))) { D.pins = D.pins.filter(x => x !== F.id); fermer(); dire('Code effacé'); } },
   okPin: async () => { const n = $('#pin1').value; if (!/^\d{4,8}$/.test(n)) return dire(DIT.PIN_A_CREER); if (!rate(await rpc('pin', { p_jeton: leJeton(), p_ancien: $('#pin0')?.value || null, p_nouveau: n }))) { D.pins.push(D.moi); fermer(); dire('Code enregistré'); } },
   ch: async b => {
@@ -574,7 +576,8 @@ const A = {
         else for (const x of suite(D.passages)) { const r = await passage(x, { membre: v === null ? '' : v }); if (rate(r)) return; Object.assign(x, r); }
         dessiner(); return fFiche(F.id);
       } if (B && B.liste.includes(p)) { p[n] = v; delete p.personne; garderB(B); } else { const r = await passage(p, { [n]: v === null ? '' : v }); if (rate(r)) return; Object.assign(p, r); } dessiner(); return fFiche(F.id); }
-    if (n === 'jours') { const s = new Set(F.v.jours || [1, 2, 3, 4, 5, 6, 7]); s.has(v) ? s.delete(v) : s.add(v); F.v.jours = [...s].sort(); } else F.v[n] = v;
+    if (n === 'jours') { const s = new Set(F.v.jours || [1, 2, 3, 4, 5, 6, 7]); s.has(v) ? s.delete(v) : s.add(v); F.v.jours = [...s].sort(); }
+    else if (n === 'pour') { const s = new Set(v ? F.v.pour : []); if (v) s.has(v) ? s.delete(v) : s.add(v); F.v.pour = s.size < D.config.membres.length ? [...s] : []; } else F.v[n] = v;
     ({ tache: fTache, piece: fEditPiece, membre: fMembre, ajout: fAjout })[F.t]();
   }
 };
