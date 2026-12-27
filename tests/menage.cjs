@@ -36,6 +36,13 @@ const L = '2026-11-02', avant = '2026-11-01';
   check('dimanche : on n’entasse pas toute la semaine sur un jour', Object.values(jour).every(x => x <= 45), JSON.stringify(jour));
   const tour = M.proposer(config({ taches: [tache('t2')] }), L, [{ tache: 't2', jour: avant, membre: 'm1', statut: 'fait', fait_par: 'm1' }], avant);
   check('à tour de rôle : pas la même personne deux semaines de suite', tour[0].membre !== 'm1');
+  const lv = config({ taches: [tache('t1', { freq: { t: 'jours', j: tous }, qui: 'semaine', min: 10 }), tache('t2')] }); let hs = []; const qui = [];
+  for (let i = 0; i < 4; i++) { const r = M.proposer(lv, M.plus(L, 7 * i), hs, avant), s = new Set(r.filter(p => p.tache === 't1').map(p => p.membre)); qui.push([...s].join('+')); hs = hs.concat(r.map(p => ({ ...p, statut: 'a_faire' }))); }
+  check('une personne par semaine : la même sept jours, puis la suivante', qui.join() === 'm1,m2,m3,m1', qui.join());
+  const mi = M.proposer(lv, L, [{ tache: 't1', jour: L, membre: 'm2', fait_par: 'm1', statut: 'fait' }], M.plus(L, 2));
+  check('une personne par semaine : on garde la même si la semaine est commencée', mi.filter(p => p.tache === 't1').length === 5 && mi.filter(p => p.tache === 't1').every(p => p.membre === 'm2'));
+  lv.membres[0].absences = [{ du: L, au: M.plus(L, 1) }]; const ab = M.proposer(lv, L, [], avant).filter(p => p.tache === 't1');
+  check('une personne par semaine : ses jours d’absence vont à un autre', ab.length === 7 && ab.filter(p => p.membre === 'm1').length === 5);
   const e = d => M.etatPiece(c, 'p2', d, '2026-11-10').code, d = (a, b) => ({ t4: { jour: a, par: 'm1' }, t5: { jour: b, par: 'm1' } });
   check('lumière des pièces : nickel, ça va, à faire', e(d('2026-11-08', '2026-11-09')) === 'nickel' && e(d('2026-11-08', '2026-10-01')) === 'moyen' && e(d('2026-10-01', '2026-10-01')) === 'afaire' && e({}) === 'attente');
 }

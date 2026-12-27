@@ -223,7 +223,7 @@ const passages = j => dansB(j) ? D.passages.filter(p => p.jour === j && p.statut
 const trouver = id => (B && B.liste.find(p => p.id === id)) || D.passages.find(p => p.id === id);
 const actives = () => D.config.taches.filter(t => !t.sup);
 const rythme = t => t.freq.t === 'jours' ? (t.freq.j.length === 7 ? 'Tous les jours' : t.freq.j.map(j => JC[j - 1]).join(', ')) : t.freq.t === 'sem' ? ({ 1: 'Chaque semaine', 2: 'Toutes les 2 semaines', 4: 'Tous les mois', 13: 'Tous les 3 mois', 26: 'Tous les 6 mois' }[t.freq.n] || `Toutes les ${t.freq.n} semaines`) + (t.freq.j ? ', le ' + JS[t.freq.j - 1] : '') : 'Quand on l’ajoute';
-const quiDit = t => t.qui === 'libre' ? 'à prendre par un volontaire' : t.qui && t.qui !== 'auto' ? 'toujours ' + P(t.qui).prenom : 'à tour de rôle';
+const quiDit = t => t.qui === 'semaine' ? 'une personne par semaine' : t.qui === 'libre' ? 'à prendre par un volontaire' : t.qui && t.qui !== 'auto' ? 'toujours ' + P(t.qui).prenom : 'à tour de rôle';
 const semTotal = (id, l) => { let p = 0, f = 0; for (let i = 0; i < 7; i++) passages(M.plus(l, i)).forEach(x => { if ((x.statut === 'fait' ? x.fait_par : x.membre) === id) { const m = T(x.tache).min; p += m; if (x.statut === 'fait') f += m; } }); return { p, f }; };
 
 /* ===== Morceaux d'écran ===== */
@@ -387,7 +387,7 @@ function fFiche(id) {
   if (f && (D.chef || mien || p.fait_par === D.moi)) h += '<button class="btn large" data-a="act" data-x="a_faire">Finalement, pas encore faite</button>';
   if (!f && !br && mien && !p.souci && !D.chef) h += champ('Tu ne peux pas ?', `<div class="choix">${['Je ne suis pas là', 'Pas le temps', 'Je ne sais pas faire', 'Il manque un produit'].map(x => `<button data-a="souci" data-v="${x}">${x}</button>`).join('')}</div>`);
   if (p.souci && mien) h += '<button class="btn large" data-a="souci" data-v="">Finalement je peux</button>';
-  if (D.chef && !f) h += champ('Donner à', choix('membre', [...gensCh(), [null, '✋ À prendre']], p.membre || null)) + champ('Jour', choix('jour', (br ? Array.from({ length: 7 }, (_, i) => M.plus(M.lundiDe(p.jour), i)).filter(j => dansB(j)) : Array.from({ length: 7 }, (_, i) => M.plus(auj(), i)).concat(p.jour > M.plus(auj(), 6) ? [p.jour] : [])).map(j => [j, dt(j, { weekday: 'short', day: 'numeric' })]), p.jour));
+  if (D.chef && !f) h += champ(T(p.tache).qui === 'semaine' ? 'Donner à (pour le reste de la semaine)' : 'Donner à', choix('membre', [...gensCh(), [null, '✋ À prendre']], p.membre || null)) + champ('Jour', choix('jour', (br ? Array.from({ length: 7 }, (_, i) => M.plus(M.lundiDe(p.jour), i)).filter(j => dansB(j)) : Array.from({ length: 7 }, (_, i) => M.plus(auj(), i)).concat(p.jour > M.plus(auj(), 6) ? [p.jour] : [])).map(j => [j, dt(j, { weekday: 'short', day: 'numeric' })]), p.jour));
   if (D.chef && f) h += `<label class="ch">Pas assez bien fait ?<input id="motref" maxlength="200" placeholder="Ce qu’il manque (facultatif)"></label><button class="btn large" data-a="act" data-x="refaire">Demander de refaire</button>`;
   if (D.chef && !f) h += '<button class="btn alerte large" data-a="retirer">Retirer du planning</button>';
   feuille(e(t.nom), h, e([R(t.piece).nom, duree(t.min), dt(p.jour, { weekday: 'long', day: 'numeric', month: 'long' }), P(p.membre).prenom].filter(Boolean).join(' · ')));
@@ -407,7 +407,7 @@ function fTache(id) {
   ${champ('Durée', choix('min', [5, 10, 15, 20, 30, 45, 60, 90].concat([5, 10, 15, 20, 30, 45, 60, 90].includes(v.min) ? [] : [v.min]).map(m => [m, duree(m)]), v.min))}
   ${champ('Rythme', choix('rythme', FREQ, v.rythme))}
   ${v.rythme === 'jx' ? champ('Quels jours ?', choix('jours', JC.map((j, i) => [i + 1, j]), v.jours)) : ''}${v.rythme[0] === 's' ? champ('Un jour précis ?', choix('le', [[null, 'Peu importe'], ...JC.map((j, i) => [i + 1, j])], v.le)) : ''}
-  ${champ('Qui la fait ?', choix('qui', [['auto', 'À tour de rôle'], ['libre', '✋ Volontaire'], ...D.config.membres.map(m => [m.id, past(m, 1) + 'Toujours ' + e(m.prenom)])], v.qui || 'auto'))}
+  ${champ('Qui la fait ?', choix('qui', [['auto', 'À tour de rôle'], ['semaine', 'La même toute la semaine, puis on change'], ['libre', '✋ Volontaire'], ...D.config.membres.map(m => [m.id, past(m, 1) + 'Toujours ' + e(m.prenom)])], v.qui || 'auto'))}
   <label class="ch">Compétence demandée<select data-f="comp">${D.config.comps.map(c => `<option value="${c.id}" ${c.id === v.comp ? 'selected' : ''}>${e(c.nom)}</option>`).join('')}</select></label>
   <label class="ch">Conseils pour bien la faire<textarea data-f="aide" rows="3" maxlength="400" placeholder="Produit à utiliser, où il est rangé…">${e(v.aide || '')}</textarea></label>
   <button class="btn plein large" data-a="okTache">Enregistrer</button>${F.id ? '<button class="btn alerte large" data-a="supTache">Supprimer la tâche</button>' : ''}`);
@@ -545,7 +545,7 @@ const A = {
   inviter: () => { F = null; const l = lienMaison(); feuille('Inviter la famille', `<p>Envoie ce lien à chacun. Il suffit de l’ouvrir et de toucher son prénom.</p><p class="note" style="overflow-wrap:anywhere;font-weight:500">${e(l)}</p><button class="btn plein large" data-a="partager">Envoyer le lien</button><p class="doux petit">Garde-le dans la famille : il ouvre votre planning.</p><div class="champ"><b>Sur une tablette fixée au mur</b><p class="doux" style="overflow-wrap:anywhere">Ouvre plutôt cette adresse : ${e(l.replace('#maison=', '#ecran='))}</p></div>`); },
   partager: async () => { const l = lienMaison(); try { if (navigator.share) return await navigator.share({ title: 'Ménage Maison', text: 'Notre planning du ménage. Ouvre et touche ton prénom :', url: l }); await navigator.clipboard.writeText(l); dire('Lien copié'); } catch (x) { if (x.name !== 'AbortError') dire('Copie le lien à la main'); } },
   guide: async b => { if (await reglages(c => { c.guide = { ...c.guide, [b.k]: 1 }; })) A.retour(); },
-  coeur: b => reglages(c => { const t = c.taches.find(x => x.id === b.id); t.qui = t.qui === D.moi ? 'auto' : D.moi; }),
+  coeur: b => reglages(c => { const t = c.taches.find(x => x.id === b.id); if (t.qui === D.moi) t.qui = t.quiAvant || 'auto'; else { t.quiAvant = t.qui; t.qui = D.moi; } }),
   niveau: b => reglages(c => { const m = c.membres.find(x => x.id === b.m); m.comp = { ...m.comp, [b.c]: (M.niveau(m, b.c) + 2) % 3 }; }),
   tache: b => { F = null; fTache(b.id); }, editpiece: b => { F = null; fEditPiece(b.id); }, membre: b => { F = null; fMembre(b.id); },
   okTache: async () => {
@@ -567,7 +567,13 @@ const A = {
   okPin: async () => { const n = $('#pin1').value; if (!/^\d{4,8}$/.test(n)) return dire(DIT.PIN_A_CREER); if (!rate(await rpc('pin', { p_jeton: leJeton(), p_ancien: $('#pin0')?.value || null, p_nouveau: n }))) { D.pins.push(D.moi); fermer(); dire('Code enregistré'); } },
   ch: async b => {
     const v = JSON.parse(b.v), n = b.n;
-    if (F.t === 'fiche') { const p = trouver(F.id); if (B && B.liste.includes(p)) { p[n] = v; delete p.personne; garderB(B); } else { const r = await passage(p, { [n]: v === null ? '' : v }); if (rate(r)) return; Object.assign(p, r); } dessiner(); return fFiche(F.id); }
+    if (F.t === 'fiche') { const p = trouver(F.id);
+      if (n === 'membre' && T(p.tache).qui === 'semaine') { // toute la semaine change de main, à partir de ce jour
+        const fin = M.plus(M.lundiDe(p.jour), 6), suite = L => L.filter(x => x.tache === p.tache && x.statut !== 'fait' && x.jour >= p.jour && x.jour <= fin);
+        if (B && B.liste.includes(p)) { suite(B.liste).forEach(x => { x.membre = v; delete x.personne; }); garderB(B); }
+        else for (const x of suite(D.passages)) { const r = await passage(x, { membre: v === null ? '' : v }); if (rate(r)) return; Object.assign(x, r); }
+        dessiner(); return fFiche(F.id);
+      } if (B && B.liste.includes(p)) { p[n] = v; delete p.personne; garderB(B); } else { const r = await passage(p, { [n]: v === null ? '' : v }); if (rate(r)) return; Object.assign(p, r); } dessiner(); return fFiche(F.id); }
     if (n === 'jours') { const s = new Set(F.v.jours || [1, 2, 3, 4, 5, 6, 7]); s.has(v) ? s.delete(v) : s.add(v); F.v.jours = [...s].sort(); } else F.v[n] = v;
     ({ tache: fTache, piece: fEditPiece, membre: fMembre, ajout: fAjout })[F.t]();
   }
