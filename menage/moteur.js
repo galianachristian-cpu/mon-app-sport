@@ -59,7 +59,7 @@
     });
     // « une personne par semaine » : le suivant dans l'ordre de la famille ; ses jours d'absence vont à quelqu'un d'autre
     const tenant = t => {
-      const membres = gens(t), cette = faits.find(p => p.tache === t.id), dates = une.filter(u => u[0] === t).map(u => u[1][0]), n = membres.length;
+      const membres = gens(t), cette = histo.find(p => p.tache === t.id && p.membre && p.jour >= lundi && p.jour <= fin), dates = une.filter(u => u[0] === t).map(u => u[1][0]), n = membres.length;
       if (cette && membres.some(m => m.id === cette.membre)) return cette.membre;
       const vieux = histo.filter(p => p.tache === t.id && p.jour < lundi && p.membre).sort((a, b) => a.jour < b.jour ? 1 : -1), der = vieux.length ? lundiDe(vieux[0].jour) : null, nb = {};
       vieux.filter(p => p.jour >= der).forEach(p => { nb[p.membre] = (nb[p.membre] || 0) + 1; });
@@ -70,9 +70,44 @@
     };
     const semaine = {}; dues.filter(t => t.qui === 'semaine').forEach(t => { semaine[t.id] = tenant(t); });
     for (let i = une.length - 1; i >= 0; i--) { const [t, d] = une[i], m = cfg.membres.find(x => x.id === semaine[t.id]), j = m && d.find(x => present(m, x)); if (j) { compter(m.id, t, j); out.push({ tache: t.id, jour: j, membre: m.id }); une.splice(i, 1); } }
-    une.sort((a, b) => (a[0].qui && a[0].qui !== 'auto' ? 0 : 1) - (b[0].qui && b[0].qui !== 'auto' ? 0 : 1) || a[1].length - b[1].length || b[0].min - a[0].min);
-    une.forEach(([t, d]) => poser(t, d));
-    return out;
+    // d'abord ce que peu de personnes peuvent faire : leur temps est compté avant de partager le reste
+    const combien = t => t.qui && t.qui !== 'auto' ? 0 : gens(t).filter(m => niveau(m, t.comp) > 0).length;
+    une.sort((a, b) => combien(a[0]) - combien(b[0]) || a[1].length - b[1].length || b[0].min - a[0].min);
+    const debut = out.length; une.forEach(([t, d]) => { const n = out.length; poser(t, d); if (out[n]) out[n].dates = d; });
+    equilibrer(out, debut);
+    return out.map(({ dates, ...p }) => p);
+
+    /* Améliore la proposition par petits échanges : même temps pour chacun (selon sa part), journées légères, tâches variées. */
+    function equilibrer(L, debut) {
+      const part = m => (m.part == null ? 100 : m.part) / 100, G0 = {}, alea = {};
+      const base = faits.filter(p => T[p.tache]).map(p => ({ tache: p.tache, jour: p.jour, membre: p.fait_par || p.membre })), tout = base.concat(L), mobiles = L.slice(debut).filter(p => p.membre && p.dates);
+      cfg.membres.forEach(m => { G0[m.id] = tout.filter(p => p.membre === m.id); });
+      const cout = (m, X) => {
+        let s = 0, c = 0; const j = {}, k = {}, q = {};
+        X.forEach(p => { const t = T[p.tache]; s += t.min; j[p.jour] = (j[p.jour] || 0) + t.min; k[t.comp] = (k[t.comp] || 0) + t.min; q[t.id] = (q[t.id] || 0) + 1;
+          if (avant[t.id] === m.id && t.freq.t === 'sem') c += 300; if (niveau(m, t.comp) === 1) c += 150; if (t.min >= 30 && t.freq.t === 'sem' && ![3, 6, 7].includes(jsem(p.jour))) c += 200;
+          if (hasard) c += (alea[t.id + m.id + p.jour] ??= G.Math.random() * 500 * hasard); });
+        c += s * s / part(m); for (const x in j) c += j[x] * j[x] * .6 / part(m); for (const x in k) c += k[x] * k[x] * .3; for (const x in q) c += (q[x] - 1) * (q[x] - 1) * 60;
+        return c;
+      };
+      const M0 = Object.fromEntries(cfg.membres.map(m => [m.id, m])), C = Object.fromEntries(cfg.membres.map(m => [m.id, cout(m, G0[m.id])]));
+      const peut = (p, id, j) => { const t = T[p.tache], m = M0[id]; if (t.qui && t.qui !== 'auto') return id === t.qui && !absent(m, j); return gens(t).includes(m) && present(m, j) && niveau(m, t.comp) > 0; };
+      const tient = (id, X) => jours.every(j => { const Y = X.filter(p => p.jour === j); return !Y.some(p => T[p.tache].freq.t === 'sem') || Y.reduce((s, p) => s + T[p.tache].min, 0) <= PLEIN * part(M0[id]); });
+      const essayer = chg => { // chg : [[passage, membre, jour], …] ; garde si c'est mieux
+        const av = chg.map(([p]) => [p.membre, p.jour]), qui = [...new Set(chg.flatMap(([p, m]) => [p.membre, m]))];
+        const ens = qui.map(id => G0[id].filter(p => !chg.some(x => x[0] === p)).concat(chg.filter(x => x[1] === id).map(x => x[0])));
+        chg.forEach(([p, m, j]) => { p.membre = m; p.jour = j; });
+        const nv = qui.map((id, i) => cout(M0[id], ens[i])), gain = qui.reduce((s, id) => s + C[id], 0) - nv.reduce((a, b) => a + b, 0);
+        const ok = gain > 1 && (jours.length === 7 || qui.every((id, i) => tient(id, ens[i])));
+        if (!ok) { chg.forEach(([p], i) => { [p.membre, p.jour] = av[i]; }); return false; }
+        qui.forEach((id, i) => { G0[id] = ens[i]; C[id] = nv[i]; }); return true;
+      };
+      for (let tour = 0, mieux = true; mieux && tour < 30; tour++) {
+        mieux = false;
+        mobiles.forEach(p => cfg.membres.forEach(m => p.dates.forEach(j => { if ((m.id !== p.membre || j !== p.jour) && peut(p, m.id, j) && essayer([[p, m.id, j]])) mieux = true; })));
+        mobiles.forEach((p, i) => mobiles.slice(i + 1).forEach(q => { if (p.membre !== q.membre && peut(p, q.membre, p.jour) && peut(q, p.membre, q.jour) && essayer([[p, q.membre, p.jour], [q, p.membre, q.jour]])) mieux = true; }));
+      }
+    }
   }
 
   // Tâche propre à quelqu'un : toujours la même personne, ou une pièce réservée à certains.
@@ -83,7 +118,10 @@
     const fin = plus(lundi, 6), la = passages.filter(p => p.jour >= lundi && p.jour <= fin);
     const voir = cfg.taches.filter(t => propre(cfg, t) && due(t, lundi) && !deja.includes(t.id)), poser = voir.filter(t => !la.some(p => p.tache === t.id)).map(t => t.id);
     const histo = passages.filter(p => p.jour < lundi).concat(la.map(p => ({ ...p, statut: 'fait' }))); // ce qui est déjà posé compte dans l'équilibre
-    return { taches: voir.map(t => t.id), passages: poser.length ? proposer({ ...cfg, taches: cfg.taches.map(t => poser.includes(t.id) ? t : { ...t, sup: true }) }, lundi, histo, aujourdhui).map(({ tache, jour, membre }) => ({ tache, jour, membre })) : [] };
+    if (!poser.length) return { taches: voir.map(t => t.id), passages: [] };
+    // on calcule la semaine entière, pour tenir compte de ce que chacun aura à faire en plus, et on ne pose que les tâches propres
+    const tout = proposer({ ...cfg, taches: cfg.taches.map(t => propre(cfg, t) && !poser.includes(t.id) ? { ...t, sup: true } : t) }, lundi, histo, aujourdhui);
+    return { taches: voir.map(t => t.id), passages: tout.filter(p => poser.includes(p.tache)).map(({ tache, jour, membre }) => ({ tache, jour, membre })) };
   }
 
   /* Lumière d'une pièce : part de ses tâches faites depuis moins longtemps que leur rythme. */
