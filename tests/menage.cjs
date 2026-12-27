@@ -53,16 +53,18 @@ const L = '2026-11-02', avant = '2026-11-01';
     lire: (a, q) => ({ moi: q.id, chef: q.chef, config: base.config, version: base.version, pins: Object.keys(base.pins), passages: base.passages, dernieres: Object.fromEntries(base.passages.filter(p => p.statut === 'fait').map(p => [p.tache, { jour: p.jour, par: p.fait_par }])) }),
     config: (a, q) => !q.chef ? { erreur: 'DROIT' } : a.p_version !== base.version ? { erreur: 'VERSION' } : (base.config = a.p_config, { version: ++base.version }),
     planifier: (a, q) => { if (!q.chef) return { erreur: 'DROIT' }; base.passages = base.passages.filter(p => p.statut === 'fait' || p.jour < a.p_du || p.jour > a.p_au).concat(a.p_passages.map(p => ({ ...p, id: 'x' + ++k, statut: 'a_faire', souci: null, mot: null }))); return { ok: 1 }; },
-    action: (a, q) => { const p = base.passages.find(x => x.id === a.p_id); if (a.p_action === 'fait') Object.assign(p, { statut: 'fait', fait_par: q.id, fait_le: new Date().toISOString() }); if (a.p_action === 'a_faire') Object.assign(p, { statut: 'a_faire', fait_par: null }); if (a.p_action === 'prendre') p.membre = q.id; if (a.p_action === 'souci') p.souci = a.p_texte; return p; },
+    action: (a, q) => { const p = base.passages.find(x => x.id === a.p_id); if (a.p_action === 'fait') Object.assign(p, { statut: 'fait', fait_par: q.id === 'ecran' ? a.p_texte || p.membre : q.id, fait_le: new Date().toISOString() }); if (a.p_action === 'a_faire') Object.assign(p, { statut: 'a_faire', fait_par: null }); if (a.p_action === 'prendre') p.membre = q.id; if (a.p_action === 'souci') p.souci = a.p_texte; return p; },
+    ecran: a => a.p_code !== 'MAISON' ? { erreur: 'CODE' } : (base.jetons['j' + ++k] = 'ecran', { jeton: 'j' + k }),
+    sortie: () => ({ ok: 1 }), cle_push: () => 'BPub-_AA', rappel: (a, q) => { base.abo = { ...a, membre: q.id }; return { ok: 1 }; },
     passage: (a, q) => { if (!q.chef) return { erreur: 'DROIT' }; const p = base.passages.find(x => x.id === a.p_id); if (a.p_suppr) { base.passages = base.passages.filter(x => x !== p); return { ok: 1 }; } return Object.assign(p, { jour: a.p_jour, membre: a.p_membre || null, souci: null }); }
   };
   const server = http.createServer((q, r) => { const f = path.join(ROOT, q.url.split('?')[0].replace(/\/$/, '/index.html')); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
   await new Promise(r => server.listen(0, r));
   const browser = await chromium.launch(), errs = [], adr = `http://localhost:${server.address().port}/menage/`;
-  const ouvrir = async hash => {
+  const ouvrir = async (hash, avant) => {
     const c = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), p = await c.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => errs.push(e.message));
-    await p.route(/supabase\.co/, r => { const a = r.request().postDataJSON(), q = base.config.membres.find(m => m.id === base.jetons[a.p_jeton]), nom = r.request().url().split('mm_')[1]; r.fulfill({ json: !q && !['entree', 'connexion'].includes(nom) ? { erreur: 'SESSION' } : rpc[nom](a, q) }); });
-    await p.goto(adr + hash); return p;
+    await p.route(/supabase\.co/, r => { const a = r.request().postDataJSON(), q = base.jetons[a.p_jeton] === 'ecran' ? { id: 'ecran', chef: false } : base.config.membres.find(m => m.id === base.jetons[a.p_jeton]), nom = r.request().url().split('mm_')[1]; r.fulfill({ json: !q && !['entree', 'connexion', 'ecran', 'cle_push'].includes(nom) ? { erreur: 'SESSION' } : rpc[nom](a, q) }); });
+    if (avant) await p.addInitScript(avant); await p.goto(adr + hash); return p;
   };
   const clic = async (p, s) => { await p.locator(s).first().click(); await p.waitForTimeout(150); };
 
@@ -90,6 +92,25 @@ const L = '2026-11-02', avant = '2026-11-01';
   await clic(lise, 'nav [data-v=jour]'); await lise.evaluate(() => lire()); check('la gestionnaire voit le souci', /ne peut pas/.test(await lise.innerText('#app')));
   await clic(lise, '.ligne[data-id=z1]'); await clic(lise, 'dialog [data-n=membre][data-v*=m1]'); check('elle donne la tâche à quelqu’un d’autre', base.passages.find(p => p.id === 'z1').membre === 'm1'); await clic(lise, '.fermer');
   for (const v of ['planning', 'famille', 'gerer', 'jour']) { await clic(lise, `nav [data-v=${v}]`); check('pas de débordement sur téléphone : ' + v, await lise.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); }
+
+  // écran partagé (iPad)
+  const jourJ = new Date().toLocaleDateString('sv'); base.passages.push({ id: 'e1', tache: 't4', jour: jourJ, membre: 'm3', statut: 'a_faire' }, { id: 'e2', tache: 't5', jour: jourJ, membre: null, statut: 'a_faire' });
+  const ipad = await ouvrir('#ecran=MAISON'); await ipad.setViewportSize({ width: 1024, height: 768 }); await ipad.waitForSelector('.cols');
+  check('écran : une colonne par personne, plus « À prendre », sans menu', await ipad.locator('.col').count() === 4 && await ipad.locator('#nav').isHidden());
+  await clic(ipad, '.et[data-id=e1]'); check('écran : cocher signe pour la personne prévue', base.passages.find(p => p.id === 'e1').fait_par === 'm3');
+  await clic(ipad, '.et[data-id=e2]'); await clic(ipad, '[data-a=eparqui][data-v=m1]'); check('écran : tâche à prendre, on demande qui l’a faite', base.passages.find(p => p.id === 'e2').fait_par === 'm1');
+  check('écran : rien n’est gardé sur la tablette, tout tient dans la page', await ipad.evaluate(() => !localStorage.length && document.documentElement.scrollHeight <= innerHeight && document.documentElement.scrollWidth <= innerWidth));
+  base.jetons = Object.fromEntries(Object.entries(base.jetons).filter(([, m]) => m !== 'ecran')); await ipad.evaluate(() => lire()); await ipad.waitForTimeout(300); check('écran : se reconnecte tout seul', await ipad.locator('.col').count() === 3 && Object.values(base.jetons).includes('ecran'));
+
+  // rappels, avec un navigateur simulé (les vraies notifications passent par la fonction « rappels »)
+  const tom = await ouvrir('#maison=MAISON', () => { const abo = { options: {}, endpoint: 'https://fcm.googleapis.com/x', toJSON: () => ({ endpoint: 'https://fcm.googleapis.com/x', keys: { p256dh: 'a', auth: 'b' } }), unsubscribe: async () => { cour = null; } }; let cour = null;
+    const reg = { pushManager: { getSubscription: async () => cour, subscribe: async () => cour = abo } }; Object.defineProperty(navigator, 'serviceWorker', { value: { ready: Promise.resolve(reg), getRegistration: async () => reg, register: async () => reg } }); window.PushManager = window.PushManager || function () {}; window.Notification = { permission: 'granted', requestPermission: async () => 'granted' }; });
+  await tom.waitForSelector('.qui'); await clic(tom, '[data-a=jesuis][data-id=m3]'); await tom.waitForSelector('nav button'); await tom.route(/functions\/v1/, r => { base.essai = r.request().postDataJSON(); r.fulfill({ json: { ok: 1 } }); });
+  await clic(tom, '[data-a=profil]'); await clic(tom, '[data-n=matin][data-v="480"]'); check('rappel du matin à 8 h enregistré, avec un essai', base.abo.p_matin === 480 && base.abo.membre === 'm3' && !!base.essai);
+  await clic(tom, '[data-n=soir][data-v="1080"]'); check('rappel du soir ajouté', base.abo.p_matin === 480 && base.abo.p_soir === 1080);
+  await clic(tom, '[data-a=quitter]'); await tom.waitForSelector('.qui'); check('changer de personne coupe les rappels du téléphone', base.abo.p_matin === null && base.abo.p_soir === null);
+  check('iPhone : le manifeste garde l’adresse d’invitation (pas de start_url)', !JSON.parse(fs.readFileSync(path.join(ROOT, 'menage/manifest-ios.webmanifest'))).start_url);
+
   base.jetons = {}; await lise.evaluate(() => lire()); await lise.waitForSelector('.qui'); check('accès retiré : retour à l’écran d’entrée', true);
   check('aucune erreur JavaScript', !errs.length, errs.join(' | '));
   await browser.close(); server.close();

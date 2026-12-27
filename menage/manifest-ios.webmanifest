@@ -1,0 +1,9 @@
+{
+  "name": "Ménage Maison",
+  "short_name": "Ménage",
+  "lang": "fr",
+  "display": "standalone",
+  "background_color": "#12283f",
+  "theme_color": "#12283f",
+  "icons": [{ "src": "icone-512.png", "sizes": "512x512", "type": "image/png" }]
+}

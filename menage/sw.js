@@ -1,6 +1,6 @@
 /* Ménage Maison (dossier menage/) : installation et ouverture hors ligne. Ses copies sont à part de celles des autres applis du site. */
-const CACHE = 'menage-v1';
-const CORE = ['./', './index.html', './moteur.js', './police.woff2', './manifest.webmanifest', './icone-192.png'];
+const CACHE = 'menage-v2';
+const CORE = ['./', './index.html', './moteur.js', './police.woff2', './manifest.webmanifest', './manifest-ios.webmanifest', './icone-192.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
 });
@@ -14,4 +14,14 @@ self.addEventListener('fetch', e => {
   // réseau d'abord : la page et ses calculs restent toujours de la même version ; sinon la copie gardée
   e.respondWith(fetch(req).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(cle, c)); } return r; })
     .catch(() => caches.open(CACHE).then(c => c.match(cle))));
+});
+
+// rappel envoyé par la fonction « rappels »
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data.json(); } catch (_) {}
+  e.waitUntil(self.registration.showNotification(d.titre || 'Ménage Maison', { body: d.corps || '', icon: 'icone-192.png', badge: 'icone-192.png', tag: 'menage', lang: 'fr' }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => { const c = cs.find(x => x.url.includes('/menage/')); return c ? c.focus() : self.clients.openWindow('./'); }));
 });
