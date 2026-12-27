@@ -179,7 +179,7 @@ dialog .haut{display:flex;gap:12px;align-items:flex-start}dialog .haut>div{flex:
 <script src="moteur.js"></script>
 <script>
 'use strict';
-const VERSION = 16;
+const VERSION = 17;
 // Clé publique (« publishable ») : elle ne donne accès qu'aux fonctions mm_*, qui vérifient toutes le code de la maison ou le jeton.
 const URL_BASE = 'https://kdeewhyjwprkfvfmiagn.supabase.co/rest/v1/rpc/', CLE_PUB = 'sb_publishable_p7ZVllrq3xlXQHkR6XHOSw_Z4_P_p9T';
 const M = Moteur, $ = s => document.querySelector(s);
@@ -192,6 +192,9 @@ const duree = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? '
 const pl = (n, mot) => n + ' ' + mot + (n > 1 ? 's' : '');
 const uid = () => Math.random().toString(36).slice(2, 9);
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+// L'adresse d'origine est rangée sous celle de l'appli sport : un Android qui a déjà l'appli sport refuse d'y installer celle-ci.
+// L'appli est donc aussi publiée à part. Même site : le téléphone y retrouve la personne, ses rappels et une proposition en cours.
+const ANCIENNE = '/mon-app-sport/menage/', NEUVE = location.pathname.startsWith(ANCIENNE) ? location.origin + '/menage-maison/' : '';
 const POSE = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 
 let codeEcran = null, jetonEcran = null; // iPad partagé : rien n'est gardé dessus, tout vient de l'adresse
@@ -646,11 +649,11 @@ function prolonger(hasard) {
 const trait = d => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ICO_TEL = trait('<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11.2l3 3 3-3"/>'), ICO_PART = trait('<path d="M8.5 9H6v12h12V9h-2.5M12 15V3M8.5 6.5 12 3l3.5 3.5"/>'), ICO_TRAITS = trait('<path d="M4 7h16M4 12h16M4 17h10"/>'), ICO_PLUS = trait('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>'), ICO_BAS = trait('<circle cx="12" cy="12" r="9"/><path d="m8.5 10.5 3.5 3.5 3.5-3.5"/>'), ICO_OK = trait('<path d="M5 13l5 5 9-11"/>');
 const points = v => trait([5, 12, 19].map(c => `<circle cx="${v ? 12 : c}" cy="${v ? c : 12}" r="1.6" fill="currentColor"/>`).join(''));
-const TEL = IOS || /Android/i.test(navigator.userAgent);
+const ANDROID = !IOS && /Android/i.test(navigator.userAgent), TEL = IOS || ANDROID, AILLEURS = ANDROID && !!NEUVE; // AILLEURS : l'icône se pose depuis l'adresse à part
 let invite = null; // fenêtre d'installation prêtée par le navigateur
 addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); invite = ev; });
 addEventListener('appinstalled', () => { invite = null; LS.set('pose', 1); if ($('#feuille').open && F && F.t === 'poser') fermer(); if (D) dessiner(); dire('C’est fait : l’icône « Ménage » est sur ton écran d’accueil'); });
-const cartePoser = () => !TEL || POSE || LS.get('pose') ? '' : `<div class="poser"><button data-a="installer"><img src="icone-192.png" alt=""><span>Mettre l’appli sur mon écran d’accueil</span></button><button class="fermer" data-a="poserNon" aria-label="Ne plus proposer">✕</button></div>`;
+const cartePoser = () => !TEL || (POSE && !AILLEURS) || LS.get('pose') ? '' : `<div class="poser"><button data-a="installer"><img src="icone-192.png" alt=""><span>Mettre l’appli sur mon écran d’accueil</span></button><button class="fermer" data-a="poserNon" aria-label="Ne plus proposer">✕</button></div>`;
 function gestes() { // [image, texte] pour ce téléphone
   const ua = navigator.userAgent, v = +(ua.match(/Version\/(\d+)/) || [])[1] || 0, fin = [[ICO_PLUS, 'Touche <b>Sur l’écran d’accueil</b>. Tu ne le vois pas ? Fais défiler la liste vers le bas.'], [ICO_OK, 'Touche <b>Ajouter</b>, en haut, sans rien changer d’autre.']];
   if (!IOS) return /SamsungBrowser/.test(ua) ? [[ICO_TRAITS, 'Touche les <b>trois traits</b>, en bas à droite.'], [ICO_PLUS, 'Touche <b>Ajouter la page à</b>, puis <b>Écran d’accueil</b>.'], [ICO_OK, 'Touche <b>Ajouter</b>.']]
@@ -673,12 +676,17 @@ function fPoser() {
 const rappels = () => LS.get('rappels') || { matin: null, soir: null };
 const PUSH = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const octets = c => Uint8Array.from(atob(c.replace(/-/g, '+').replace(/_/g, '/')), x => x.charCodeAt(0));
+async function quitterAncienne() { // rappels pris à l'ancienne adresse : on les enlève, sinon tout arriverait deux fois
+  if (NEUVE || !location.pathname.startsWith('/menage-maison/')) return;
+  const g = await navigator.serviceWorker.getRegistration(ANCIENNE), s = g && g.scope.endsWith(ANCIENNE) && await g.pushManager.getSubscription(); if (!s) return;
+  await rpc('rappel', { p_jeton: leJeton(), p_endpoint: s.endpoint, p_p256dh: '', p_auth: '', p_matin: null, p_soir: null }); await s.unsubscribe();
+}
 async function abonner(r) { // abonne l'appareil et range ses heures dans la base ; renvoie l'adresse, ou null
   const reg = await navigator.serviceWorker.ready; let s = await reg.pushManager.getSubscription();
   const cle = await rpc('cle_push', {}); if (!cle || cle.erreur) { rate(cle || { erreur: 'SERVEUR' }); return null; }
   if (s && s.options.applicationServerKey && String(new Uint8Array(s.options.applicationServerKey)) !== String(octets(cle))) { await s.unsubscribe(); s = null; }
   s = s || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: octets(cle) });
-  const j = s.toJSON(); return rate(await rpc('rappel', { p_jeton: leJeton(), p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_matin: r.matin, p_soir: r.soir })) ? null : j.endpoint;
+  const j = s.toJSON(); return rate(await rpc('rappel', { p_jeton: leJeton(), p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_matin: r.matin, p_soir: r.soir })) ? null : (LS.set('rappels_ou', location.pathname), await quitterAncienne().catch(() => {}), j.endpoint);
 }
 async function reglerRappel(r) {
   const avant = rappels(), neuf = avant.matin == null && avant.soir == null, stop = r.matin == null && r.soir == null;
@@ -697,7 +705,7 @@ async function oublierRappel() { // aussi quand on change de personne
   await s.unsubscribe();
 }
 // Une fois par jour : si le téléphone a changé d'adresse de notification, on la remet à jour.
-async function entretenirRappel() { const r = LS.get('rappels'); if (!r || codeEcran || LS.get('rappels_le') === auj() || !PUSH() || Notification.permission !== 'granted') return; LS.set('rappels_le', auj()); try { await abonner(r); } catch {} }
+async function entretenirRappel() { const r = LS.get('rappels'); if (!r || codeEcran || (NEUVE && LS.get('rappels_ou') === '/menage-maison/') || (LS.get('rappels_le') === auj() && (NEUVE || LS.get('rappels_ou') === location.pathname)) || !PUSH() || Notification.permission !== 'granted') return; LS.set('rappels_le', auj()); try { await abonner(r); } catch {} }
 function rappelsHtml() {
   if (IOS && !POSE) return '<p class="doux">Sur iPhone, mets d’abord l’appli sur l’écran d’accueil (bouton juste au-dessus), ouvre-la depuis là, puis reviens ici.</p>';
   if (!PUSH()) return '<p class="doux">Ce navigateur ne sait pas envoyer de rappels.</p>';
@@ -706,7 +714,7 @@ function rappelsHtml() {
 }
 function fProfil() {
   const c = D.pins.includes(D.moi); F = { t: 'profil' };
-  feuille(e(moi().prenom), `${!POSE ? `<button class="btn plein large" data-a="installer">${ICO_TEL} Mettre l’appli sur mon écran d’accueil</button>` : ''}
+  feuille(e(moi().prenom), `${!POSE || AILLEURS ? `<button class="btn plein large" data-a="installer">${ICO_TEL} Mettre l’appli sur mon écran d’accueil</button>` : ''}
   <div class="champ"><b>Me rappeler mes tâches</b>${rappelsHtml()}</div>
   <div class="champ"><b>${c ? 'Changer mon code' : 'Protéger mon profil par un code'}</b>${c ? '<input class="saisie" id="pin0" type="password" inputmode="numeric" maxlength="8" placeholder="Code actuel" aria-label="Code actuel">' : ''}<input class="saisie" id="pin1" type="password" inputmode="numeric" maxlength="8" placeholder="Nouveau code, 4 à 8 chiffres" aria-label="Nouveau code"><button class="btn" data-a="okPin">Enregistrer le code</button></div>
   <button class="btn large" data-a="relire">Actualiser</button><button class="btn large" data-a="quitter">Changer de personne</button><p class="doux petit">Version ${VERSION}</p>`);
@@ -714,7 +722,7 @@ function fProfil() {
 
 /* ===== Entrée dans l'appli ===== */
 const propre = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-const lienMaison = () => location.origin + location.pathname + '#maison=' + LS.get('code');
+const lienMaison = () => (NEUVE || location.origin + location.pathname) + '#maison=' + LS.get('code');
 let E = {};
 async function entree() {
   $('#nav').hidden = true; vue = 'jour'; sous = null;
@@ -768,7 +776,9 @@ const A = {
       const r = await rpc('reporter', { p_jeton: leJeton(), p_id: p.id, p_jour: j, p_texte: b.v || null }); if (rate(r)) { if (r.erreur === 'ABSENT') lire(); return; }
       Object.assign(p, r); LS.set('copie', D); fermer(); dessiner(); return dire(j ? `Reportée à ${jourDit(j)}, elle reste à toi` : 'C’est noté'); }
     if (await agir(trouver(F.id), 'souci', b.v)) { fermer(); dire(b.v ? 'C’est noté, elle reste à toi' : 'C’est noté'); dessiner(); } },
-  installer: async () => { if (!invite) return fPoser(); const i = invite; invite = null; try { i.prompt(); await i.userChoice; } catch { fPoser(); } },
+  installer: async () => { if (AILLEURS) { LS.set('pose', null); location.href = NEUVE + '#installer'; return; }
+    if (!invite && ANDROID) { dire('Un instant…'); for (let i = 0; i < 25 && !invite; i++) await new Promise(f => setTimeout(f, 100)); } // le téléphone met parfois deux secondes à prêter sa fenêtre
+    if (!invite) return fPoser(); const i = invite; invite = null; try { i.prompt(); await i.userChoice; } catch { fPoser(); } },
   poserNon: () => { LS.set('pose', 1); document.querySelectorAll('.poser').forEach(x => x.remove()); dire(D ? 'Tu le retrouveras dans ton profil, en haut à droite' : 'Tu le retrouveras dans ton profil'); },
   copierLien: async () => { try { await navigator.clipboard.writeText(lienMaison()); dire('Adresse copiée'); } catch { dire('Copie l’adresse à la main, en haut ou en bas de l’écran'); } },
   preuve: b => prendrePreuve(b.id), modele: b => mettreModele(!!b.x), zoom: b => fVoir(b.g, b.c), fermerVoir: () => $('#voir').close(),

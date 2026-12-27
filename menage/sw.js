@@ -1,11 +1,12 @@
 /* Ménage Maison (dossier menage/) : installation et ouverture hors ligne. Ses copies sont à part de celles des autres applis du site. */
-const CACHE = 'menage-v16';
+// Publiée à deux adresses du même site (/mon-app-sport/menage/ et /menage-maison/) : chacune garde ses propres copies.
+const SUITE = self.registration.scope.includes('/menage-maison/') ? '-seule' : '', CACHE = 'menage-v17' + SUITE;
 const CORE = ['./', './index.html', './moteur.js', './police.woff2', './manifest.webmanifest', './manifest-ios.webmanifest', './icone-192.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('menage-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('menage-') && k.endsWith('-seule') === !!SUITE && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
@@ -23,5 +24,5 @@ self.addEventListener('push', e => {
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => { const c = cs.find(x => x.url.includes('/menage/')); return c ? c.focus() : self.clients.openWindow('./'); }));
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => { const c = cs.find(x => x.url.startsWith(self.registration.scope)); return c ? c.focus() : self.clients.openWindow('./'); }));
 });
