@@ -75,6 +75,17 @@
     return out;
   }
 
+  // Tâche propre à quelqu'un : toujours la même personne, ou une pièce réservée à certains.
+  const propre = (cfg, t) => !t.sup && t.qui !== 'libre' && (cfg.membres.some(m => m.id === t.qui) || equipe(cfg, t).length < cfg.membres.length);
+  /* Pose toutes seules les tâches propres d'une semaine, sans toucher à ce qui y est déjà. deja : tâches déjà traitées pour cette semaine
+     (une tâche retirée par le gestionnaire ne revient pas). Utilisé par la fonction « completer » (menage/fonctions/). */
+  function completer(cfg, lundi, passages, aujourdhui, deja) {
+    const fin = plus(lundi, 6), la = passages.filter(p => p.jour >= lundi && p.jour <= fin);
+    const voir = cfg.taches.filter(t => propre(cfg, t) && due(t, lundi) && !deja.includes(t.id)), poser = voir.filter(t => !la.some(p => p.tache === t.id)).map(t => t.id);
+    const histo = passages.filter(p => p.jour < lundi).concat(la.map(p => ({ ...p, statut: 'fait' }))); // ce qui est déjà posé compte dans l'équilibre
+    return { taches: voir.map(t => t.id), passages: poser.length ? proposer({ ...cfg, taches: cfg.taches.map(t => poser.includes(t.id) ? t : { ...t, sup: true }) }, lundi, histo, aujourdhui).map(({ tache, jour, membre }) => ({ tache, jour, membre })) : [] };
+  }
+
   /* Lumière d'une pièce : part de ses tâches faites depuis moins longtemps que leur rythme. */
   function etatPiece(cfg, piece, dernieres, aujourdhui) {
     let n = 0, ok = 0, vu = false;
@@ -86,6 +97,6 @@
     const r = n ? ok / n : 0;
     return { r, vide: !n, code: !n ? 'vide' : r >= .85 ? 'nickel' : r >= .4 ? 'moyen' : vu ? 'afaire' : 'attente' };
   }
-  G.Moteur = { num, iso, plus, jsem, lundiDe, semaineNo, periode, absent, present, niveau, due, equipe, proposer, etatPiece };
+  G.Moteur = { num, iso, plus, jsem, lundiDe, semaineNo, periode, absent, present, niveau, due, equipe, propre, completer, proposer, etatPiece };
   if (typeof module !== 'undefined') module.exports = G.Moteur;
 })(globalThis);

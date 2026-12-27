@@ -51,6 +51,12 @@ const L = '2026-11-02', avant = '2026-11-01';
   check('pièce réservée et « une personne par semaine » : on alterne entre ses personnes', rs.join() === 'm2,m4,m2', rs.join());
   res.membres.forEach(m => { if (['m2', 'm4'].includes(m.id)) m.absences = [{ du: L, au: M.plus(L, 6) }]; });
   check('pièce réservée, tous absents : à prendre, pas donné à un autre', M.proposer(res, L, [], avant).filter(p => p.tache !== 't4' && p.tache !== 't5').every(p => !p.membre && p.personne));
+  // tâches propres posées toutes seules : p1 réservée à m2 et m4, t4 toujours à m1, t5 commune, t6 pour volontaire
+  const pr = config({ membres: [...config().membres, membre('m4', 'Zoé')], pieces: [{ id: 'p1', nom: 'Bain', pour: ['m2', 'm4'] }, { id: 'p2', nom: 'Hall' }] }); pr.taches[3].qui = 'm1'; pr.taches.push(tache('t6', { qui: 'libre' }));
+  const c1 = M.completer(pr, L, [], avant, []), ps = c1.passages;
+  check('tâches propres : posées pour les bonnes personnes, sans les communes ni les volontaires', c1.taches.join() === 't1,t2,t3,t4' && ps.length === 10 && ps.every(p => p.tache === 't4' ? p.membre === 'm1' : ['m2', 'm4'].includes(p.membre)), JSON.stringify(c1.taches));
+  const c2 = M.completer(pr, L, [{ tache: 't2', jour: M.plus(L, 3), membre: 'm2', statut: 'a_faire' }], avant, ['t4']);
+  check('tâches propres : ni ce qui est déjà posé, ni ce qui a été retiré', !c2.passages.some(p => ['t2', 't4'].includes(p.tache)) && c2.taches.includes('t2') && c2.passages.some(p => p.tache === 't3'));
   const e = d => M.etatPiece(c, 'p2', d, '2026-11-10').code, d = (a, b) => ({ t4: { jour: a, par: 'm1' }, t5: { jour: b, par: 'm1' } });
   check('lumière des pièces : nickel, ça va, à faire', e(d('2026-11-08', '2026-11-09')) === 'nickel' && e(d('2026-11-08', '2026-10-01')) === 'moyen' && e(d('2026-10-01', '2026-10-01')) === 'afaire' && e({}) === 'attente');
 }

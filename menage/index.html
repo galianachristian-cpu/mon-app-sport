@@ -159,7 +159,7 @@ dialog .haut{display:flex;gap:12px;align-items:flex-start}dialog .haut>div{flex:
 <script src="moteur.js"></script>
 <script>
 'use strict';
-const VERSION = 4;
+const VERSION = 5;
 // Clé publique (« publishable ») : elle ne donne accès qu'aux fonctions mm_*, qui vérifient toutes le code de la maison ou le jeton.
 const URL_BASE = 'https://kdeewhyjwprkfvfmiagn.supabase.co/rest/v1/rpc/', CLE_PUB = 'sb_publishable_p7ZVllrq3xlXQHkR6XHOSw_Z4_P_p9T';
 const M = Moteur, $ = s => document.querySelector(s);
@@ -436,7 +436,7 @@ function fPreparer() {
   const l = M.lundiDe(auj()), fin = M.jsem(auj()) >= 5; F = null;
   const o = (d, n, t, s) => `<button class="ligne" data-a="gen" data-d="${d}" data-n="${n}"><span class="t"><b>${t}</b><span>${s}</span></span><span class="fl">›</span></button>`;
   const li = [o(l, 1, 'Cette semaine', `D’aujourd’hui à dimanche ${+M.plus(l, 6).slice(8)}`), o(M.plus(l, 7), 1, 'La semaine prochaine', 'À partir du ' + dt(M.plus(l, 7), { weekday: 'long', day: 'numeric', month: 'long' })), o(M.plus(l, 7), 4, 'Les 4 prochaines semaines', 'Pour être tranquille un mois')];
-  feuille('Préparer un planning', `<div class="liste">${(fin ? [li[1], li[2], li[0]] : li).join('')}</div><p class="doux petit">Ce qui est déjà fait reste. Le reste de la période est remplacé quand tu envoies.</p>`);
+  feuille('Préparer un planning', `<div class="liste">${(fin ? [li[1], li[2], li[0]] : li).join('')}</div><p class="doux petit">Les tâches propres à chacun (sa chambre, sa salle de bain…) se posent déjà toutes seules pour la semaine suivante. Ici, tu répartis tout le reste. Ce qui est déjà fait reste ; le reste de la période est remplacé quand tu envoies.</p>`);
 }
 function generer(d, n, hasard) {
   const liste = []; let histo = D.passages.filter(p => p.jour < d || p.statut === 'fait');
