@@ -182,6 +182,16 @@ const L = '2026-11-02', avant = '2026-11-01';
     await clic(lise, '[data-a=bilan]'); check('détail du bilan : tâches oubliées et bouton pour préparer', /Pas encore données/.test(await lise.innerText('dialog')) && await lise.locator('dialog [data-a=preparer]').count() === 1); if (process.env.CAPTURE) await lise.screenshot({ path: process.env.CAPTURE + '-detail.png' }); await clic(lise, '.fermer');
     base.passages = garde; await lise.evaluate(() => { lundi = M.lundiDe(auj()); return lire(); }); }
 
+  // le mois : on prolonge une semaine relue sans y toucher, puis une semaine envoyée ne bouge pas
+  { const garde = base.passages, S = M.plus(M.lundiDe(new Date().toLocaleDateString('sv')), 7), sem = i => lise.evaluate(([s, i]) => B.liste.filter(p => p.jour >= M.plus(s, 7 * i) && p.jour <= M.plus(s, 7 * i + 6)).map(p => p.tache + p.jour + p.membre).join(), [S, i]); base.passages = [];
+    await lise.evaluate(() => lire()); await clic(lise, 'nav [data-v=planning]'); await lise.evaluate(s => generer(s, 1), S); await lise.evaluate(() => { const p = B.liste.find(x => x.tache === 't4'); p.membre = p.membre === 'm2' ? 'm1' : 'm2'; garderB(B); dessiner(); }); const s1 = await sem(0);
+    await clic(lise, '[data-a=prolonger]'); const s2 = await sem(1); check('mois : quatre semaines, la première gardée comme elle a été relue', await sem(0) === s1 && s2.length > 0 && (await sem(3)).length > 0 && await lise.locator('[data-a=voirsem]').count() === 4 && !(await lise.locator('[data-a=prolonger]').count()));
+    check('mois : pas de débordement sur téléphone', await lise.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); if (process.env.CAPTURE) await lise.screenshot({ path: process.env.CAPTURE + '-mois.png' });
+    await clic(lise, '[data-a=rebattre]'); check('mois : « autre proposition » ne touche pas la semaine relue', await sem(0) === s1);
+    await clic(lise, '[data-a=abandon]'); base.passages = Array.from({ length: 11 }, (_, i) => ({ id: 'y' + i, tache: 't' + (2 + i % 4), jour: M.plus(S, i % 7), membre: 'm1', statut: 'a_faire' })); await lise.evaluate(() => lire()); await lise.evaluate(() => fPreparer());
+    await lise.locator('dialog [data-a=gen][data-n="3"]').click(); await lise.waitForSelector('.bandeau'); check('mois : une semaine déjà envoyée ne bouge pas', await lise.evaluate(s => B.efface === M.plus(s, 7) && B.liste.every(p => p.jour >= M.plus(s, 7)), S));
+    await clic(lise, '[data-a=abandon]'); base.passages = garde; await lise.evaluate(() => { lundi = M.lundiDe(auj()); return lire(); }); }
+
   // écran partagé (iPad)
   const jourJ = new Date().toLocaleDateString('sv'); base.passages.push({ id: 'e1', tache: 't4', jour: jourJ, membre: 'm3', statut: 'a_faire' }, { id: 'e2', tache: 't5', jour: jourJ, membre: null, statut: 'a_faire' });
   const ipad = await ouvrir('#ecran=MAISON'); await ipad.setViewportSize({ width: 1024, height: 768 }); await ipad.waitForSelector('.cols');
