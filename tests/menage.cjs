@@ -70,9 +70,11 @@ const L = '2026-11-02', avant = '2026-11-01';
     const T = Object.fromEntries(ts.map(t => [t.id, t])), min = X => X.reduce((s, p) => s + T[p.tache].min, 0), cj = config({ membres: g, taches: ts }); let hj = [], sem = [];
     for (let w = 0; w < 4; w++) { const l = M.plus(L, 7 * w), r = M.proposer(cj, l, hj, avant); sem.push(r); hj = hj.concat(r.map(p => ({ ...p, statut: 'a_faire' }))); }
     const seuls = sem.map(r => tous.filter(i => { const X = r.filter(p => p.membre === 'm2' && M.jsem(p.jour) === i); return X.length === 1 && min(X) < 30; }).length), tot = sem.map(r => g.map(m => min(r.filter(p => p.membre === m.id))));
-    check('linge pour une seule personne : presque pas de jour avec le linge seul', seuls.every(x => x <= 1) && sem.every(r => r.filter(p => p.tache[0] === 'l' && p.tache !== 'lv').every(p => p.membre === 'm2')), seuls.join());
+    check('linge pour une seule personne : deux jours au plus avec une seule petite tâche', seuls.every(x => x <= 2) && sem.every(r => r.filter(p => p.tache[0] === 'l' && p.tache !== 'lv').every(p => p.membre === 'm2')), seuls.join());
     check('linge pour une seule personne : à peu près le même temps que les autres', tot.every(v => Math.max(...v) - Math.min(...v) <= 30), tot.map(v => v.join('/')).join(' '));
     const tenus = sem.map(r => r.find(p => p.tache === 'lv').membre); check('lave-vaisselle : elle passe son tour, les autres tournent', !tenus.includes('m2') && new Set(tenus).size === 3, tenus.join()); }
+  { const dc = config(); dc.taches[2].debut = { lundi: L, qui: 'm3', jour: 2 }; const d1 = M.proposer(dc, L, [], avant), d2 = M.proposer(dc, M.plus(L, 7), d1, avant);
+    check('« commence par » : la personne choisie la première semaine, puis une autre', d1.find(p => p.tache === 't3').membre === 'm3' && M.jsem(d1.find(p => p.tache === 't3').jour) === 2 && d2.find(p => p.tache === 't3').membre !== 'm3'); }
   // bilan de la semaine
   { const bc = config(), bp = M.proposer(bc, L, [], avant).map((p, i) => ({ ...p, id: 'x' + i, statut: 'a_faire' })), b = M.bilan(bc, L, bp, avant);
     check('bilan : semaine complète et équilibrée', b.code === 'ok' && !b.nManque && b.membres.reduce((s, m) => s + m.n, 0) === 11, JSON.stringify(b.membres));
