@@ -90,7 +90,7 @@ const L = '2026-11-02', avant = '2026-11-01';
   await new Promise(r => server.listen(0, r));
   const browser = await chromium.launch(), errs = [], adr = `http://localhost:${server.address().port}/menage/`;
   const ouvrir = async (hash, avant) => {
-    const c = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), p = await c.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => errs.push(e.message));
+    const c = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), p = await c.newPage(); p.setDefaultTimeout(8000); p.on('pageerror', e => errs.push(e.message));
     await p.route(/supabase\.co/, r => { const a = r.request().postDataJSON(), q = base.jetons[a.p_jeton] === 'ecran' ? { id: 'ecran', chef: false } : base.config.membres.find(m => m.id === base.jetons[a.p_jeton]), nom = r.request().url().split('mm_')[1]; r.fulfill({ json: !q && !['entree', 'connexion', 'ecran', 'cle_push'].includes(nom) ? { erreur: 'SESSION' } : rpc[nom](a, q) }); });
     if (avant) await p.addInitScript(avant); await p.goto(adr + hash); return p;
   };
@@ -131,6 +131,24 @@ const L = '2026-11-02', avant = '2026-11-01';
     await lise.selectOption('dialog select', 't1'); await clic(lise, 'dialog [data-n=membre][data-v*=m2]'); await clic(lise, `dialog [data-n=sem][data-v*="${S}"]`); await clic(lise, '[data-a=okAjout]'); await lise.waitForSelector('dialog[open]', { state: 'detached' });
     const w = base.passages.filter(p => p.tache === 't1'); check('« la même toute la semaine » ajoutée à la main : sept jours, une seule personne, sans doublon', w.length === 7 && new Set(w.map(p => p.jour)).size === 7 && w.every(p => p.membre === 'm2' && p.jour >= S && p.jour <= M.plus(S, 6)), JSON.stringify(w.map(p => p.jour + p.membre)));
     base.passages = garde; base.config.taches[0].qui = 'auto'; await lise.evaluate(() => lire()); }
+
+  // glisser-déposer : à la souris dans le tableau, au doigt avec le quai du téléphone
+  { const garde = base.passages, J = new Date().toLocaleDateString('sv'), S = M.plus(M.lundiDe(J), 7), g = () => base.passages.find(p => p.id === 'g1'); base.passages = [{ id: 'g1', tache: 't4', jour: S, membre: 'm1', statut: 'a_faire' }, { id: 'g2', tache: 't2', jour: S, membre: 'm2', statut: 'fait', fait_par: 'm2' }];
+    await lise.evaluate(() => lire()); await clic(lise, 'nav [data-v=planning]'); await lise.setViewportSize({ width: 1280, height: 800 }); await lise.evaluate(s => { lundi = s; dessiner(); }, S);
+    const milieu = async (p, s) => { const b = await p.locator(s).first().boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; }, vers = `td[data-j="${M.plus(S, 2)}"][data-m=m2]`;
+    await lise.mouse.move(...await milieu(lise, '.bloc[data-id=g1]')); await lise.mouse.down(); await lise.mouse.move(...await milieu(lise, vers), { steps: 6 }); if (process.env.CAPTURE) await lise.screenshot({ path: process.env.CAPTURE + '-souris.png' }); await lise.mouse.up(); await lise.waitForTimeout(250);
+    check('glisser à la souris : nouveau jour et nouvelle personne, sans ouvrir la fiche', g().jour === M.plus(S, 2) && g().membre === 'm2' && !(await lise.locator('dialog[open]').count()), JSON.stringify(g()));
+    check('une tâche faite ne se glisse pas', !(await lise.locator('.bloc.glisse-ok[data-id=g2]').count()));
+    base.config.membres[2].absences = [{ du: S, au: S }]; await lise.evaluate(() => lire()); await lise.waitForTimeout(150); await lise.mouse.move(...await milieu(lise, '.bloc[data-id=g1]')); await lise.mouse.down(); await lise.mouse.move(...await milieu(lise, `td[data-j="${S}"][data-m=m3]`), { steps: 6 }); await lise.mouse.up(); await lise.waitForTimeout(200);
+    check('glisser vers quelqu’un d’absent : refusé et expliqué', g().membre === 'm2' && /absent/.test(await lise.innerText('#toast'))); base.config.membres[2].absences = [];
+    await lise.setViewportSize({ width: 390, height: 844 }); await lise.evaluate(j => { choisi = j; return lire(); }, M.plus(S, 2)); await lise.waitForTimeout(500);
+    const cdp = await lise.context().newCDPSession(lise), doigt = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+    const d = await milieu(lise, '.corps[data-id=g1]'); await doigt('touchStart', ...d); await lise.waitForTimeout(450); check('au doigt : le quai s’ouvre après un appui', await lise.locator('#quai').count() === 1);
+    const q = await milieu(lise, '#quai [data-m=m3]'); await doigt('touchMove', (d[0] + q[0]) / 2, (d[1] + q[1]) / 2); await doigt('touchMove', ...q); if (process.env.CAPTURE) await lise.screenshot({ path: process.env.CAPTURE + '-doigt.png' }); await doigt('touchEnd'); await lise.waitForTimeout(250);
+    check('au doigt : la tâche change de personne, le quai se ferme', g().membre === 'm3' && g().jour === M.plus(S, 2) && !(await lise.locator('#quai').count()), JSON.stringify(g()));
+    await lise.waitForTimeout(400); await clic(lise, '.corps[data-id=g1]'); check('un simple appui ouvre toujours la fiche', await lise.locator('dialog[open]').count() === 1); await clic(lise, '.fermer');
+    await paul.evaluate(() => lire()); await clic(paul, 'nav [data-v=planning]'); check('les autres membres ne peuvent pas glisser', !(await paul.locator('.glisse-ok').count()));
+    base.passages = garde; await lise.evaluate(() => { lundi = M.lundiDe(auj()); return lire(); }); }
 
   // écran partagé (iPad)
   const jourJ = new Date().toLocaleDateString('sv'); base.passages.push({ id: 'e1', tache: 't4', jour: jourJ, membre: 'm3', statut: 'a_faire' }, { id: 'e2', tache: 't5', jour: jourJ, membre: null, statut: 'a_faire' });
