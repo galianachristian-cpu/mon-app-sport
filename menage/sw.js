@@ -1,5 +1,5 @@
 /* Ménage Maison (dossier menage/) : installation et ouverture hors ligne. Ses copies sont à part de celles des autres applis du site. */
-const CACHE = 'menage-v15';
+const CACHE = 'menage-v16';
 const CORE = ['./', './index.html', './moteur.js', './police.woff2', './manifest.webmanifest', './manifest-ios.webmanifest', './icone-192.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
