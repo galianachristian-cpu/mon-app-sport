@@ -159,7 +159,7 @@ dialog .haut{display:flex;gap:12px;align-items:flex-start}dialog .haut>div{flex:
 <script src="moteur.js"></script>
 <script>
 'use strict';
-const VERSION = 3;
+const VERSION = 4;
 // Clé publique (« publishable ») : elle ne donne accès qu'aux fonctions mm_*, qui vérifient toutes le code de la maison ou le jeton.
 const URL_BASE = 'https://kdeewhyjwprkfvfmiagn.supabase.co/rest/v1/rpc/', CLE_PUB = 'sb_publishable_p7ZVllrq3xlXQHkR6XHOSw_Z4_P_p9T';
 const M = Moteur, $ = s => document.querySelector(s);
@@ -541,7 +541,15 @@ const A = {
   gen: b => generer(b.d, +b.n), rebattre: () => { generer(B.d, B.n, 1); dire('Nouvelle proposition'); }, abandon: () => { garderB(null); dessiner(); },
   publier: async () => { const r = await rpc('planifier', { p_jeton: leJeton(), p_du: B.efface, p_au: B.au, p_passages: B.liste.map(({ tache, jour, membre }) => ({ tache, jour, membre })) }); if (rate(r)) return; garderB(null); if (!(D.config.guide || {}).envoi) await reglages(c => { c.guide = { ...c.guide, envoi: 1 }; }); await lire(); dire('Planning envoyé à la famille'); },
   ajouter: () => { F = { t: 'ajout', v: { tache: actives()[0]?.id, jour: choisi < auj() ? auj() : choisi, membre: null } }; fAjout(); },
-  okAjout: async () => { const v = F.v; if (dansB(v.jour)) { B.liste.push({ ...v, id: 'b' + uid(), statut: 'a_faire' }); garderB(B); } else { const r = await passage(v, {}); if (rate(r)) return; D.passages.push(r); } lundi = M.lundiDe(v.jour); choisi = v.jour; fermer(); dessiner(); },
+  okAjout: async () => { const v = F.v; if (parSemaine(T(v.tache))) { // « la même toute la semaine » : un passage par jour prévu, sans doublon
+      const t = T(v.tache), s = v.sem || semAjout(v), js = Array.from({ length: 7 }, (_, i) => M.plus(s, i)).filter(j => j >= auj() && t.freq.j.includes(M.jsem(j)));
+      if (!js.length) return dire('Il ne reste aucun jour prévu cette semaine-là.');
+      for (const jour of js) { const membre = v.membre && !M.absent(P(v.membre), jour) ? v.membre : null, br = dansB(jour), deja = (br ? B.liste : D.passages).find(p => p.tache === t.id && p.jour === jour);
+        if (deja && deja.statut === 'fait') continue;
+        if (br) { if (deja) { deja.membre = membre; delete deja.personne; } else B.liste.push({ tache: t.id, jour, membre, id: 'b' + uid(), statut: 'a_faire' }); }
+        else { const r = await passage(deja || { tache: t.id, jour }, { membre: membre || '' }); if (rate(r)) { lire(); return; } deja ? Object.assign(deja, r) : D.passages.push(r); } }
+      if (B) garderB(B); lundi = s; choisi = js[0]; fermer(); dessiner(); return dire(js.length > 1 ? `Ajoutée sur ${js.length} jours` : 'Ajoutée');
+    } if (dansB(v.jour)) { B.liste.push({ ...v, id: 'b' + uid(), statut: 'a_faire' }); garderB(B); } else { const r = await passage(v, {}); if (rate(r)) return; D.passages.push(r); } lundi = M.lundiDe(v.jour); choisi = v.jour; fermer(); dessiner(); },
   mot: () => { F = { t: 'mot' }; feuille('Un mot pour la famille', `<label class="ch">Ton message<textarea id="mottxt" rows="4" maxlength="300">${e(D.config.mot?.texte || '')}</textarea></label><button class="btn plein large" data-a="okMot">Afficher</button>${D.config.mot?.texte ? '<button class="btn large" data-a="supMot">Enlever le mot</button>' : ''}`); },
   okMot: async () => { const x = $('#mottxt').value.trim(); if (await reglages(c => { c.mot = { texte: x, de: D.moi }; })) fermer(); }, supMot: async () => { if (await reglages(c => { c.mot = null; })) fermer(); },
   inviter: () => { F = null; const l = lienMaison(); feuille('Inviter la famille', `<p>Envoie ce lien à chacun. Il suffit de l’ouvrir et de toucher son prénom.</p><p class="note" style="overflow-wrap:anywhere;font-weight:500">${e(l)}</p><button class="btn plein large" data-a="partager">Envoyer le lien</button><p class="doux petit">Garde-le dans la famille : il ouvre votre planning.</p><div class="champ"><b>Sur une tablette fixée au mur</b><p class="doux" style="overflow-wrap:anywhere">Ouvre plutôt cette adresse : ${e(l.replace('#maison=', '#ecran='))}</p></div>`); },
@@ -582,9 +590,16 @@ const A = {
   }
 };
 async function oter(f) { for (const p of futurs(f)) await passage(p, { sup: 1 }); if (B) { B.liste = B.liste.filter(p => !f(p)); garderB(B); } }
+const parSemaine = t => t.qui === 'semaine' && t.freq.t === 'jours';
+const semAjout = v => { const s = M.lundiDe(v.jour); return s === M.lundiDe(auj()) && M.jsem(auj()) === 7 ? M.plus(s, 7) : s; }; // le dimanche, on pense à la semaine suivante
+function quandAjout(v, js) {
+  if (!parSemaine(T(v.tache))) return champ('Jour', choix('jour', (js.includes(v.jour) ? js : [...js, v.jour]).map(j => [j, dt(j, { weekday: 'short', day: 'numeric' })]), v.jour));
+  const s = semAjout(v), l = M.lundiDe(auj()), k = { day: 'numeric', month: 'short' }, S = [0, 7, 14, 21].map(n => M.plus(l, n)); if (!S.includes(s)) S.push(s);
+  return champ('Semaine', choix('sem', S.map(x => [x, x === l ? 'Cette semaine, jusqu’à dimanche' : `Du ${dt(x, k)} au ${dt(M.plus(x, 6), k)}`]), v.sem || s) + '<p class="doux petit">La même personne chaque jour prévu, toute la semaine.</p>');
+}
 function fAjout() {
   const v = F.v, js = Array.from({ length: 14 }, (_, i) => M.plus(auj(), i));
-  feuille('Ajouter au planning', `<label class="ch">Tâche<select data-f="tache">${D.config.pieces.map(p => { const L = actives().filter(t => t.piece === p.id); return L.length ? `<optgroup label="${e(p.nom)}">${L.map(t => `<option value="${t.id}" ${t.id === v.tache ? 'selected' : ''}>${e(t.nom)}</option>`).join('')}</optgroup>` : ''; }).join('')}</select></label>${champ('Pour', choix('membre', [...gensCh(), [null, '✋ À prendre']], v.membre))}${champ('Jour', choix('jour', (js.includes(v.jour) ? js : [...js, v.jour]).map(j => [j, dt(j, { weekday: 'short', day: 'numeric' })]), v.jour))}<button class="btn plein large" data-a="okAjout">Ajouter</button>`);
+  feuille('Ajouter au planning', `<label class="ch">Tâche<select data-f="tache">${D.config.pieces.map(p => { const L = actives().filter(t => t.piece === p.id); return L.length ? `<optgroup label="${e(p.nom)}">${L.map(t => `<option value="${t.id}" ${t.id === v.tache ? 'selected' : ''}>${e(t.nom)}</option>`).join('')}</optgroup>` : ''; }).join('')}</select></label>${champ('Pour', choix('membre', [...gensCh(), [null, '✋ À prendre']], v.membre))}${quandAjout(v, js)}<button class="btn plein large" data-a="okAjout">Ajouter</button>`);
 }
 let occupe = false; // évite les doubles appuis pendant un envoi
 document.addEventListener('click', async ev => {
@@ -593,6 +608,7 @@ document.addEventListener('click', async ev => {
   occupe = true; try { await A[b.dataset.a](b.dataset); } finally { occupe = false; }
 });
 document.addEventListener('input', ev => { const k = ev.target.dataset.f; if (k && F && F.v) F.v[k] = ev.target.value; });
+document.addEventListener('change', ev => { if (F && F.t === 'ajout' && ev.target.dataset.f === 'tache') { F.v.tache = ev.target.value; fAjout(); } });
 document.addEventListener('submit', async ev => {
   ev.preventDefault(); if (occupe) return; occupe = true;
   try { if (ev.target.dataset.s === 'code') { const c = propre($('#codem').value); if (c) { LS.set('code', c); await entree(); } } else await jesuis(F.id, $('#pin').value || '-'); } finally { occupe = false; }
