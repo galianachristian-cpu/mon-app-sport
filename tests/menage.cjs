@@ -71,7 +71,7 @@ const L = '2026-11-02', avant = '2026-11-01';
     action: (a, q) => { const p = base.passages.find(x => x.id === a.p_id); if (a.p_action === 'fait') Object.assign(p, { statut: 'fait', fait_par: q.id === 'ecran' ? a.p_texte || p.membre : q.id, fait_le: new Date().toISOString() }); if (a.p_action === 'a_faire') Object.assign(p, { statut: 'a_faire', fait_par: null }); if (a.p_action === 'prendre') p.membre = q.id; if (a.p_action === 'souci') p.souci = a.p_texte; return p; },
     ecran: a => a.p_code !== 'MAISON' ? { erreur: 'CODE' } : (base.jetons['j' + ++k] = 'ecran', { jeton: 'j' + k }),
     sortie: () => ({ ok: 1 }), cle_push: () => 'BPub-_AA', rappel: (a, q) => { base.abo = { ...a, membre: q.id }; return { ok: 1 }; },
-    passage: (a, q) => { if (!q.chef) return { erreur: 'DROIT' }; const p = base.passages.find(x => x.id === a.p_id); if (a.p_suppr) { base.passages = base.passages.filter(x => x !== p); return { ok: 1 }; } return Object.assign(p, { jour: a.p_jour, membre: a.p_membre || null, souci: null }); }
+    passage: (a, q) => { if (!q.chef) return { erreur: 'DROIT' }; if (!a.p_id) { const n = { id: 'x' + ++k, tache: a.p_tache, jour: a.p_jour, membre: a.p_membre || null, statut: 'a_faire', souci: null, mot: null }; base.passages.push(n); return { ...n }; } const p = base.passages.find(x => x.id === a.p_id); if (a.p_suppr) { base.passages = base.passages.filter(x => x !== p); return { ok: 1 }; } return Object.assign(p, { jour: a.p_jour, membre: a.p_membre || null, souci: null }); }
   };
   const server = http.createServer((q, r) => { const f = path.join(ROOT, q.url.split('?')[0].replace(/\/$/, '/index.html')); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
   await new Promise(r => server.listen(0, r));
@@ -110,6 +110,13 @@ const L = '2026-11-02', avant = '2026-11-01';
   await clic(lise, 'nav [data-v=jour]'); await lise.evaluate(() => lire()); check('la gestionnaire voit le souci', /ne peut pas/.test(await lise.innerText('#app')));
   await clic(lise, '.ligne[data-id=z1]'); await clic(lise, 'dialog [data-n=membre][data-v*=m1]'); check('elle donne la tâche à quelqu’un d’autre', base.passages.find(p => p.id === 'z1').membre === 'm1'); await clic(lise, '.fermer');
   for (const v of ['planning', 'famille', 'gerer', 'jour']) { await clic(lise, `nav [data-v=${v}]`); check('pas de débordement sur téléphone : ' + v, await lise.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); }
+
+  // ajout à la main d'une tâche « la même toute la semaine »
+  { const garde = base.passages, S = M.plus(M.lundiDe(new Date().toLocaleDateString('sv')), 7); base.passages = [{ id: 'w1', tache: 't1', jour: M.plus(S, 2), membre: 'm1', statut: 'a_faire' }]; base.config.taches[0].qui = 'semaine'; await lise.evaluate(() => lire());
+    await clic(lise, 'nav [data-v=planning]'); await clic(lise, '[data-a=ajouter]'); await lise.selectOption('dialog select', 't2'); check('ajout d’une tâche ordinaire : on choisit un jour', await lise.locator('dialog [data-n=jour]').count() > 0);
+    await lise.selectOption('dialog select', 't1'); await clic(lise, 'dialog [data-n=membre][data-v*=m2]'); await clic(lise, `dialog [data-n=sem][data-v*="${S}"]`); await clic(lise, '[data-a=okAjout]'); await lise.waitForSelector('dialog[open]', { state: 'detached' });
+    const w = base.passages.filter(p => p.tache === 't1'); check('« la même toute la semaine » ajoutée à la main : sept jours, une seule personne, sans doublon', w.length === 7 && new Set(w.map(p => p.jour)).size === 7 && w.every(p => p.membre === 'm2' && p.jour >= S && p.jour <= M.plus(S, 6)), JSON.stringify(w.map(p => p.jour + p.membre)));
+    base.passages = garde; base.config.taches[0].qui = 'auto'; await lise.evaluate(() => lire()); }
 
   // écran partagé (iPad)
   const jourJ = new Date().toLocaleDateString('sv'); base.passages.push({ id: 'e1', tache: 't4', jour: jourJ, membre: 'm3', statut: 'a_faire' }, { id: 'e2', tache: 't5', jour: jourJ, membre: null, statut: 'a_faire' });
