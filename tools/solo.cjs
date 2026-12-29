@@ -40,6 +40,9 @@ function build(){
   sub('texte profils', 'Chaque profil a son programme, ses charges et ses progrès.', 'Ton programme, tes charges et tes progrès sont à toi, rangés à part.');
   sub('toast connexion', 'retrouver tes séances et tes repas', 'retrouver tes séances');
   rx('mode écran', /const ecWanted = [^\n]*/, 'const ecWanted = () => false;');
+  off('menLier', 'null'); // ménage de la famille : jamais dans cette version
+  off('menSync', 'null');
+  off('ecMenageHtml', "''");
   off('duoChallenges', "''");
   off('aventHtml', "''");
   off('defiCard', "''");
