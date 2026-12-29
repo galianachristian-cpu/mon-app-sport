@@ -11,7 +11,9 @@
   const absent = (m, jour) => (m.absences || []).some(a => a.du <= jour && jour <= a.au);
   const present = (m, jour) => !absent(m, jour) && (m.jours || [1, 2, 3, 4, 5, 6, 7]).includes(jsem(jour));
   const niveau = (m, comp) => { const n = (m.comp || {})[comp]; return n == null ? 2 : n; };  // 2 sait faire, 1 apprend, 0 on ne lui confie pas
-  const due = (t, lundi) => t.freq.t === 'jours' || (t.freq.t === 'sem' && (((semaineNo(lundi) + (t.dec || 0)) % t.freq.n) + t.freq.n) % t.freq.n === 0);
+  // « hebdo » : confiée à quelqu'un pour toute la semaine, sans jour ni validation. Un seul passage par semaine, rangé au dimanche.
+  const hebdo = t => !!t.freq && t.freq.t === 'hebdo';
+  const due = (t, lundi) => t.freq.t === 'jours' || hebdo(t) || (t.freq.t === 'sem' && (((semaineNo(lundi) + (t.dec || 0)) % t.freq.n) + t.freq.n) % t.freq.n === 0);
 
   // Pièce réservée (piece.pour : liste de personnes) : seules elles sont proposées pour ses tâches. Sans liste, tout le monde.
   const equipe = (cfg, t) => { const p = cfg.pieces.find(x => x.id === t.piece), L = p && p.pour ? cfg.membres.filter(m => p.pour.includes(m.id)) : []; return L.length ? L : cfg.membres; };
@@ -25,7 +27,7 @@
     if (!jours.length) return out;
     const sem = {}, jr = {}, nb = {}, avant = {};
     const T = Object.fromEntries(cfg.taches.map(t => [t.id, t]));
-    const compter = (m, t, j) => { sem[m] = (sem[m] || 0) + t.min; jr[m + j] = (jr[m + j] || 0) + t.min; nb[m + t.id] = (nb[m + t.id] || 0) + 1; };
+    const compter = (m, t, j) => { sem[m] = (sem[m] || 0) + t.min; if (!hebdo(t)) jr[m + j] = (jr[m + j] || 0) + t.min; nb[m + t.id] = (nb[m + t.id] || 0) + 1; };
     const faits = histo.filter(p => p.jour >= lundi && p.jour <= fin && p.statut === 'fait');
     faits.forEach(p => T[p.tache] && compter(p.fait_par || p.membre, T[p.tache], p.jour));
     histo.filter(p => p.jour < lundi).sort((a, b) => a.jour < b.jour ? -1 : 1).forEach(p => { avant[p.tache] = p.fait_par || p.membre; });
@@ -55,6 +57,7 @@
     dues.sort((a, b) => ordre(a) - ordre(b)).forEach(t => {
       if (t.freq.t === 'jours') jours.filter(j => t.freq.j.includes(jsem(j)) && !faits.some(p => p.tache === t.id && p.jour === j)).forEach(j => une.push([t, [j]]));
       else if (!faits.some(p => p.tache === t.id)) {
+        if (hebdo(t)) return une.push([t, [fin]]);
         const voulu = t.freq.j ? jours.filter(j => jsem(j) === t.freq.j) : [];
         une.push([t, voulu.length ? voulu : jours]);
       }
@@ -65,7 +68,7 @@
     une.forEach(([t]) => { const L = t.qui && t.qui !== 'auto' ? cfg.membres.filter(m => m.id === t.qui) : t.qui === 'libre' ? [] : gens(t).filter(m => niveau(m, t.comp) > 0); if (L.length === 1) seul[L[0].id] = (seul[L[0].id] || 0) + t.min; });
     const charge = (m, t) => seul[m.id] && seul[m.id] + une.filter(u => u[0] === t).length * t.min > une.reduce((s, u) => s + u[0].min, 0) * partDe(m) / cfg.membres.reduce((s, x) => s + partDe(x), 0) + 15;
     const tenant = t => {
-      const membres = gens(t), cette = histo.find(p => p.tache === t.id && p.membre && p.jour >= lundi && p.jour <= fin), dates = une.filter(u => u[0] === t).map(u => u[1][0]), n = membres.length;
+      const membres = gens(t), cette = histo.find(p => p.tache === t.id && p.membre && p.jour >= lundi && p.jour <= fin), dates = hebdo(t) ? jours : une.filter(u => u[0] === t).map(u => u[1][0]), n = membres.length;
       if (cette && membres.some(m => m.id === cette.membre)) return cette.membre;
       const vieux = histo.filter(p => p.tache === t.id && p.jour < lundi && p.membre).sort((a, b) => a.jour < b.jour ? 1 : -1), der = vieux.length ? lundiDe(vieux[0].jour) : null, nb = {};
       vieux.filter(p => p.jour >= der).forEach(p => { nb[p.membre] = (nb[p.membre] || 0) + 1; });
@@ -74,8 +77,8 @@
       const jrs = m => dates.filter(j => present(m, j)).length;
       return (tour.find(m => jrs(m) > dates.length / 2 && !charge(m, t)) || tour.find(m => jrs(m) > dates.length / 2) || tour.find(jrs) || {}).id;
     };
-    const semaine = {}; dues.filter(t => t.qui === 'semaine').forEach(t => { semaine[t.id] = tenant(t); });
-    for (let i = une.length - 1; i >= 0; i--) { const [t, d] = une[i], m = cfg.membres.find(x => x.id === semaine[t.id]), j = m && d.find(x => present(m, x)); if (j) { compter(m.id, t, j); out.push({ tache: t.id, jour: j, membre: m.id }); une.splice(i, 1); } }
+    const semaine = {}; dues.filter(t => t.qui === 'semaine' || (hebdo(t) && t.qui !== 'libre')).forEach(t => { const f = cfg.membres.find(m => m.id === t.qui); semaine[t.id] = f ? (jours.some(j => !absent(f, j)) ? f.id : null) : tenant(t); });
+    for (let i = une.length - 1; i >= 0; i--) { const [t, d] = une[i], m = cfg.membres.find(x => x.id === semaine[t.id]), j = m && (hebdo(t) ? fin : d.find(x => present(m, x))); if (j) { compter(m.id, t, j); out.push({ tache: t.id, jour: j, membre: m.id }); une.splice(i, 1); } }
     // d'abord ce que peu de personnes peuvent faire : leur temps est compté avant de partager le reste
     const combien = t => t.qui && t.qui !== 'auto' ? 0 : gens(t).filter(m => niveau(m, t.comp) > 0).length;
     une.sort((a, b) => combien(a[0]) - combien(b[0]) || a[1].length - b[1].length || b[0].min - a[0].min);
@@ -94,7 +97,7 @@
       const special = {}; cfg.membres.length > 1 && cfg.taches.forEach(t => { special[t.comp] ??= cfg.membres.filter(m => niveau(m, t.comp) > 0).length === 1; });
       const cout = (m, X) => {
         let s = 0, c = 0; const j = {}, k = {}, q = {}, g = {}, n = {}, autre = {};
-        X.forEach(p => { const t = T[p.tache]; s += t.min; j[p.jour] = (j[p.jour] || 0) + t.min; k[t.comp] = (k[t.comp] || 0) + t.min; q[t.id] = (q[t.id] || 0) + 1; const lieu = t.piece + p.jour; g[lieu] = (g[lieu] || 0) + 1; n[p.jour] = (n[p.jour] || 0) + 1; if (!special[t.comp]) autre[p.jour] = 1;
+        X.forEach(p => { const t = T[p.tache]; s += t.min; if (hebdo(t)) return; j[p.jour] = (j[p.jour] || 0) + t.min; k[t.comp] = (k[t.comp] || 0) + t.min; q[t.id] = (q[t.id] || 0) + 1; const lieu = t.piece + p.jour; g[lieu] = (g[lieu] || 0) + 1; n[p.jour] = (n[p.jour] || 0) + 1; if (!special[t.comp]) autre[p.jour] = 1;
           if (avant[t.id] === m.id && t.freq.t === 'sem') c += 300; if (niveau(m, t.comp) === 1) c += 150; if (t.min >= 30 && t.freq.t === 'sem' && ![3, 6, 7].includes(jsem(p.jour))) c += 200;
           if (hasard) c += (alea[t.id + m.id + p.jour] ??= G.Math.random() * 300 * hasard); });
         c += s * s * 2 / part(m) + Math.max(0, s - juste * part(m) - 10) ** 2 * 8; for (const x in j) c += j[x] * j[x] * .8 / part(m) + ((n[x] === 1 || !autre[x]) && j[x] < 30 ? 900 : 0);
@@ -103,7 +106,7 @@
       };
       const M0 = Object.fromEntries(cfg.membres.map(m => [m.id, m])), C = Object.fromEntries(cfg.membres.map(m => [m.id, cout(m, G0[m.id])]));
       const peut = (p, id, j) => { const t = T[p.tache], m = M0[id]; if (t.qui && t.qui !== 'auto') return id === t.qui && !absent(m, j); return gens(t).includes(m) && present(m, j) && niveau(m, t.comp) > 0; };
-      const tient = (id, X) => jours.every(j => { const Y = X.filter(p => p.jour === j); return !Y.some(p => T[p.tache].freq.t === 'sem') || Y.reduce((s, p) => s + T[p.tache].min, 0) <= PLEIN * part(M0[id]); });
+      const tient = (id, X) => jours.every(j => { const Y = X.filter(p => p.jour === j && !hebdo(T[p.tache])); return !Y.some(p => T[p.tache].freq.t === 'sem') || Y.reduce((s, p) => s + T[p.tache].min, 0) <= PLEIN * part(M0[id]); });
       const essayer = chg => { // chg : [[passage, membre, jour], …] ; garde si c'est mieux
         const av = chg.map(([p]) => [p.membre, p.jour]), qui = [...new Set(chg.flatMap(([p, m]) => [p.membre, m]))];
         const ens = qui.map(id => G0[id].filter(p => !chg.some(x => x[0] === p)).concat(chg.filter(x => x[1] === id).map(x => x[0])));
@@ -171,6 +174,6 @@
     const r = n ? ok / n : 0;
     return { r, vide: !n, code: !n ? 'vide' : r >= .85 ? 'nickel' : r >= .4 ? 'moyen' : vu ? 'afaire' : 'attente' };
   }
-  G.Moteur = { num, iso, plus, jsem, lundiDe, semaineNo, periode, absent, present, niveau, due, equipe, propre, completer, proposer, bilan, etatPiece };
+  G.Moteur = { num, iso, plus, jsem, lundiDe, semaineNo, periode, absent, present, niveau, hebdo, due, equipe, propre, completer, proposer, bilan, etatPiece };
   if (typeof module !== 'undefined') module.exports = G.Moteur;
 })(globalThis);
