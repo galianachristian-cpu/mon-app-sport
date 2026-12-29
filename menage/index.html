@@ -179,7 +179,7 @@ dialog .haut{display:flex;gap:12px;align-items:flex-start}dialog .haut>div{flex:
 <script src="moteur.js"></script>
 <script>
 'use strict';
-const VERSION = 17;
+const VERSION = 18;
 // Clé publique (« publishable ») : elle ne donne accès qu'aux fonctions mm_*, qui vérifient toutes le code de la maison ou le jeton.
 const URL_BASE = 'https://kdeewhyjwprkfvfmiagn.supabase.co/rest/v1/rpc/', CLE_PUB = 'sb_publishable_p7ZVllrq3xlXQHkR6XHOSw_Z4_P_p9T';
 const M = Moteur, $ = s => document.querySelector(s);
@@ -215,11 +215,12 @@ const DIT = { RESEAU: 'Pas de réseau. Réessaie dans un instant.', SERVEUR: 'La
 const dire = t => { const o = $('#toast'); o.textContent = t; o.classList.add('on'); clearTimeout(dire.t); dire.t = setTimeout(() => o.classList.remove('on'), 3200); };
 const rate = r => { if (r && r.erreur) { if (r.erreur === 'SESSION') sortir(); else dire(DIT[r.erreur] || 'Ça n’a pas marché. Réessaie.'); return true; } return false; };
 async function lire(discret) {
-  if (codeEcran && !jetonEcran) { const c = await rpc('ecran', { p_code: codeEcran }); if (c.jeton) jetonEcran = c.jeton; else if (c.erreur === 'CODE') return eCode(DIT.CODE); else { $('#app').innerHTML = `<div class="entree"><h1>${DIT[c.erreur] || 'Ça ne répond pas'}</h1><button class="btn plein" data-a="relire">Réessayer</button></div>`; clearTimeout(lire.t); lire.t = setTimeout(lire, 20000); return; } }
+  clearTimeout(lire.t);
+  if (codeEcran && !jetonEcran) { const c = await rpc('ecran', { p_code: codeEcran }); if (c.jeton) jetonEcran = c.jeton; else if (c.erreur === 'CODE') return eCode(DIT.CODE); else { $('#app').innerHTML = `<div class="entree"><h1>${DIT[c.erreur] || 'Ça ne répond pas'}</h1><button class="btn plein" data-a="relire">Réessayer</button></div>`; lire.t = setTimeout(lire, 20000); return; } }
   const jeton = leJeton(); if (!jeton) return entree();
   const l = M.lundiDe(auj()), r = await rpc('lire', { p_jeton: jeton, p_du: M.plus(l, -28), p_au: M.plus(l, 41) });
   if (r.erreur === 'SESSION') return sortir();
-  if (r.erreur) { horsLigne = true; D = D || (codeEcran ? null : LS.get('copie')); if (!D) { $('#app').innerHTML = `<div class="entree"><h1>Pas de réseau</h1><p>Le planning s’affichera dès que la connexion revient.</p><button class="btn plein" data-a="relire">Réessayer</button></div>`; return; } }
+  if (r.erreur) { horsLigne = true; D = D || (codeEcran ? null : LS.get('copie')); if (!D) { $('#app').innerHTML = `<div class="entree"><h1>Pas de réseau</h1><p>Le planning s’affichera dès que la connexion revient.</p><button class="btn plein" data-a="relire">Réessayer</button></div>`; lire.t = setTimeout(lire, 20000); return; } }
   else { horsLigne = false; D = r; if (!codeEcran) LS.set('copie', r); if (!D.chef) B = null; }
   if (B && B.au < auj()) garderB(null);
   if (!horsLigne) entretenirRappel();
@@ -650,6 +651,7 @@ const trait = d => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}
 const ICO_TEL = trait('<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11.2l3 3 3-3"/>'), ICO_PART = trait('<path d="M8.5 9H6v12h12V9h-2.5M12 15V3M8.5 6.5 12 3l3.5 3.5"/>'), ICO_TRAITS = trait('<path d="M4 7h16M4 12h16M4 17h10"/>'), ICO_PLUS = trait('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>'), ICO_BAS = trait('<circle cx="12" cy="12" r="9"/><path d="m8.5 10.5 3.5 3.5 3.5-3.5"/>'), ICO_OK = trait('<path d="M5 13l5 5 9-11"/>');
 const points = v => trait([5, 12, 19].map(c => `<circle cx="${v ? 12 : c}" cy="${v ? c : 12}" r="1.6" fill="currentColor"/>`).join(''));
 const ANDROID = !IOS && /Android/i.test(navigator.userAgent), TEL = IOS || ANDROID, AILLEURS = ANDROID && !!NEUVE; // AILLEURS : l'icône se pose depuis l'adresse à part
+const GOOGLE = IOS && /GSA\//.test(navigator.userAgent); // appli Google sur iPhone : pas d'icône possible depuis là
 let invite = null; // fenêtre d'installation prêtée par le navigateur
 addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); invite = ev; });
 addEventListener('appinstalled', () => { invite = null; LS.set('pose', 1); if ($('#feuille').open && F && F.t === 'poser') fermer(); if (D) dessiner(); dire('C’est fait : l’icône « Ménage » est sur ton écran d’accueil'); });
@@ -659,6 +661,7 @@ function gestes() { // [image, texte] pour ce téléphone
   if (!IOS) return /SamsungBrowser/.test(ua) ? [[ICO_TRAITS, 'Touche les <b>trois traits</b>, en bas à droite.'], [ICO_PLUS, 'Touche <b>Ajouter la page à</b>, puis <b>Écran d’accueil</b>.'], [ICO_OK, 'Touche <b>Ajouter</b>.']]
     : [[points(1), 'Touche les <b>trois points</b>, en haut à droite.'], [ICO_PLUS, 'Touche <b>Ajouter à l’écran d’accueil</b> ou <b>Installer l’application</b>.'], [ICO_OK, 'Touche <b>Installer</b> ou <b>Ajouter</b>.']];
   const plus = [ICO_BAS, 'Touche la <b>flèche vers le bas</b> pour voir toute la liste.'], part = t => [ICO_PART, t];
+  if (GOOGLE) return [[ICO_PART, 'Tu es dans l’<b>appli Google</b>, qui ne sait pas poser l’icône. Touche <b>Copier l’adresse</b>, en bas.'], [ICO_TEL, 'Ouvre <b>Safari</b> et colle l’adresse, là où elle s’écrit.'], [ICO_OK, 'Touche à nouveau <b>Mettre l’appli sur mon écran d’accueil</b>, et suis les gestes.']];
   if (/CriOS/.test(ua)) return [part('Touche <b>Partager</b>, à droite de l’adresse.'), ...fin];
   if (!/iPhone|iPod/.test(ua)) return [part('Touche <b>Partager</b>, en haut à droite.'), ...fin];
   if (v >= 27) return [[ICO_TRAITS, 'Touche les <b>trois traits</b>, à gauche de l’adresse.'], part('Touche <b>Partager</b>.'), plus, ...fin];
@@ -667,7 +670,7 @@ function gestes() { // [image, texte] pour ce téléphone
 }
 function fPoser() {
   F = { t: 'poser' }; if (IOS && LS.get('code')) history.replaceState(null, '', '#maison=' + LS.get('code')); // l'icône garde l'adresse affichée
-  const L = gestes().concat([['<img src="icone-192.png" alt="">', `Ouvre l’appli avec sa nouvelle icône${IOS ? ' et touche <b>ton prénom</b>' : ''}.`]]);
+  const L = GOOGLE ? gestes() : gestes().concat([['<img src="icone-192.png" alt="">', `Ouvre l’appli avec sa nouvelle icône${IOS ? ' et touche <b>ton prénom</b>' : ''}.`]]);
   feuille('Mettre l’appli sur mon écran d’accueil', `${IOS && B ? '<p class="note">Ta proposition de planning n’est pas encore envoyée, et elle ne suivra pas dans la nouvelle icône. Envoie-la d’abord à la famille.</p>' : ''}<ol class="gestes">${L.map(([i, t]) => `<li><span class="im">${i}</span><span>${t}</span></li>`).join('')}</ol>
   <div class="champ"><b>Tu ne trouves pas ces boutons ?</b><p class="doux">La page s’est sans doute ouverte dans Gmail ou une autre appli. ${IOS ? 'Copie l’adresse, ouvre Safari, puis colle-la en haut ou en bas, là où s’écrit l’adresse.' : 'Touche les trois points, puis « Ouvrir dans Chrome ». Ou copie l’adresse et colle-la dans Chrome.'}</p><button class="btn large" data-a="copierLien">Copier l’adresse</button></div>`);
 }
@@ -682,7 +685,8 @@ async function quitterAncienne() { // rappels pris à l'ancienne adresse : on le
   await rpc('rappel', { p_jeton: leJeton(), p_endpoint: s.endpoint, p_p256dh: '', p_auth: '', p_matin: null, p_soir: null }); await s.unsubscribe();
 }
 async function abonner(r) { // abonne l'appareil et range ses heures dans la base ; renvoie l'adresse, ou null
-  const reg = await navigator.serviceWorker.ready; let s = await reg.pushManager.getSubscription();
+  // « ready » attend sans fin si l'installation technique a raté : au bout de 10 secondes, on rend la main
+  const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, non) => setTimeout(() => non(new Error('délai')), 10000))]); let s = await reg.pushManager.getSubscription();
   const cle = await rpc('cle_push', {}); if (!cle || cle.erreur) { rate(cle || { erreur: 'SERVEUR' }); return null; }
   if (s && s.options.applicationServerKey && String(new Uint8Array(s.options.applicationServerKey)) !== String(octets(cle))) { await s.unsubscribe(); s = null; }
   s = s || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: octets(cle) });
