@@ -1046,6 +1046,9 @@ body.ecran-away #ecBack{display:block}
 .mnc-q button,.mnc-b{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px 12px;font:600 15px 'Outfit',system-ui,sans-serif;cursor:pointer}.mnc-b{margin-top:10px;background:var(--card2)}
 .mnc-c.mnc-libre{grid-column:1 / -1}
 @media (max-width:900px){.mnc-g{grid-template-columns:1fr 1fr}.ec-top .ec-porte{padding:12px 11px;font-size:15.5px;margin-left:0}}
+.mnc-f{max-width:560px;margin:4vh auto 0;padding:0 20px;width:100%}.mnc-f h3{font:700 26px 'Outfit',system-ui,sans-serif;margin:0 0 8px}.mnc-f p{font-size:16px;color:var(--soft);margin:0 0 14px}
+.mnc-f input{width:100%;box-sizing:border-box;font:700 24px 'Outfit',system-ui,sans-serif;letter-spacing:.06em;padding:15px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--text)}.mnc-f .mnc-err{color:#fbbf24;font-weight:600;min-height:24px;margin:10px 0}
+.mnc-ok{width:100%;padding:16px;border:0;border-radius:14px;background:#22d3ee;color:#0b0f19;font:700 19px 'Outfit',system-ui,sans-serif;cursor:pointer}
 #ecMen{position:fixed;inset:0;z-index:70;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
 #ecMen iframe{flex:1;width:100%;border:0}.mnc-h{padding:8px 12px}.mnc-h button{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 18px;font:600 17px 'Outfit',system-ui,sans-serif;cursor:pointer}
 #ecTimers{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--safe-b));z-index:75;gap:10px;flex-wrap:wrap;justify-content:center;width:calc(100% - 24px);max-width:900px;pointer-events:none}
@@ -2391,6 +2394,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [200, [['🧹', 'Relier le ménage plus facilement', 'sur l’iPad, le code de la maison est accepté avec ou sans tirets, et tu peux aussi coller le lien reçu par mail']]],
   [199, [['🧹', 'Le ménage sur l’iPad', 'les tâches du jour de chacun s’affichent sur l’écran de l’iPad, avec vos séances et la cuisine : touche une tâche pour la cocher. Le nouveau bouton « 🧹 Ménage », à côté de « Home Assistant », ouvre le planning en grand']]],
   [198, [['🏠', 'Bouton « Home Assistant » sur l’iPad', 'le bouton « 🚪 Porte de garage » en haut de l’écran s’appelle maintenant « 🏠 Home Assistant », puisqu’il ouvre toute la page Maison et plus seulement le garage']]],
   [197, [['🏠', 'La page « Maison » sur l’iPad', 'le bouton « 🚪 Porte de garage » ouvre maintenant la nouvelle page Maison de Home Assistant : le garage et sa caméra, la météo et la liste de courses au même endroit']]],
@@ -9157,7 +9161,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 199;
+const APP_VERSION = 200;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
@@ -10217,11 +10221,19 @@ async function menTick(id, m){
   else { Object.assign(p, r); if (!ok) toast('🧹 C’est noté, merci !'); }
   ecRender();
 }
-async function menDemande(){
-  const c = (prompt('Code de la maison (celui de l’appli Ménage Maison) :') || '').trim(); if (!c) return;
-  const r = await menRpc('ecran', { p_code: c });
-  if (!r.jeton) return toast(r.erreur === 'CODE' ? '⚠️ Ce code de maison n’existe pas' : '⚠️ Le planning ne répond pas, réessaie');
-  await ecFoyerEdit(() => { foyer.menage = { c }; }); MEN.jeton = r.jeton; MEN.err = ''; toast('✅ Planning relié'); ecRender(); menSync();
+// accepte le code avec ou sans tirets, espaces ou minuscules, et même le lien entier reçu par mail
+const menPropre = v => { const t = String(v || ''), m = t.match(/(?:maison|ecran)=([^&\s]+)/i); return (m ? m[1] : t).toUpperCase().replace(/[^A-Z0-9]/g, ''); };
+function menDemande(err){
+  const v = $('#menCode') ? $('#menCode').value : ''; menFermer(); const el = document.createElement('div'); el.id = 'ecMen';
+  el.innerHTML = `<div class="mnc-h"><button data-ec="menx">← Retour à l’écran</button></div><form class="mnc-f"><h3>🧹 Relier le planning du ménage</h3><p>Tape le code de la maison, ou colle le lien reçu par mail. Les tirets et les majuscules ne comptent pas.</p><input id="menCode" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Code de la maison"><p class="mnc-err" role="alert">${esc(err || '')}</p><button class="mnc-ok" type="submit">Relier</button></form>`;
+  document.body.appendChild(el); const i = $('#menCode'); i.value = v; i.focus();
+  el.querySelector('form').onsubmit = ev => { ev.preventDefault(); menRelier(); };
+}
+async function menRelier(){
+  const c = menPropre($('#menCode').value), dire = t => { const o = $('#ecMen .mnc-err'); if (o) o.textContent = t; }, b = $('#ecMen .mnc-ok'); if (!c) return dire('Tape le code de la maison.');
+  b.disabled = true; dire('Vérification…'); const r = await menRpc('ecran', { p_code: c }); b.disabled = false;
+  if (!r.jeton) return dire(r.erreur === 'CODE' ? `Ce code n’est pas reconnu (${c.length} caractères lus). Vérifie-le sur le mail : attention au 0 et au O, au 1 et au I.` : 'Le planning ne répond pas. Vérifie le Wi-Fi et réessaie.');
+  await ecFoyerEdit(() => { foyer.menage = { c }; }); MEN.jeton = r.jeton; MEN.err = ''; menFermer(); toast('✅ Planning relié'); ecRender(); menSync();
 }
 // l'appli Ménage en grand par-dessus l'écran, sans le quitter ; elle se referme seule après 10 minutes
 function menOuvrir(){
