@@ -287,10 +287,18 @@ const L = '2026-11-02', avant = '2026-11-01';
 
   // rappels, avec un navigateur simulé (les vraies notifications passent par la fonction « rappels »)
   const tom = await ouvrir('#maison=MAISON', () => { const abo = { options: {}, endpoint: 'https://fcm.googleapis.com/x', toJSON: () => ({ endpoint: 'https://fcm.googleapis.com/x', keys: { p256dh: 'a', auth: 'b' } }), unsubscribe: async () => { cour = null; } }; let cour = null;
-    const reg = { pushManager: { getSubscription: async () => cour, subscribe: async () => cour = abo } }; Object.defineProperty(navigator, 'serviceWorker', { value: { ready: Promise.resolve(reg), getRegistration: async () => reg, register: async () => reg } }); window.PushManager = window.PushManager || function () {}; window.Notification = { permission: 'granted', requestPermission: async () => 'granted' }; });
+    const reg = { pushManager: { getSubscription: async () => cour, subscribe: async () => cour = abo } }; Object.defineProperty(navigator, 'serviceWorker', { value: { ready: Promise.resolve(reg), getRegistration: async () => reg, register: async () => reg } }); window.PushManager = window.PushManager || function () {}; window.Notification = { permission: 'granted', requestPermission: async () => 'granted' }; Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (Linux; Android 14) Chrome/130 Mobile' }); localStorage.setItem('menage_pose', '1'); });
   await tom.waitForSelector('.qui'); await clic(tom, '[data-a=jesuis][data-id=m3]'); await tom.waitForSelector('nav button'); await tom.route(/functions\/v1/, r => { base.essai = r.request().postDataJSON(); r.fulfill({ json: { ok: 1 } }); });
-  await clic(tom, '[data-a=profil]'); await clic(tom, '[data-n=matin][data-v="480"]'); for (let i = 0; i < 40 && !base.essai; i++) await tom.waitForTimeout(100); check('rappel du matin à 8 h enregistré, avec un essai', base.abo.p_matin === 480 && base.abo.membre === 'm3' && !!base.essai);
-  await clic(tom, '[data-n=soir][data-v="1080"]'); for (let i = 0; i < 40 && base.abo.p_soir !== 1080; i++) await tom.waitForTimeout(100); check('rappel du soir ajouté', base.abo.p_matin === 480 && base.abo.p_soir === 1080);
+  const abo = async (m, s) => { for (let i = 0; i < 40 && !(base.abo && base.abo.p_matin === m && base.abo.p_soir === s); i++) await tom.waitForTimeout(100); return !!base.abo && base.abo.p_matin === m && base.abo.p_soir === s; };
+  if (process.env.ECRANS) await tom.screenshot({ path: process.env.ECRANS + '/rappelcarte.png' });
+  await clic(tom, '.poser [data-a=rappelOui]'); check('accueil : un geste active la relance de 16 h, avec un essai', await abo(null, 960) && base.abo.membre === 'm3' && !!base.essai);
+  await tom.waitForSelector('#feuille [data-n=soir][aria-pressed=true]'); check('la carte de l’accueil disparaît une fois les rappels activés', await tom.locator('.poser').count() === 0);
+  if (process.env.ECRANS) await tom.screenshot({ path: process.env.ECRANS + '/rappels.png' });
+  await clic(tom, '[data-n=matin][data-v="480"]'); check('rappel du matin en plus, la relance reste', await abo(480, 960));
+  await clic(tom, '[data-n=soir][data-v="1080"]'); check('heure de la relance changée', await abo(480, 1080));
+  await clic(tom, '[data-a=rappelStop]'); check('rappels coupés sur ce téléphone', await abo(null, null));
+  await tom.waitForSelector('#feuille [data-a=rappelOui]'); await clic(tom, '#feuille [data-a=rappelOui]'); check('rappels réactivés depuis le profil, à 16 h', await abo(null, 960));
+  await tom.waitForSelector('#feuille [data-n=soir]');
   await clic(tom, '[data-a=quitter]'); await tom.waitForSelector('.qui'); check('changer de personne coupe les rappels du téléphone', base.abo.p_matin === null && base.abo.p_soir === null);
   { // installation : le navigateur reconnaît une appli à son « id », calculé à partir du nom de domaine seul (pas du dossier)
     const id = (dossier, f) => { const m = JSON.parse(fs.readFileSync(path.join(ROOT, f))), o = 'https://exemple.test', d = new URL(m.start_url, o + dossier).href; return m.id ? new URL(m.id, o).href : d; };
@@ -300,7 +308,7 @@ const L = '2026-11-02', avant = '2026-11-01';
 
   // l'installation technique des rappels n'aboutit jamais : on le dit, et l'appli continue de répondre
   { const p = await ouvrir('#maison=MAISON', () => { const vrai = setTimeout; window.setTimeout = (f, t, ...a) => vrai(f, t === 10000 ? 300 : t, ...a); Object.defineProperty(navigator, 'serviceWorker', { value: { ready: new Promise(() => {}), getRegistration: async () => undefined, register: async () => { throw new Error('non'); } } }); window.PushManager = window.PushManager || function () {}; window.Notification = { permission: 'granted', requestPermission: async () => 'granted' }; });
-    await p.waitForSelector('.qui'); await clic(p, '[data-a=jesuis][data-id=m3]'); await p.waitForSelector('nav button'); await clic(p, '[data-a=profil]'); await clic(p, '[data-n=matin][data-v="480"]'); await p.waitForTimeout(700);
+    await p.waitForSelector('.qui'); await clic(p, '[data-a=jesuis][data-id=m3]'); await p.waitForSelector('nav button'); await clic(p, '[data-a=profil]'); await clic(p, '#feuille [data-a=rappelOui]'); await p.waitForTimeout(700);
     check('rappels impossibles : c’est dit, et les boutons répondent toujours', /pas accepté/.test(await p.innerText('#toast')) && await p.evaluate(() => !occupe && !LS.get('rappels'))); await p.context().close(); }
 
   base.jetons = {}; await lise.evaluate(() => lire()); await lise.waitForSelector('.qui'); check('accès retiré : retour à l’écran d’entrée', true);

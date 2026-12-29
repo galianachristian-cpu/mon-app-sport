@@ -179,7 +179,7 @@ dialog .haut{display:flex;gap:12px;align-items:flex-start}dialog .haut>div{flex:
 <script src="moteur.js"></script>
 <script>
 'use strict';
-const VERSION = 18;
+const VERSION = 19;
 // Clé publique (« publishable ») : elle ne donne accès qu'aux fonctions mm_*, qui vérifient toutes le code de la maison ou le jeton.
 const URL_BASE = 'https://kdeewhyjwprkfvfmiagn.supabase.co/rest/v1/rpc/', CLE_PUB = 'sb_publishable_p7ZVllrq3xlXQHkR6XHOSw_Z4_P_p9T';
 const M = Moteur, $ = s => document.querySelector(s);
@@ -377,7 +377,7 @@ function vJour() {
   const autres = l.filter(p => p.jour === a && p.membre && p.membre !== D.moi), suite = l.filter(p => p.membre === D.moi && p.jour > a && p.jour <= M.plus(a, 6)).sort((x, y) => x.jour < y.jour ? -1 : 1);
   const rien = !l.some(p => p.jour >= M.lundiDe(a)), regler = D.chef ? aRegler() : [], mot = D.config.mot;
   return tete('Bonjour ' + e(moi().prenom), dt(a, { weekday: 'long', day: 'numeric', month: 'long' }) + (D.chef ? ' · Version ' + VERSION : '')) + `<div class="pile deux"><div class="pile">
-  ${cartePoser()}
+  ${cartePoser() || carteRappel()}
   ${mot && mot.texte ? `<div class="mot"><b>Le mot de ${e(P(mot.de).prenom)}</b><p style="white-space:pre-line">${e(mot.texte)}</p></div>` : ''}
   ${regler.length ? `<section class="carte"><h2>À régler</h2><div class="liste">${regler.map(x => x.h).join('')}</div></section>` : ''}
   <section class="carte"><h2>${reste.length ? `${pl(reste.length, 'tâche')} pour toi, ${duree(reste.reduce((s, p) => s + T(p.tache).min, 0))}` : miens.length ? 'C’est fini pour aujourd’hui' : 'Rien pour toi aujourd’hui'}</h2>
@@ -677,6 +677,7 @@ function fPoser() {
 
 /* ===== Rappels sur ce téléphone ===== */
 const rappels = () => LS.get('rappels') || { matin: null, soir: null };
+const RELANCE = 960; // 16 h : ceux qui n'ont pas validé leurs tâches du jour sont relancés, sur tout téléphone où les rappels sont activés
 const PUSH = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const octets = c => Uint8Array.from(atob(c.replace(/-/g, '+').replace(/_/g, '/')), x => x.charCodeAt(0));
 async function quitterAncienne() { // rappels pris à l'ancienne adresse : on les enlève, sinon tout arriverait deux fois
@@ -699,7 +700,7 @@ async function reglerRappel(r) {
     if (stop) await oublierRappel();
     else { const adresse = await abonner(r); if (!adresse) return;
       if (neuf) { const x = await fetch(URL_BASE.replace('rest/v1/rpc/', 'functions/v1/rappels'), { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CLE_PUB }, body: JSON.stringify({ jeton: leJeton(), endpoint: adresse }) }).then(q => q.json()).catch(() => ({})); dire(x.ok ? 'Une notification d’essai arrive' : 'Rappel enregistré, mais l’essai n’est pas parti'); } else dire('Rappel enregistré'); }
-    LS.set('rappels', stop ? null : r); LS.set('rappels_le', auj()); fProfil();
+    LS.set('rappels', stop ? null : r); LS.set('rappels_le', auj()); dessiner(); fProfil();
   } catch (x) { dire('Ce téléphone n’a pas accepté les rappels.'); }
 }
 async function oublierRappel() { // aussi quand on change de personne
@@ -713,9 +714,12 @@ async function entretenirRappel() { const r = LS.get('rappels'); if (!r || codeE
 function rappelsHtml() {
   if (IOS && !POSE) return '<p class="doux">Sur iPhone, mets d’abord l’appli sur l’écran d’accueil (bouton juste au-dessus), ouvre-la depuis là, puis reviens ici.</p>';
   if (!PUSH()) return '<p class="doux">Ce navigateur ne sait pas envoyer de rappels.</p>';
-  const r = rappels(), h = (n, L) => `<div class="choix">${[[null, 'Non'], ...L.map(x => [x * 60, x + ' h'])].map(([v, l]) => `<button data-a="rappel" data-n="${n}" data-v="${v}" aria-pressed="${r[n] === v}">${l}</button>`).join('')}</div>`;
-  return `<p class="petit">Le matin : tes tâches du jour</p>${h('matin', [6, 7, 8, 9, 10, 12])}<p class="petit">Le soir : seulement s’il t’en reste</p>${h('soir', [16, 17, 18, 19, 20])}`;
+  const r = rappels(), h = (n, L) => `<div class="choix">${L.map(([v, l]) => `<button data-a="rappel" data-n="${n}" data-v="${v}" aria-pressed="${r[n] === v}">${l}</button>`).join('')}</div>`, H = L => L.map(x => [x * 60, x + ' h']);
+  if (r.matin == null && r.soir == null) return `<p class="doux">Une notification à ${RELANCE / 60} h, seulement si tu n’as pas validé toutes tes tâches.</p><button class="btn plein large" data-a="rappelOui">Activer les rappels</button>`;
+  return `<p class="petit">Relance, seulement s’il te reste des tâches à valider</p>${h('soir', H([16, 17, 18, 19, 20]))}<p class="petit">En plus, le matin : tes tâches du jour</p>${h('matin', [[null, 'Non'], ...H([6, 7, 8, 9, 10, 12])])}<button class="btn large" data-a="rappelStop">Couper les rappels sur ce téléphone</button>`;
 }
+// Sur l'accueil, tant que ce téléphone n'a pas les rappels : sans l'accord de la personne, aucune relance ne peut lui arriver.
+const carteRappel = () => !TEL || AILLEURS || (IOS && !POSE) || !PUSH() || LS.get('rappels') || LS.get('rappel_non') || Notification.permission === 'denied' ? '' : `<div class="poser"><button data-a="rappelOui"><span>Activer les rappels : une relance à ${RELANCE / 60} h s’il te reste des tâches</span></button><button class="fermer" data-a="rappelNon" aria-label="Ne plus proposer">✕</button></div>`;
 function fProfil() {
   const c = D.pins.includes(D.moi); F = { t: 'profil' };
   feuille(e(moi().prenom), `${!POSE || AILLEURS ? `<button class="btn plein large" data-a="installer">${ICO_TEL} Mettre l’appli sur mon écran d’accueil</button>` : ''}
@@ -766,7 +770,9 @@ const A = {
   evue: b => { eVue = b.v; dessiner(); },
   ecoche: async b => { const p = trouver(b.id), ok = p.statut === 'fait'; if (ok && photo('preuve', p.id)) return dire('Une photo est jointe : pour annuler, passe par ton téléphone.'); if (!ok && !p.membre) return eQui(p); if (await agir(p, ok ? 'a_faire' : 'fait')) dessiner(); },
   eparqui: async b => { if (await agir(trouver(F.id), 'fait', b.v)) { fermer(); dessiner(); } },
-  rappel: async b => { const v = JSON.parse(b.v); await reglerRappel({ ...rappels(), [b.n]: v }); },
+  rappel: async b => { const v = JSON.parse(b.v); const r = rappels(); await reglerRappel({ ...r, soir: r.soir ?? RELANCE, [b.n]: v }); },
+  rappelOui: () => reglerRappel({ matin: rappels().matin, soir: RELANCE }), rappelStop: () => reglerRappel({ matin: null, soir: null }),
+  rappelNon: () => { LS.set('rappel_non', 1); dessiner(); dire('Tu les retrouveras dans ton profil, en haut à droite'); },
   relire: () => { fermer(); lire(); }, vue: b => { vue = b.v; sous = null; dessiner(); scrollTo(0, 0); }, sous: b => { sous = b.s; dessiner(); scrollTo(0, 0); }, retour: () => { sous = null; dessiner(); scrollTo(0, 0); }, fermer,
   jesuis: b => jesuis(b.id), profil: fProfil, quitter: async () => { try { await oublierRappel(); } catch {} await rpc('sortie', { p_jeton: leJeton() }); sortir(); },
   sem: b => { lundi = M.plus(lundi, +b.n); dessiner(); }, jour: b => { choisi = b.j; dessiner(); }, imprimer,
