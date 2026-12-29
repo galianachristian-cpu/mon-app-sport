@@ -1,6 +1,6 @@
 /* Ménage Maison (dossier menage/) : installation et ouverture hors ligne. Ses copies sont à part de celles des autres applis du site. */
 // Publiée à deux adresses du même site (/mon-app-sport/menage/ et /menage-maison/) : chacune garde ses propres copies.
-const SUITE = self.registration.scope.includes('/menage-maison/') ? '-seule' : '', CACHE = 'menage-v17' + SUITE;
+const SUITE = self.registration.scope.includes('/menage-maison/') ? '-seule' : '', CACHE = 'menage-v19' + SUITE;
 const CORE = ['./', './index.html', './moteur.js', './police.woff2', './manifest.webmanifest', './manifest-ios.webmanifest', './icone-192.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
@@ -17,10 +17,10 @@ self.addEventListener('fetch', e => {
     .catch(() => caches.open(CACHE).then(c => c.match(cle))));
 });
 
-// rappel envoyé par la fonction « rappels »
+// rappel envoyé par la fonction « rappels » ; « renotify » : la relance sonne même si le rappel du matin est encore affiché
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data.json(); } catch (_) {}
-  e.waitUntil(self.registration.showNotification(d.titre || 'Ménage Maison', { body: d.corps || '', icon: 'icone-192.png', badge: 'icone-192.png', tag: 'menage', lang: 'fr' }));
+  e.waitUntil(self.registration.showNotification(d.titre || 'Ménage Maison', { body: d.corps || '', icon: 'icone-192.png', badge: 'icone-192.png', tag: 'menage', renotify: true, lang: 'fr' }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
