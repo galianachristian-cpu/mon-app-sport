@@ -467,6 +467,25 @@ const check = (name, ok, detail) => { n++; if (ok) console.log('  ok  ' + name);
       D.r = { de: otherProfile().id, a: profile.id, t: 'Coucou', at: Date.now(), vu: 0, c: 0 }; D.vieux = { de: 'bea', a: 'user1', t: 'Vieux', at: Date.now() - 9 * 864e5, vu: 0, c: 0 }; await motsLoad(); await w();
       const ok4 = /Coucou/.test($('#ecran .mot-ec').textContent) && /Coucou/.test(motCard()) && !D.vieux && !mots.some(m => m.t === 'Vieux'); await motDel('r'); return ok1 && ok2 && ok3 && ok4 && !D.r && !$('#ecran .mot-ec'); }
     finally { db = db0; auth = au0; mots = []; motsPaint(); } }));
+  check('ménage : tâches du jour par personne, coche, refus de la base, tâche à prendre', await e3.p.evaluate(async () => {
+    const f0 = window.fetch, a = menJour(), base = { config: { membres: [{ id: 'x1', prenom: 'Un', emoji: '🦊', couleur: 0 }, { id: 'x2', prenom: 'Deux <b>', emoji: '🐻', couleur: 1 }], pieces: [{ id: 'p', nom: 'Cuisine', etage: 0 }], taches: [{ id: 't1', nom: 'Aspirateur', min: 10, piece: 'p', freq: { t: 'sem', n: 1 } }, { id: 't2', nom: 'Vaisselle', min: 5, piece: 'p', freq: { t: 'hebdo' } }] },
+      passages: [{ id: 'a', tache: 't1', jour: a, membre: 'x1', statut: 'a_faire' }, { id: 'b', tache: 't1', jour: menJour(-1), membre: 'x2', statut: 'a_faire' }, { id: 'c', tache: 't1', jour: a, membre: null, statut: 'a_faire' }, { id: 'd', tache: 't2', jour: menJour(6 - todayIdx()), membre: 'x2', statut: 'a_faire' }], photos: { preuve: {} } };
+    const vus = []; let refus = false, perime = true;
+    window.fetch = async (u, o) => { if (!/\/mm_/.test(u)) return f0(u, o); const nom = u.split('/mm_')[1], q = JSON.parse(o.body); vus.push(nom); const J = x => ({ ok: true, json: async () => clone(x) });
+      if (nom === 'ecran') return J(q.p_code === 'ESSAI' ? { jeton: 'j' + vus.length } : { erreur: 'CODE' });
+      if (nom === 'lire'){ if (perime){ perime = false; return J({ erreur: 'SESSION' }); } return J(base); }
+      if (refus) throw new Error('réseau'); const p = base.passages.find(x => x.id === q.p_id); Object.assign(p, q.p_action === 'fait' ? { statut: 'fait', fait_par: q.p_texte || p.membre } : { statut: 'a_faire', fait_par: null }); return J(p); };
+    const F = foyer.menage, w = () => new Promise(r => setTimeout(r, 60)), txt = () => $('#ecran .mnc').textContent, clic = q => $('#ecran .mnc ' + q).click();
+    try{
+      foyer.menage = { c: 'ESSAI' }; await menSync();
+      const ok1 = vus.join() === 'ecran,lire,ecran,lire' && /0 sur 3/.test(txt()) && /en retard/.test(txt()) && /toute la semaine/.test(txt()) && /À prendre/.test(txt()) && /Deux <b>/.test(txt()) && !!$('#ecran .ec-top [data-ec="menage"]');
+      clic('[data-id="a"]'); await w(); const ok2 = base.passages[0].statut === 'fait' && /1 sur 3/.test(txt());
+      clic('[data-id="c"]'); await w(); const ok3 = base.passages[2].statut === 'a_faire' && /Qui l’a faite/.test(txt()); clic('[data-ec="menqui"][data-m="x2"]'); await w(); const ok4 = base.passages[2].fait_par === 'x2' && /2 sur 3/.test(txt());
+      refus = true; clic('[data-id="b"]'); await w(); const ok5 = /2 sur 3/.test(txt()) && $('#ecran .mnc [data-id="b"]').getAttribute('aria-pressed') === 'false';
+      return [ok1, ok2, ok3, ok4, ok5].every(Boolean) || JSON.stringify([ok1, ok2, ok3, ok4, ok5, vus, txt()]);
+    } finally { window.fetch = f0; foyer.menage = F; MEN.d = null; MEN.jeton = null; MEN.err = ''; ecRender(); } }) === true);
+  check('ménage : le planning s’ouvre en grand puis se referme', await e3.p.evaluate(() => { const F = foyer.menage; foyer.menage = { c: 'ESSAI' }; ecRender(); $('#ecran .ec-top [data-ec="menage"]').click(); const f = $('#ecMen iframe'), ok = !!f && /menage\/#ecran=ESSAI$/.test(f.src); $('#ecMen [data-ec="menx"]').click(); foyer.menage = F; return ok && !$('#ecMen'); }));
+  check('ménage : le code vient de l’appareil, jamais du code source', await e3.p.evaluate(() => { const F = foyer.menage, s0 = saveFoyer, r0 = foyerReady, d0 = db; let n = 0; try{ saveFoyer = () => { n++; }; db = {}; foyerReady = true; delete foyer.menage; localStorage.setItem('menage_code', '"ESSAI"'); menLier(); menLier(); return n === 1 && foyer.menage.c === 'ESSAI'; } finally { saveFoyer = s0; db = d0; foyerReady = r0; localStorage.removeItem('menage_code'); if (F) foyer.menage = F; else delete foyer.menage; } }));
   check('bibliothèque : grand bouton visible dans la colonne « En cuisine »', await e3.p.evaluate(() => { ecRender(); return !!$('#ecran .ec-cook [data-ec="livre"].lv-ecbtn'); }));
   check('iPad : effet loupe sur le menu du jour', await e3.p.evaluate(() => { ecRender(); const L = document.querySelectorAll('#ecran .ec-day li'); if (L.length < 3) return false; const li = L[1], R = li.getBoundingClientRect();
     li.scrollIntoView({ block: 'center' }); const R2 = li.getBoundingClientRect(); const T = new Touch({ identifier: 2, target: li, clientX: R2.left + 30, clientY: R2.top + R2.height / 2 });
