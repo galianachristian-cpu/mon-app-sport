@@ -2394,6 +2394,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [202, [['📸', 'Premières photos de plats', 'poulet-riz-brocoli, bolognaise, chili, dahl et tortilla ont leur photo ; les autres suivront']]],
   [201, [['🦶', 'Mobilité cheville genou au mur : animation', 'l’exercice a maintenant son animation anatomique, comme les balancés de jambes']]],
   [200, [['🧹', 'Relier le ménage plus facilement', 'sur l’iPad, le code de la maison est accepté avec ou sans tirets, et tu peux aussi coller le lien reçu par mail']]],
   [199, [['🧹', 'Le ménage sur l’iPad', 'les tâches du jour de chacun s’affichent sur l’écran de l’iPad, avec vos séances et la cuisine : touche une tâche pour la cocher. Le nouveau bouton « 🧹 Ménage », à côté de « Home Assistant », ouvre le planning en grand']]],
@@ -9162,7 +9163,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 201;
+const APP_VERSION = 202;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
