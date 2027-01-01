@@ -1567,7 +1567,7 @@ const LIB = [
   // Mobilité
   ['World’s greatest stretch','Mobilité','p','🧘',2,'5 chaque','Grande fente avant, main au sol à l’intérieur du pied, rotation du buste bras vers le ciel.','Mouvement lent, souffle long.'],
   ['Mobilité de hanches 90/90','Mobilité','p','🧘',2,'8','Assis, jambes pliées à 90°, basculer les genoux d’un côté à l’autre en gardant le buste droit.','Sans les mains quand tu peux.'],
-  ['Mobilité cheville genou au mur','Mobilité','p','🦶',2,'10 chaque','Pied à 10 cm du mur, amener le genou au mur sans décoller le talon.','Recule le pied quand ça devient facile.'],
+  ['Mobilité cheville genou au mur','Mobilité','p','🦶',2,'10 chaque','Pied à 10 cm du mur, amener le genou au mur sans décoller le talon.','Recule le pied quand ça devient facile.','https://galianachristian-cpu.github.io/mon-app-sport/img/mobilite-cheville-genou-mur.gif'],
   ['Rotation thoracique (open book)','Mobilité','p','📖',2,'8 chaque','Allongé sur le côté genoux pliés, ouvrir le bras du dessus vers l’arrière en suivant la main du regard.','Genoux collés au sol.'],
   ['Dislocations d’épaules (bâton)','Mobilité','p','🦯',2,'10','Bâton ou élastique en prise large, passer bras tendus de devant à derrière la tête.','Prise large au début, sans forcer.'],
   ['Chat-vache','Mobilité','p','🐈',2,'10','À quatre pattes, alterner dos rond et dos creux en suivant la respiration.','Lent et contrôlé.'],
@@ -2394,6 +2394,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [201, [['🦶', 'Mobilité cheville genou au mur : animation', 'l’exercice a maintenant son animation anatomique, comme les balancés de jambes']]],
   [200, [['🧹', 'Relier le ménage plus facilement', 'sur l’iPad, le code de la maison est accepté avec ou sans tirets, et tu peux aussi coller le lien reçu par mail']]],
   [199, [['🧹', 'Le ménage sur l’iPad', 'les tâches du jour de chacun s’affichent sur l’écran de l’iPad, avec vos séances et la cuisine : touche une tâche pour la cocher. Le nouveau bouton « 🧹 Ménage », à côté de « Home Assistant », ouvre le planning en grand']]],
   [198, [['🏠', 'Bouton « Home Assistant » sur l’iPad', 'le bouton « 🚪 Porte de garage » en haut de l’écran s’appelle maintenant « 🏠 Home Assistant », puisqu’il ouvre toute la page Maison et plus seulement le garage']]],
@@ -9161,7 +9162,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 200;
+const APP_VERSION = 201;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
