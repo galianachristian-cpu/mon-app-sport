@@ -1769,7 +1769,7 @@ const DF_GIF = {
   "Course à pied": '2022/08/tapis-de-course.gif',
   "Rameur": '2022/07/rameur.gif',
   "Elliptique": '2022/08/velo-elliptique.gif',
-  "Marche rapide": '2025/11/marche-lestee-rucking.gif',
+  "Marche rapide": '2026/12/marche-rapide.gif',
   "Natation": '2026/02/natation-muscle-travaille-cardio.gif',
   "Corde à sauter": '2022/07/corde-a-sauter.gif',
   "Burpees": '2019/08/burpee-muscle-sollicites.gif',
@@ -1911,10 +1911,12 @@ const DF_GIF = {
   "Relevé de jambes à la chaise romaine": '2022/04/releve-jambes-chaise-romaine-abdominaux.gif',
   "Relevé de genoux à la chaise romaine": '2022/04/releve-jambes-flechies-musculation-abdos.gif'
 };
-LIB.forEach(x => { x.gif = DF_GIF[x.n] ? DF_GIF_BASE + DF_GIF[x.n] : ''; });
+/* nos propres animations (dossier img/, même style) sont gardées : avant la v204 cette ligne les effaçait et un dessin sans rapport s'affichait à la place */
+const GIF_MAISON = 'https://galianachristian-cpu.github.io/mon-app-sport/img/';
+LIB.forEach(x => { x.gif = DF_GIF[x.n] ? DF_GIF_BASE + DF_GIF[x.n] : String(x.gif || '').startsWith(GIF_MAISON) ? x.gif : ''; });
 // exercices sans animation sur docteur-fitness : jamais proposés, remplacés par un exercice proche qui en a une
 const ANIM_SWAP = { 'Relevé de jambes au sol':['Ciseaux'], 'Fentes sautées':['Squat sauté','Sauts latéraux (skater)'], 'Sauts groupés':['Box jump','Squat sauté'], 'Saut en longueur sans élan':['Box jump','Sauts latéraux (skater)'],
-  'Slam médecine-ball':['Wall ball','Thruster','Kettlebell swing'], 'Pigeon (fessiers)':['Rotation assise genou relevé'], 'Mobilité cheville genou au mur':['Étirement des chevilles assis'] };
+  'Slam médecine-ball':['Wall ball','Thruster','Kettlebell swing'], 'Pigeon (fessiers)':['Rotation assise genou relevé'] };
 const gifOf = e => !e ? '' : LIB_BY[e.n] ? LIB_BY[e.n].gif : (e.gif || '');
 function exVis(e, still){
   const g = gifOf(e);
@@ -2404,6 +2406,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
+  [204, [['🦵', 'Balancés de jambes : la bonne animation', 'l’échauffement montre enfin le vrai mouvement au lieu d’un dessin replié au sol ; la marche du retour au calme et la mobilité de cheville ont aussi leur animation']]],
   [203, [['🚒', 'Les défis de la caserne dans ta séance', 'sur l’accueil de ton profil, touche « Relier » une fois avec ton compte ICP : le défi en cours s’ajoute à l’échauffement ou à la séance, et ce que tu coches compte tout seul dans l’appli ICP']]],
   [202, [['📸', 'Premières photos de plats', 'poulet-riz-brocoli, bolognaise, chili, dahl et tortilla ont leur photo ; les autres suivront']]],
   [201, [['🦶', 'Mobilité cheville genou au mur : animation', 'l’exercice a maintenant son animation anatomique, comme les balancés de jambes']]],
@@ -2912,7 +2915,7 @@ function fplList(di, P){
   const calm = P.S.find(x => /^Retour au calme · marche/.test(x.l));
   const dur = x => x >= 60 ? Math.round(x / 60) + ' min' : x + ' s';
   const info = it => { const u = [...new Set(it.s)]; return it.c === 1 ? dur(it.s[0]) : u.length === 1 ? `${it.c} × ${u[0]} s` : `${it.c} efforts de ${Math.min(...u)} à ${Math.max(...u)} s`; };
-  return `<h3 class="sec">${all ? '✅ Ce que tu as fait' : '📋 Au programme de la séance guidée'}</h3><div class="fpl-l">${G.map(g => `<p class="fpl-g">${g.g}</p>${g.L.map(it => `<div class="fpl-i${all ? ' dn' : ''}"><span class="v">${LIB_BY[it.n] ? exVis(LIB_BY[it.n], true) : '⚡'}</span><span class="t"><b>${esc(it.n)}</b><small>${info(it)}</small></span>${all ? '<span class="ok">✓</span>' : ''}</div>`).join('')}`).join('')}${calm ? `<p class="fpl-g">🚶 Retour au calme</p><div class="fpl-i${all ? ' dn' : ''}"><span class="v">🚶</span><span class="t"><b>Marche et respiration</b><small>${dur(calm.s)}</small></span>${all ? '<span class="ok">✓</span>' : ''}</div>` : ''}</div>`;
+  return `<h3 class="sec">${all ? '✅ Ce que tu as fait' : '📋 Au programme de la séance guidée'}</h3><div class="fpl-l">${G.map(g => `<p class="fpl-g">${g.g}</p>${g.L.map(it => `<div class="fpl-i${all ? ' dn' : ''}"><span class="v">${LIB_BY[it.n] ? exVis(LIB_BY[it.n], true) : '⚡'}</span><span class="t"><b>${esc(it.n)}</b><small>${info(it)}</small></span>${all ? '<span class="ok">✓</span>' : ''}</div>`).join('')}`).join('')}${calm ? `<p class="fpl-g">🚶 Retour au calme</p><div class="fpl-i${all ? ' dn' : ''}"><span class="v">${exVis(LIB_BY['Marche rapide'], true)}</span><span class="t"><b>Marche et respiration</b><small>${dur(calm.s)}</small></span>${all ? '<span class="ok">✓</span>' : ''}</div>` : ''}</div>`;
 }
 // ③ aperçu de la séance du jour : grandes cartes animées
 function storyRow(k, L){
@@ -8113,7 +8116,7 @@ function itRender(){
   const s = IT.S[IT.i], nx = IT.S[IT.i + 1];
   openFull(`<div class="itv ${s.k}"><div class="g-top"><div><b>${IT.c.title ? esc(IT.c.title) : ITM[IT.c.mode][1] + ' ' + ITM[IT.c.mode][0]}</b><small>reste <span id="itRem">${fmtDur(IT.S.slice(IT.i).reduce((a, x) => a + x.s, 0))}</span></small></div><span class="spacer"></span><button data-x="itvoice" aria-label="Voix">${settings.voice ? '🔊' : '🔇'}</button><button data-x="itstop" aria-label="Arrêter">✕</button></div>
     <div class="itmain"><small>${s.k === 'work' ? (s.tour ? (IT.c.mode === 'circuit' ? `Tour ${s.tour}/${s.n} · exercice ${s.ex}/${s.ne}` : `${IT.c.mode === 'emom' ? 'Minute' : 'Tour'} ${s.tour}/${s.n}`) : '') : s.k === 'rest' ? 'Récupère' : 'Ça commence'}</small>${itCount(s)}
-      ${s.nm && LIB_BY[s.nm] && s.k === 'work' ? `<div class="itvis">${exVis(LIB_BY[s.nm])}</div>` : s.k === 'rest' && s.next && LIB_BY[String(s.next).split(' · ')[0]] ? `<div class="itvis sm">${exVis(LIB_BY[String(s.next).split(' · ')[0]], true)}</div>` : ''}
+      ${s.nm && LIB_BY[s.nm] && s.k === 'work' ? `<div class="itvis">${exVis(LIB_BY[s.nm])}</div>` : s.k === 'rest' && s.next && LIB_BY[String(s.next).split(' · ')[0]] ? `<div class="itvis sm">${exVis(LIB_BY[String(s.next).split(' · ')[0]], true)}</div>` : /^Retour au calme · marche/.test(s.l) ? `<div class="itvis">${exVis(LIB_BY['Marche rapide'])}</div>` : ''}
       ${s.amrap || s.ft ? `<ul class="wodl">${s.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul><b id="itT">${fmtT(s.ft ? s.s - IT.left : IT.left)}</b><div class="bar"><i id="itB" style="width:0%"></i></div>
       <div class="itrounds"><span><b>${IT.rounds}</b>${s.ft ? ' / ' + s.n : ''} tour${IT.rounds > 1 ? 's' : ''}</span><button class="btn pri" data-x="itround">+1 tour</button>${IT.rounds ? '<button class="btn sm" data-x="itround" data-d="-1">−1</button>' : ''}</div>
       ${s.ft ? '<button class="btn" data-x="itdone" style="margin-top:6px">🏁 Terminé</button>' : ''}<p style="display:none">` : `<h2>${esc(s.l)}</h2><b id="itT">${fmtT(IT.left)}</b><div class="bar"><i id="itB" style="width:0%"></i></div>
@@ -8791,6 +8794,7 @@ const PK = {
   // ---- Mobilité / étirements
   wgs:{ a:{ t:60, L:[[-40, -90], [85, -15]], A:[[0, 0], [10, 10]] }, b:{ t:60, L:[[-40, -90], [85, -15]], A:[[0, 0], [150, 160]] }, dur:2.6 },
   hanches9090:{ a:{ r:'hip', x:50, y:86, t:0, L:[[90, 10], [-90, -170]], A:[[20, 60], [20, 60]] }, b:{ r:'hip', x:50, y:86, t:40, L:[[90, 10], [-90, -170]], A:[[60, 90], [60, 90]] }, dur:2.6 },
+  balance:{ a:{ r:'sh', x:50, y:28, t:0, L:[[0, 0], [-35, -40]], A:[[55, 75], [-10, 0]] }, b:{ r:'sh', x:50, y:28, t:0, L:[[0, 0], [60, 55]], A:[[55, 75], [-10, 0]] }, p:[{ k:'line', p:[72, 20, 72, 94] }], dur:1.6 },
   cheville:{ a:{ x:44, t:5, L:[[0, -90], [80, 0]], A:[[60, 100], [60, 100]] }, b:{ x:47, t:5, L:[[10, -90], [95, -25]], A:[[60, 100], [60, 100]] }, p:[{ k:'line', p:[84, 40, 84, 94] }], dur:2 },
   openbook:{ a:{ r:'hip', x:56, y:86, t:-90, L:[[70, -20], [70, -20]], A:[[5, 5], [5, 5]] }, b:{ r:'hip', x:56, y:86, t:-90, L:[[70, -20], [70, -20]], A:[[5, 5], [175, 175]] }, dur:2.6 },
   dislo:{ a:{ A:[[25, 25], [25, 25]] }, b:{ A:[[205, 205], [205, 205]] }, p:[{ k:'pad' }], dur:2.4 },
@@ -8815,7 +8819,7 @@ const PK_MAP = {
   'Relevé de jambes suspendu':'hangraise', 'Crunch aux câbles':'cablecrunch', 'Crunch':'crunch', 'Gainage':'plank', 'Gainage latéral':'sideplank', 'Russian twist':'twist', 'Roue abdominale':'wheel', 'Relevé de jambes au sol':'legraise', 'Mountain climbers':'climbers',
   'Course à pied':'run', 'Vélo':'bike', 'Rameur':'rameur', 'Elliptique':'elliptique', 'Marche rapide':'walk', 'Natation':'nage', 'Corde à sauter':'corde', 'Burpees':'burpee', 'HIIT 30/30':'sautsquat',
   'Box jump':'boxjump', 'Squat sauté':'sautsquat', 'Fentes sautées':'fentesaut', 'Sauts latéraux (skater)':'skater', 'Saut en longueur sans élan':'longueur', 'Sauts groupés':'tuck', 'Pompes explosives':'pompesexp', 'Slam médecine-ball':'slam',
-  'World’s greatest stretch':'wgs', 'Mobilité de hanches 90/90':'hanches9090', 'Mobilité cheville genou au mur':'cheville', 'Rotation thoracique (open book)':'openbook', 'Dislocations d’épaules (bâton)':'dislo', 'Chat-vache':'chatvache', 'Squat profond tenu':'deepsquat', 'Étirement du psoas':'psoas', 'Pigeon (fessiers)':'pigeon', 'Étirement des ischios':'ischios', 'Étirement des pectoraux au mur':'pecmur', 'Posture de l’enfant':'enfant',
+  'World’s greatest stretch':'wgs', 'Mobilité de hanches 90/90':'hanches9090', 'Mobilité cheville genou au mur':'cheville', 'Balancés de jambes':'balance', 'Cercles de hanches':'stand', 'Rotation thoracique (open book)':'openbook', 'Dislocations d’épaules (bâton)':'dislo', 'Chat-vache':'chatvache', 'Squat profond tenu':'deepsquat', 'Étirement du psoas':'psoas', 'Pigeon (fessiers)':'pigeon', 'Étirement des ischios':'ischios', 'Étirement des pectoraux au mur':'pecmur', 'Posture de l’enfant':'enfant',
   'Course (minuteur)':'run', 'Tabata (minuteur)':'sautsquat', 'HIIT (minuteur)':'sautsquat', 'EMOM (minuteur)':'burpee', 'Circuit (minuteur)':'burpee', 'Marche':'walk'
 };
 // exercices perso : mots-clés, puis groupe musculaire
@@ -9375,7 +9379,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 203;
+const APP_VERSION = 204;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
