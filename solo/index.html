@@ -287,6 +287,15 @@ h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--m
 .wd.goal{background:color-mix(in srgb,#34d399 12%,transparent);color:#34d399}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
 .heat{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;max-width:300px;margin:0 auto}
+/* défis de la caserne (appli ICP) */
+.icpd{--c:var(--a1);margin-top:12px;padding:13px 14px;border-color:color-mix(in srgb,var(--c) 45%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--c) 13%,transparent),transparent 65%),var(--card)}
+.icpd-h{display:flex;align-items:center;gap:11px}.icpd-h>div{flex:1;min-width:0}.icpd-h b{display:block;font-size:15.5px}.icpd-h small{display:block;font-size:12.5px;color:var(--muted);line-height:1.35}.icpd-i{font-size:28px;line-height:1}
+.icpd-j{font-size:12.5px;font-weight:800;white-space:nowrap;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--c) 24%,transparent)}
+.icpd-b{height:9px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:11px}.icpd-b i{display:block;height:100%;border-radius:9px;background:var(--c)}
+.icpd-t{font-size:13px;color:var(--soft);margin:8px 0 0}.icpd-a{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}.icpd-a .btn{flex:1 1 auto;white-space:nowrap}
+.icpd-l{display:flex;align-items:center;gap:10px;font-size:13.5px;padding:7px 0}.icpd-l>:first-child{flex:none}.icpd-l b{margin-left:auto;white-space:nowrap}.icpd-l small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icpd-err{font-size:12.5px;color:var(--warn);margin:8px 0 0;min-height:1em}
+.icpd-pm{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:13px;background:var(--bg2)}.icpd-pm button{width:56px;height:50px;font-size:24px;font-weight:800}.icpd-pm b{font-size:22px}
 /* Avent, frigo, objectif commun */
 .ec-swap{border:1px solid var(--line);background:var(--card2);color:inherit;border-radius:10px;padding:6px 12px;font:inherit;font-size:18px;cursor:pointer}.ec-swap.wide{width:100%;margin-top:10px;font-size:15px}
 .ec-swaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:14px}.ec-swaps button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:16px;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:var(--r);font:inherit;text-align:left;cursor:pointer}
@@ -1566,7 +1575,7 @@ const LIB = [
   // Mobilité
   ['World’s greatest stretch','Mobilité','p','🧘',2,'5 chaque','Grande fente avant, main au sol à l’intérieur du pied, rotation du buste bras vers le ciel.','Mouvement lent, souffle long.'],
   ['Mobilité de hanches 90/90','Mobilité','p','🧘',2,'8','Assis, jambes pliées à 90°, basculer les genoux d’un côté à l’autre en gardant le buste droit.','Sans les mains quand tu peux.'],
-  ['Mobilité cheville genou au mur','Mobilité','p','🦶',2,'10 chaque','Pied à 10 cm du mur, amener le genou au mur sans décoller le talon.','Recule le pied quand ça devient facile.'],
+  ['Mobilité cheville genou au mur','Mobilité','p','🦶',2,'10 chaque','Pied à 10 cm du mur, amener le genou au mur sans décoller le talon.','Recule le pied quand ça devient facile.','https://galianachristian-cpu.github.io/mon-app-sport/img/mobilite-cheville-genou-mur.gif'],
   ['Rotation thoracique (open book)','Mobilité','p','📖',2,'8 chaque','Allongé sur le côté genoux pliés, ouvrir le bras du dessus vers l’arrière en suivant la main du regard.','Genoux collés au sol.'],
   ['Dislocations d’épaules (bâton)','Mobilité','p','🦯',2,'10','Bâton ou élastique en prise large, passer bras tendus de devant à derrière la tête.','Prise large au début, sans forcer.'],
   ['Chat-vache','Mobilité','p','🐈',2,'10','À quatre pattes, alterner dos rond et dos creux en suivant la respiration.','Lent et contrôlé.'],
@@ -2241,6 +2250,7 @@ async function load(){
   if (badges == null) checkBadges(true);
   motsLoad(); loadOther(); loadFoyer().then(() => { menLier();  /* téléphone aussi : les menus partent vers l'agenda « Menus » une fois par jour, même sans la tablette */ });
   arcLoaded = false; arcLoad(profile.id).then(() => arcRun());
+  setTimeout(() => icpSync(true), 1200);
   setTimeout(() => autoBackup(), 5000);
 }
 // la base n'a pas répondu au démarrage : on réessaie, et on garde la version la plus complète
@@ -2393,7 +2403,7 @@ async function switchProfile(id, unlocked){
 }
 /* ---------- quoi de neuf : affiché une fois après chaque mise à jour, et depuis la fenêtre des profils ---------- */
 const NEWS = [
-  [200, [['👋', 'Bienvenue', 'ton appli de sport : tes séances, tes charges et tes records']]]
+  [203, [['👋', 'Bienvenue', 'ton appli de sport : tes séances, tes charges et tes records']]]
 ];
 function sheetNews(since, all){
   const L = NEWS.filter(([v]) => all || v > (since || 0)), cut = all ? L : L.slice(0, 4), more = !all && NEWS.length > cut.length;
@@ -2664,11 +2674,12 @@ function weekHero(){
 const HOME_CARDS = [['week', '🔥 Ma semaine', 'Flammes des jours et compteurs'], ['mus', '💪 Muscles du jour', 'La silhouette des muscles travaillés'], ['actions', '🎯 Mes 3 actions', 'Les actions de la semaine'], ['bilan', '📊 Bilan de la semaine', 'Le bandeau vers le bilan']];
 const homeCfg = () => (settings.home = Object.assign({ hide: {}, open: false }, settings.home || {}));
 const hOn = id => HOME_CARDS.some(c => c[0] === id) && !homeCfg().hide[id];
+const homeCards = () => HOME_CARDS.filter(([id]) => id !== 'icp' || icpMoi());
 function sheetHome(){
-  const c = homeCfg(), n = HOME_CARDS.filter(([id]) => !c.hide[id]).length;
-  openSheet(`<h2>⚙️ Mon accueil</h2><p class="muted" style="font-size:13px;margin-bottom:6px">Choisis ce que tu veux voir sur l’écran Séance. ${n} carte${n > 1 ? 's' : ''} affichée${n > 1 ? 's' : ''} sur ${HOME_CARDS.length}. Réglage propre à ce téléphone.</p>
+  const c = homeCfg(), HC = homeCards(), n = HC.filter(([id]) => !c.hide[id]).length;
+  openSheet(`<h2>⚙️ Mon accueil</h2><p class="muted" style="font-size:13px;margin-bottom:6px">Choisis ce que tu veux voir sur l’écran Séance. ${n} carte${n > 1 ? 's' : ''} affichée${n > 1 ? 's' : ''} sur ${HC.length}. Réglage propre à ce téléphone.</p>
     <div class="toggle"><span><b>📊 Toujours déplié</b><small>Garde « Ma semaine en détail » ouvert sous la séance</small></span><button type="button" class="sw ${c.open ? 'on' : ''}" data-x="homelow" role="switch" aria-checked="${!!c.open}" aria-label="Toujours déplié"></button></div>
-    ${HOME_CARDS.map(([id, l, d]) => `<div class="toggle"><span><b>${l}</b><small>${d}</small></span><button type="button" class="sw ${c.hide[id] ? '' : 'on'}" data-x="hometog" data-id="${id}" role="switch" aria-checked="${!c.hide[id]}" aria-label="${l}"></button></div>`).join('')}
+    ${icpMoi() && icpSes() ? '<div class="toggle"><span><b>🚒 Appli ICP</b><small>Reliée ✓</small></span><button type="button" class="btn sm" data-x="icp">Gérer</button></div>' : ''}${HC.map(([id, l, d]) => `<div class="toggle"><span><b>${l}</b><small>${d}</small></span><button type="button" class="sw ${c.hide[id] ? '' : 'on'}" data-x="hometog" data-id="${id}" role="switch" aria-checked="${!c.hide[id]}" aria-label="${l}"></button></div>`).join('')}
     <div class="row" style="margin-top:14px"><button class="btn" data-x="homereset">↩️ Tout afficher</button><span class="spacer"></span><button class="btn pri" data-act="close">Terminé</button></div>`);
 }
 /* part = 'head' : seulement la date et le bonjour (tout en haut) ; sinon les chiffres du jour et de la semaine (sous la séance) */
@@ -2748,6 +2759,7 @@ function viewSeance(){
   ${adaptBanner(k)}
   ${currentDay === todayIdx() && venueCan(k) ? `<div class="seg small" style="margin-top:12px"><button class="${venueOn(k) ? '' : 'on'}" data-x="venue" data-v="0">🏠 Maison</button><button class="${venueOn(k) ? 'on' : ''}" data-x="venue" data-v="1">🚒 Caserne</button></div>` : ''}
   ${currentDay === todayIdx() && list.length ? `<div class="row" style="margin-top:12px">${fullPlan(currentDay) ? '' : `${isHiitDay(currentDay) ? '<button class="btn" data-act="guide" style="flex:1">📋 Version libre, à cocher</button>' : ''}${!sessStarted(k) ? '<button class="btn" data-x="warmnow">🔥 Échauffement</button>' : ''}`}<button class="btn" data-act="forme">${fm ? fm.ico + ' Forme' : '🩺 Ma forme'}</button>${other && other.p ? `<button class="btn" data-x="duo" aria-label="Séance en duo avec ${esc(other.p.nom)}">👫 Duo</button>` : ''}<button class="btn" data-x="short">⏱️ ${shortOn ? '~' + mins + ' min' : 'Peu de temps'}</button></div>` : ''}
+  ${now0 ? icpCard() : ''}
   ${currentDay === todayIdx() && shortOn ? `<div class="advice up" style="margin-top:10px"><span>⏱️ <b>Séance courte (~${mins} min)</b> · exercices principaux gardés, isolation en super-séries 🔗</span><button class="btn sm" data-x="shortoff">Annuler</button></div>` : ''}
   ${currentDay === todayIdx() && list.length ? fatigueCard() : ''}
   ${fm && fm.id !== 'ok' ? `<div class="advice ${fm.id === 'top' ? 'up' : ''}" style="margin-top:10px"><span>${fm.ico} <b>${fm.t}</b> · ${fm.d}</span>${fm.id === 'light' ? '<button class="btn sm" data-x="lightoff">Arrêter</button>' : ''}</div>` : ''}
@@ -3141,8 +3153,8 @@ const dayDate = k => isPastDay(k) ? weekDates(curWk())[+String(k).slice(3)] : to
 function startSession(k){ if (isPastDay(k)) return; const L = data[k] || []; if (L.length && L.every((x, j) => (done[k] || [])[j] || isSkip(x))) return; if (!sess[k] || sess[k].end || !sess[k].start || ymd(new Date(sess[k].start)) !== ymd(new Date())) sess[k] = { start: Date.now() }; }
 function record(k, i){
   const e = data[k][i], lg = logs[keyOf(k, i)] || {}, t = typ(e), S = setsOf(k, i), d = dayDate(k);
-  hist = hist.filter(h => !(h.d === d && h.n === e.n));
-  const h = { d, k, n: e.n, m: e.m, s: +e.s || 0 };
+  const old = hist.find(h => h.d === d && h.n === e.n); hist = hist.filter(h => !(h.d === d && h.n === e.n));
+  const h = icpTag({ d, k, n: e.n, m: e.m, s: +e.s || 0 }, e, old); if (h.icp) icpLater();
   if (t !== 'f') h.t = t;
   if (t === 'c'){ h.r = String(lg.r || topReps(e.r)); h.w = num(lg.w); h.s = 1; const kc2 = num(lg.k); if (kc2) h.kcal = kc2; }
   else if (S.length){ h.sl = clone(S); h.r = String(S[S.length - 1].r || ''); h.w = t === 'f' ? Math.max(...S.map(x => num(x.w) || 0)) : null; }
@@ -3160,7 +3172,7 @@ function setDone(k, i, val){
     if (all){ if (isPastDay(k)){ const t0 = new Date(dayDate(k) + 'T18:00').getTime(); sess[k] = { start: t0, end: t0 + estMin(list) * 60000, past: 1 }; } else { /* séance d'un seul exercice (ou dernier validé d'un coup) : pas encore ouverte, on la crée avec sa durée estimée */ if (!sess[k] || !sess[k].start) sess[k] = { start: Date.now() - estMin(list) * 60000, est: 1 }; sess[k].end = Date.now(); } pauseTimer(); const guided = !!G; setTimeout(() => { confetti(); if (guided && settings.cool !== false) sheetCool(k); else storyRecap(k); }, 300); }
     else toast('✅ ' + data[k][i].n + ' terminé');
   }
-  if (!val && was){ const d = dayDate(k); hist = hist.filter(h => !(h.d === d && h.n === data[k][i].n)); if (sess[k] && !sess[k].past) delete sess[k].end; else if (sess[k]) delete sess[k]; }
+  if (!val && was){ const d = dayDate(k); icpUndo(hist.find(h => h.d === d && h.n === data[k][i].n)); hist = hist.filter(h => !(h.d === d && h.n === data[k][i].n)); if (sess[k] && !sess[k].past) delete sess[k].end; else if (sess[k]) delete sess[k]; }
 }
 function logSet(k, i, j){
   const e = data[k][i], key = keyOf(k, i), lg = logs[key] || {}, t = typ(e), S = setsOf(k, i).slice();
@@ -6347,7 +6359,7 @@ function rotateWeek(force, wkT){
 // aperçu de la semaine prochaine : le programme tel qu'il sera lundi (changements temporaires et « pas aujourd'hui » retirés)
 function nextWeekPlan(){
   const wk = wkShift(curWk(), 1), D = {};
-  Object.keys(data).forEach(k => { D[k] = (data[k] || []).map(e => { const x = clone(e && e.orig ? e.orig : e); if (x){ delete x.skipD; delete x.cutD; delete x.tmpD; } return x; }); });
+  Object.keys(data).forEach(k => { D[k] = (data[k] || []).filter(e => !(e && e.icp)).map(e => { const x = clone(e && e.orig ? e.orig : e); if (x){ delete x.skipD; delete x.cutD; delete x.tmpD; } return x; }); });
   const ch = canRepair() ? [] : rotPlan(D, wk, true);
   return { wk, D, ch, isNew: new Set(ch.map(([, , d, i]) => d + '_' + i)) };
 }
@@ -6403,11 +6415,11 @@ function tabSessCard(di){
 const FULL_COOL = ['Étirement du psoas', 'Étirement des ischios', 'Étirement des pectoraux au mur', 'Posture de l’enfant'];
 const FULL_WARM = ['Jumping jacks', 'Cercles de hanches', 'Balancés de jambes']; /* mobilité debout, sans passer par le sol : l’échauffement ne se coupe pas */
 function fullPlan(di){
-  const hiit = isHiitDay(di), L = (data['day' + di] || []).filter(e => e && !isSkip(e) && !(hiit && e.x)), T = L.filter(e => e.tab); /* e.x : ajouté en plus, hors séance guidée */
+  const hiit = isHiitDay(di), L = (data['day' + di] || []).filter(e => e && !isSkip(e) && !e.icp && !(hiit && e.x)), T = L.filter(e => e.tab); /* e.x : ajouté en plus, hors séance guidée */
   if (!hiit && !T.length) return null;
   const l = settings.hiitLvl ?? 1;
   /* la séance guidée suit la liste du jour : machines prévues (non grisées) en priorité, exercices grisés évités */
-  const ALL = (data['day' + di] || []).filter(e => e && !(hiit && e.x)), SK = new Set(ALL.filter(isSkip).map(e => e.n)), MD = L.filter(e => HM.includes(e.n)).map(e => e.n);
+  const ALL = (data['day' + di] || []).filter(e => e && !e.icp && !(hiit && e.x)), SK = new Set(ALL.filter(isSkip).map(e => e.n)), MD = L.filter(e => HM.includes(e.n)).map(e => e.n);
   HPICK = { m: MD.length ? MD : HM.filter(n => !SK.has(n)), sk: SK };
   let H = null, hs = null;
   try { H = hiit ? hiitOfDay(di) : null; hs = hiit ? hiitSeq(H, l) : null; } finally { HPICK = null; }
@@ -6446,7 +6458,7 @@ function fullRun(){
   const di = todayIdx(), k = 'day' + di, P = fullPlan(di); if (!P) return;
   chronoTab = 'it'; go('chrono');
   itStart(Object.assign({}, itCfg(), { mode: P.hiit ? 'hiit' : 'tabata', title: '🎧 ' + P.name, seq: P.S, wod: P.hiit ? hiitKey(P.H, P.l) : 'Séance ' + P.name,
-    then: () => { done[k] = (data[k] || []).map(() => true); save(); go('seance'); confetti(); toast('🏁 Séance complète terminée, bravo !'); } }));
+    then: () => { done[k] = (data[k] || []).map((e, i) => !(e && e.icp) || !!(done[k] || [])[i]); save(); go('seance'); confetti(); toast('🏁 Séance complète terminée, bravo !'); } }));
 }
 function tabataRun(){
   const k = 'day' + currentDay, T = (data[k] || []).map((e, i) => [e, i]).filter(([e]) => e && e.tab), S = [];
@@ -6924,7 +6936,7 @@ function hiitRun(){
 }
 // fin du HIIT guidé : le jour est validé, puis on note le score s'il y en a un
 function hiitAfter(key, H){
-  const k = 'day' + todayIdx(); done[k] = (data[k] || []).map(() => true); save(); render(); confetti();
+  const k = 'day' + todayIdx(); done[k] = (data[k] || []).map((e, i) => !(e && e.icp) || !!(done[k] || [])[i]); save(); render(); confetti();
   openSheet(`<div style="text-align:center"><div style="font-size:54px">🏁</div><h2 style="padding:0">${esc(H.n)} terminé !</h2><p class="muted">La séance est enregistrée et ton jour HIIT est validé.</p></div>
     ${H.u === 'cal' ? `<form id="hsF" style="margin-top:14px"><div class="fg"><label for="hsV">Calories affichées par la machine (facultatif)</label><div class="row"><input id="hsV" class="inp" inputmode="numeric" style="flex:1" placeholder="ex. 180"><span class="muted">cal</span></div></div><button class="btn pri block" type="submit">💾 Enregistrer mon score</button></form>` : '<button class="btn pri block" data-act="close" style="margin-top:14px">Terminé</button>'}`);
   const F = $('#hsF'); if (F) F.onsubmit = ev => { ev.preventDefault(); const v = Math.round(num($('#hsV').value) || 0); if (v > 0){ const L = (coach.wods[key] || []).slice(), i = L.length - 1; if (i >= 0){ const best = Math.max(0, ...L.slice(0, i).map(r => r.sc || 0)); L[i] = Object.assign({}, L[i], { sc: v, u: 'cal' }); coach = Object.assign({}, coach, { wods: Object.assign({}, coach.wods, { [key]: L }) }); save(); toast(best && v > best ? `🏆 Record : ${v} cal (avant ${best})` : `💾 ${v} cal enregistrées`); } } closeSheet(); render(); };
@@ -7158,7 +7170,7 @@ function estMin(L){ return Math.round(L.reduce((a, e) => { if (isSkip(e) || e.wa
 function sugW(e){ const a = advice(e); if (!a || a.w == null) return null; const m = modeToday(); return m && m.load < 1 ? snapW(e, Math.round(a.w * m.load / 2.5) * 2.5, 0) : a.w; }
 // remplacements temporaires du jour (douleur) : on remet les exercices d'origine les autres jours
 function restoreTemp(){
-  const d = today();
+  const d = today(); icpClean();
   Object.values(data).forEach(L => (L || []).forEach((e, i) => {
     if (e.orig && e.tmpD !== d) L[i] = e.orig;
     else if (e.skipD && e.skipD < weekDates(curWk())[0]) delete e.skipD; /* garde les « pas ce jour-là » des jours passés de la semaine */
@@ -8311,6 +8323,13 @@ function evoAct(a, b){
     case 'stshare': if (STORY) clearTimeout(STORY.t); if (STORY && STORY.year) shareCanvas(yearImage(), `mon-annee-${STORY.year}.png`, 'Mon année ' + STORY.year); else storyShare(); break;
     case 'yearstory': storyYear(b.dataset.y); break;
     case 'homecfg': sheetHome(); break;
+    case 'icp': sheetIcp(); break;
+    case 'icpoff': icpOff(); break;
+    case 'icpwarm': sheetIcpAdd(+b.dataset.id, true); break;
+    case 'icpadd': sheetIcpAdd(+b.dataset.id, false); break;
+    case 'icpfait': sheetIcpFait(+b.dataset.id); break;
+    case 'icpcount': icpCompte(+b.dataset.id, b.dataset.n); break;
+    case 'icpdel': b.disabled = true; icpRetire(+b.dataset.id); break;
     case 'ecagenda': sheetAgenda(); break;
     case 'ecranon': closeSheet(); safeSet('solo_ecran', true); ecStart(); break;
     case 'hiitlvl': settings.hiitLvl = +b.dataset.l; safeSet('solo_settings', settings); render(); break;
@@ -8712,6 +8731,198 @@ function sheetCool(k){
     <div class="row" style="margin-top:12px"><button class="btn" data-x="coolskip" data-k="${k}">Plus tard</button><span class="spacer"></span><button class="btn pri" data-x="coolgo" data-k="${k}">🧘 Lancer les étirements</button></div>`);
 }
 /* ============================================================
+   DÉFIS DE LA CASERNE (appli ICP) : le défi en cours s'ajoute à l'échauffement ou à la séance, et ce qui est coché ici est compté là-bas
+   ============================================================ */
+/* Profil « Moi » seulement. La base de l'appli ICP est à part (Supabase) : on s'y connecte une fois avec son compte ICP, le mot de passe n'est jamais gardé.
+   Un exercice du défi porte e.icp = { id, d, wk } ; une fois fait, sa ligne d'historique porte h.icp (numéro du défi), puis h.icpOk quand elle est arrivée dans l'ICP.
+   Chaque ligne envoyée finit par « 📱 <nom de l'exercice> » : avant d'écrire on relit l'ICP, donc rien n'est compté deux fois, même avec deux appareils ou sans réseau. */
+const ICP_URL = 'https://efowmupcstdccmfxniot.supabase.co', ICP_CLE = 'sb_publishable_Mb2oAqSqdnaxLV7mzQl5Yw_QEhjRbIa'; // clé publique : ne donne rien sans compte
+const ICP = Object.assign({ defis: [], tot: {}, mine: [], rang: {} }, safeGet('solo_icp_c', {}), { at: 0, on: false, again: false, err: '', rt: null });
+const ICP_MAC = [['Rameur', '🚣', /rameur/i, 1, 5], ['SkiErg', '⛷️', /skierg/i, 1, 5], ['Course', '🏃', /course|tapis|footing/i, 1, 6], ['Vélo', '🚴', /v[ée]lo|assault|bike/i, 1 / 3, 2]]; // nom, icône, exercices, coefficient (binômes), minutes par km
+const icpMoi = () => false;
+const icpSes = () => safeGet('solo_icp', null);
+const icpKey = h => h.icp + '|' + h.d + '|' + h.n;
+const icpActifs = (d = today()) => ICP.defis.filter(D => D.debut <= d && D.fin >= d);
+const icpMulti = D => /valentin|bin[ôo]me/i.test(D.titre + ' ' + (D.theme || '')) && /^km$/i.test(D.unite); // même règle que l'appli ICP : vélo ÷ 3
+const icpMac = (D, n) => ICP_MAC.find(m => m[2].test(n));
+const icpGenre = D => /^km$/i.test(D.unite) ? 'km' : /^min/i.test(D.unite) ? 'min' : /^s[ée]ances?$/i.test(D.unite) ? 'sea' : 'rep';
+/* l'exercice qui correspond au défi : [nom affiché, exercice de la bibliothèque, ceux du programme qui peuvent compter] */
+function icpExo(D){
+  const t = (D.unite + ' ' + D.titre + ' ' + (D.theme || '')).toLowerCase(), g = icpGenre(D);
+  if (g === 'km') return icpMulti(D) ? ['Rameur', 'Rameur', /rameur|skierg|course|tapis|footing|v[ée]lo|assault|bike/i] : /ski/.test(t) ? ['SkiErg', 'SkiErg', ICP_MAC[1][2]] : /v[ée]lo|assault|bike/.test(t) ? ['Vélo', 'Vélo', ICP_MAC[3][2]] : /course|courir|running/.test(t) ? ['Course', 'Course à pied', ICP_MAC[2][2]] : ['Rameur', 'Rameur', ICP_MAC[0][2]];
+  if (g === 'min') return ['Gainage', 'Gainage', /gainage|planche/i];
+  if (/squat/.test(t)) return ['Squats', 'Squat poids du corps', /squat/i];
+  if (/pompe/.test(t)) return ['Pompes', 'Pompes', /pompe/i];
+  if (/traction/.test(t)) return ['Tractions', 'Tractions', /traction/i];
+  if (/burpee/.test(t)) return ['Burpees', 'Burpees', /burpee/i];
+  if (/[ée]tage|escalier/.test(t)) return ['Étages montés', '', null];
+  return [D.unite.charAt(0).toUpperCase() + D.unite.slice(1), '', null];
+}
+/* ce que vaut une ligne d'historique pour ce défi, dans son unité */
+function icpVal(D, h){
+  const g = icpGenre(D), somme = () => h.sl && h.sl.length ? h.sl.reduce((a, x) => a + (num(x.r) || 0), 0) : (+h.s || 1) * (topReps(h.r) || 0);
+  let v = g === 'sea' ? 1 : g === 'km' ? num(h.w) || 0 : g === 'min' ? (h.t === 'c' ? num(h.r) || 0 : somme() / 60) : somme();
+  if (icpMulti(D)){ const m = icpMac(D, h.n); if (m) v *= m[3]; }
+  return Math.round(v * 100) / 100;
+}
+function icpNote(D, h){ const m = icpMulti(D) && icpMac(D, h.n); return (m ? `${m[1]} ${m[0]} : ${fr(num(h.w) || 0)} km${m[3] !== 1 ? ' (÷3)' : ''} · ` : '') + '📱 ' + h.n; }
+/* l'historique garde le lien avec le défi quand la ligne est réécrite (série corrigée) */
+function icpTag(h, e, old){ const id = e && e.icp ? e.icp.id : old && old.icp; if (id){ h.icp = id; if (old && old.icpOk) h.icpOk = 1; } return h; }
+/* ligne décochée : à retirer aussi dans l'ICP (noté dans la fiche, au cas où l'appareil n'est pas relié) */
+const icpDel = (c, h) => h && h.icp ? Object.assign({}, c, { icpDel: Object.assign({}, c && c.icpDel, { [icpKey(h)]: h.d }) }) : c;
+function icpUndo(h){ if (h && h.icp){ coach = icpDel(coach, h); icpLater(); } }
+let icpT = null;
+function icpLater(){ clearTimeout(icpT); icpT = setTimeout(() => icpSync(true), 1500); }
+
+/* ---------- échanges avec l'appli ICP ---------- */
+async function icpFetch(path, o){
+  let r; try{ r = await Promise.race([fetch(ICP_URL + path, o), new Promise((_, rej) => setTimeout(() => rej(new Error('t')), 15000))]); }catch(e){ throw new Error('RESEAU'); }
+  const t = await r.text(); let j = null; try{ j = t ? JSON.parse(t) : null; }catch(e){}
+  if (!r.ok) throw Object.assign(new Error((j && (j.msg || j.message || j.error_description)) || 'HTTP ' + r.status), { code: r.status });
+  return j;
+}
+async function icpAuth(type, body){
+  const r = await icpFetch('/auth/v1/token?grant_type=' + type, { method: 'POST', headers: { apikey: ICP_CLE, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  return Object.assign({}, icpSes(), { at: r.access_token, rt: r.refresh_token, fin: Date.now() + (r.expires_in || 3600) * 1000, email: r.user.email });
+}
+async function icpJeton(force){
+  const s = icpSes(); if (!s) throw new Error('SESSION');
+  if (!force && s.fin - Date.now() > 60000) return s.at;
+  ICP.rt = ICP.rt || icpAuth('refresh_token', { refresh_token: s.rt }).then(n => { safeSet('solo_icp', n); return n.at; }, e => { if (e.code >= 400 && e.code < 500 && e.code !== 429){ lsDel('solo_icp'); throw new Error('SESSION'); } throw e; }).finally(() => { ICP.rt = null; });
+  return ICP.rt;
+}
+async function icpApi(path, method, body, rep){
+  const go = async f => icpFetch('/rest/v1/' + path, { method: method || 'GET', headers: { apikey: ICP_CLE, Authorization: 'Bearer ' + await icpJeton(f), 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: body ? JSON.stringify(body) : undefined });
+  try{ return await go(rep); }catch(e){ if (e.code === 401 && !rep) return icpApi(path, method, body, true); throw e; }
+}
+/* quel pompier est relié à ce compte : la table des comptes, sinon (administrateur) le prénom et le nom lus dans l'adresse, comme le fait l'appli ICP */
+async function icpQui(email){
+  const c = await icpApi('comptes_app?select=pompier_id&email=eq.' + encodeURIComponent(email.toLowerCase()));
+  if (c[0] && c[0].pompier_id) return c[0].pompier_id;
+  const sa = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(), B = sa(email.split('@')[0]).split(/[^a-z]+/).filter(Boolean);
+  const P = (await icpApi('pompiers?select=id,nom,prenom')).filter(p => B.includes(sa(p.nom)) && B.includes(sa(p.prenom)));
+  return P.length === 1 ? P[0].id : null;
+}
+/* relit les défis, puis met l'ICP d'accord avec ce qui est coché ici */
+async function icpSync(force){
+  const s = icpSes(); if (!icpMoi() || !s || !s.pid || loading) return;
+  if (ICP.on){ if (force) ICP.again = true; return; }
+  if (!force && Date.now() - ICP.at < 60000) return;
+  ICP.on = true; ICP.at = Date.now();
+  try{
+    const d0 = new Date(); d0.setDate(d0.getDate() - 14); const lim = ymd(d0), moi = s.pid;
+    const defis = await icpApi('defis?select=id,titre,theme,unite,objectif,debut,fin,icone,couleur&actif=is.true&fin=gte.' + lim + '&order=debut'), ids = defis.filter(D => D.debut <= today()).map(D => D.id);
+    let rows = []; for (let o = 0; ids.length; o += 1000){ const p = await icpApi(`defis_contrib?select=id,defi_id,pompier_id,valeur,date,note&defi_id=in.(${ids})&order=id&limit=1000&offset=${o}`); rows = rows.concat(p); if (p.length < 1000) break; }
+    if (!icpMoi() || loading) return;
+    const by = {}, dels = Object.assign({}, coach && coach.icpDel), ote = async r => { await icpApi('defis_contrib?id=eq.' + r.id, 'DELETE'); rows = rows.filter(x => x !== r); };
+    for (const r of rows.filter(r => r.pompier_id === moi)){ const m = String(r.note || '').match(/📱 (.+)$/); if (!m) continue; const k = r.defi_id + '|' + r.date + '|' + m[1]; if (by[k]) await ote(r); else by[k] = r; }
+    let chg = false; const vus = new Set(), ok = h => { const c = hist.find(x => x.icp && !x.icpOk && icpKey(x) === icpKey(h)); if (c){ c.icpOk = 1; chg = true; } };
+    for (const h of hist.filter(h => h.icp && h.d >= lim)){
+      const k = icpKey(h), D = defis.find(x => x.id === h.icp), r = by[k]; vus.add(k); if (!D || h.d < D.debut || h.d > D.fin) continue;
+      const v = icpVal(D, h);
+      if (r){ if (!(v > 0)) await ote(r); else if (+r.valeur !== v){ await icpApi('defis_contrib?id=eq.' + r.id, 'PATCH', { valeur: v, note: icpNote(D, h) }); r.valeur = v; } ok(h); }
+      else if (!h.icpOk && v > 0){ rows = rows.concat(await icpApi('defis_contrib', 'POST', { defi_id: D.id, pompier_id: moi, valeur: v, date: h.d, note: icpNote(D, h) })); ok(h); } // déjà envoyée mais absente : retirée exprès dans l'ICP, on n'insiste pas
+    }
+    for (const k of Object.keys(dels)) if (!vus.has(k) && by[k]) await ote(by[k]);
+    if (!icpMoi() || loading) return;
+    if (Object.keys(dels).length){ const L = Object.assign({}, coach.icpDel); Object.keys(dels).forEach(k => delete L[k]); coach = Object.assign({}, coach, { icpDel: L }); chg = true; }
+    ICP.defis = defis; ICP.tot = {}; ICP.rang = {};
+    ids.forEach(id => { const P = {}; rows.filter(r => r.defi_id === id).forEach(r => { P[r.pompier_id] = (P[r.pompier_id] || 0) + +r.valeur; }); ICP.tot[id] = Object.values(P).reduce((a, b) => a + b, 0); ICP.rang[id] = P[moi] ? [Object.values(P).filter(v => v > P[moi]).length + 1, Object.keys(P).length] : null; });
+    ICP.mine = rows.filter(r => r.pompier_id === moi).map(({ id, defi_id, valeur, date, note }) => ({ id, defi_id, valeur: +valeur, date, note }));
+    safeSet('solo_icp_c', { defis, tot: ICP.tot, mine: ICP.mine, rang: ICP.rang }); ICP.err = '';
+    if (chg) save();
+  }catch(e){ ICP.err = e.message; if (e.message !== 'RESEAU' && e.message !== 'SESSION') ICP.err = 'Refusé par l’appli ICP : ' + e.message; }
+  finally{ ICP.on = false; if (ICP.again){ ICP.again = false; icpLater(); } if (icpMoi() && view === 'seance') paintSync(); }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') icpSync(); });
+addEventListener('online', () => icpSync(true));
+
+/* ---------- connexion, une seule fois ---------- */
+function sheetIcp(){
+  const s = icpSes();
+  if (s) return openSheet(`<h2>🚒 Défis de la caserne</h2><p class="muted" style="font-size:13.5px">Relié au compte <b>${esc(s.email)}</b>. Ce que tu coches ici compte dans l’appli ICP.</p><div class="row" style="margin-top:14px"><button class="btn danger" data-x="icpoff">Ne plus relier</button><span class="spacer"></span><button class="btn pri" data-act="close">Fermer</button></div>`);
+  openSheet(`<h2>🚒 Relier l’appli ICP</h2><p class="muted" style="font-size:13.5px;margin-bottom:12px">Une seule fois, avec l’adresse et le mot de passe de ton compte <b>ICP</b>. Le mot de passe sert à se connecter, il n’est pas gardé.</p>
+    <form id="icpF"><div class="fg"><label for="icpE">Adresse e-mail</label><input id="icpE" type="email" autocomplete="username" required value="${esc((auth && auth.currentUser && auth.currentUser.email) || '')}"></div>
+    <div class="fg"><label for="icpP">Mot de passe ICP</label><input id="icpP" type="password" autocomplete="current-password" required></div>
+    <p class="icpd-err" id="icpM" role="alert"></p><button class="btn pri block" type="submit" id="icpB">Relier</button></form>`);
+  $('#icpF').onsubmit = async ev => { ev.preventDefault(); const dire = t => { const o = $('#icpM'); if (o) o.textContent = t; }, b = $('#icpB'); b.disabled = true; dire('Connexion…');
+    try{
+      const n = await icpAuth('password', { email: $('#icpE').value.trim(), password: $('#icpP').value }); safeSet('solo_icp', n);
+      n.pid = await icpQui(n.email); if (!n.pid){ lsDel('solo_icp'); b.disabled = false; return dire('Connexion réussie, mais ce compte n’est relié à aucun pompier dans l’appli ICP.'); }
+      safeSet('solo_icp', n); closeSheet(); toast('✅ Défis de la caserne reliés'); await icpSync(true); render();
+    }catch(e){ lsDel('solo_icp'); b.disabled = false; dire(e.message === 'RESEAU' ? 'Pas de réseau, réessaie dans un instant.' : e.code === 400 ? 'Adresse ou mot de passe refusé.' : 'Connexion impossible : ' + e.message); } };
+}
+function icpOff(){ const s = icpSes(); if (s) icpFetch('/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: ICP_CLE, Authorization: 'Bearer ' + s.at } }).catch(() => {}); lsDel('solo_icp'); lsDel('solo_icp_c'); Object.assign(ICP, { defis: [], tot: {}, mine: [], rang: {}, at: 0, err: '' }); closeSheet(); render(); toast('Appli ICP déconnectée'); }
+
+/* ---------- ajouter le défi du jour, ou compter ce qui est déjà fait ---------- */
+function sheetIcpAdd(id, warm){
+  const D = ICP.defis.find(x => x.id === id); if (!D) return;
+  const g = icpGenre(D), X = icpExo(D), [S, R, pas] = g === 'km' ? [0, warm ? 1 : 2, .5] : g === 'min' ? [warm ? 1 : 3, 45, 15] : [warm ? 1 : 3, /traction/i.test(X[0]) ? 5 : 20, /traction/i.test(X[0]) ? 1 : 5];
+  const st = { s: S, r: R, m: X[0] }, lbl = g === 'km' ? 'Kilomètres' : g === 'min' ? 'Secondes par série' : D.unite.charAt(0).toUpperCase() + D.unite.slice(1) + ' par série';
+  const pm = (f, l) => `<div class="fg"><label>${l}</label><div class="icpd-pm"><button type="button" data-f="${f}" data-d="-1" aria-label="${l} : moins">−</button><b id="icp_${f}"></b><button type="button" data-f="${f}" data-d="1" aria-label="${l} : plus">+</button></div></div>`;
+  openSheet(`<h2>${esc(D.icone)} ${warm ? 'À l’échauffement' : 'Dans la séance'}</h2><p class="muted" style="font-size:13.5px;margin-bottom:12px">${warm ? 'Placé en premier, avant tes exercices.' : 'Placé à la fin de tes exercices.'} Seulement aujourd’hui : ton programme ne change pas.</p>
+    ${icpMulti(D) ? `<div class="pick" id="icpMc" style="margin-bottom:12px">${ICP_MAC.map(m => `<button type="button" data-m="${m[0]}" class="${m[0] === st.m ? 'on' : ''}">${m[1]} ${m[0]}</button>`).join('')}</div>` : ''}
+    ${S ? pm('s', 'Séries') : ''}${pm('r', lbl)}<button class="btn pri block" id="icpGo"></button>`);
+  const T = () => g === 'km' ? st.r : g === 'min' ? st.s * st.r / 60 : st.s * st.r;
+  const paint = () => { if (S) $('#icp_s').textContent = st.s; $('#icp_r').textContent = fr(st.r); $('#icpGo').textContent = `➕ Ajouter ${fr(Math.round(T() * 100) / 100)} ${D.unite}`; }; paint();
+  $('#sheet').querySelectorAll('.icpd-pm button').forEach(b => b.onclick = () => { const f = b.dataset.f; st[f] = Math.max(f === 's' ? 1 : pas, st[f] + +b.dataset.d * (f === 's' ? 1 : pas)); paint(); });
+  const mc = $('#icpMc'); if (mc) mc.querySelectorAll('button').forEach(b => b.onclick = () => { st.m = b.dataset.m; mc.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
+  $('#icpGo').onclick = () => { closeSheet(); icpAdd(D, warm, st); };
+}
+function icpAdd(D, warm, st){
+  const k = 'day' + todayIdx(), L = data[k] = data[k] || [], dn = done[k] = done[k] || [], g = icpGenre(D), X = icpExo(D), m = icpMulti(D) && ICP_MAC.find(x => x[0] === st.m);
+  const nom = m ? m[0] : X[0], lib = m ? (m[0] === 'Course' ? 'Course à pied' : m[0]) : X[1], base = (LIB_BY[lib] && exFromLib(lib)) || { m: g === 'km' || /tage/.test(nom) ? 'Cardio' : 'Quadriceps', e: D.icone, desc: 'Défi de la caserne : ' + D.titre + '.' };
+  const pris = new Set(L.map(e => e.n).concat(hist.filter(h => h.d === today()).map(h => h.n))); let n = nom + ' (défi)'; for (let i = 2; pris.has(n); i++) n = `${nom} (défi ${i})`;
+  const mn = Math.max(1, Math.round(st.r * ((m || icpMac(D, nom) || [])[4] || 5)));
+  const e = Object.assign({}, base, { n, t: g === 'km' ? 'c' : g === 'min' ? 's' : 'p', s: g === 'km' ? 1 : st.s, r: g === 'km' ? mn + ' min' : g === 'min' ? st.r + ' s' : String(st.r), x: 1, fx: 1, icp: { id: D.id, d: today(), wk: curWk() } }); delete e.bs; if (warm) e.ph = 'warm'; else delete e.ph;
+  let pos = warm ? 0 : L.findIndex(x => x && x.ph === 'cool'); if (pos < 0) pos = L.length;
+  while (dn.length < L.length) dn.push(false);
+  L.splice(pos, 0, e); dn.splice(pos, 0, false); remapKeys(k, i => i >= pos ? i + 1 : i); if (exOpen[k] != null && exOpen[k] >= pos) exOpen[k]++;
+  if (g === 'km') logs[keyOf(k, pos)] = { w: String(st.r), r: String(mn) };
+  currentDay = todayIdx(); save(); render(); toast(`${D.icone} ${n} ajouté${warm ? ' à l’échauffement' : ' à ta séance'}`);
+}
+/* l'exercice du défi ne reste pas dans le programme : retiré le lendemain s'il n'a pas été fait, la semaine suivante sinon */
+function icpClean(){
+  Object.keys(data).forEach(k => { for (let i = (data[k] || []).length - 1; i >= 0; i--){ const e = data[k][i]; if (!e || !e.icp || (e.icp.wk === curWk() && (e.icp.d === today() || (done[k] || [])[i]))) continue;
+    data[k].splice(i, 1); if (done[k]) done[k].splice(i, 1); remapKeys(k, x => x === i ? null : x > i ? x - 1 : x); } });
+}
+/* exercices du jour qui pourraient compter (mêmes mouvements), jamais comptés sans ton accord */
+const icpCand = D => { const X = icpExo(D), g = icpGenre(D); return X[2] ? hist.filter(h => h.d === today() && !h.icp && X[2].test(h.n) && (g === 'km' ? h.t === 'c' : g === 'min' ? h.t === 's' : (!h.t || h.t === 'f' || h.t === 'p')) && icpVal(D, h) > 0) : []; };
+function icpCompte(id, n){ const D = ICP.defis.find(x => x.id === id), h = D && icpCand(D).find(x => x.n === n); if (!h) return; h.icp = id; delete h.icpOk; save(); render(); icpSync(true); toast(`${D.icone} +${fr(icpVal(D, h))} ${D.unite} pour le défi`); }
+function sheetIcpFait(id){
+  const D = ICP.defis.find(x => x.id === id); if (!D) return; const L = ICP.mine.filter(r => r.defi_id === id).slice(-6).reverse();
+  openSheet(`<h2>${esc(D.icone)} J’en ai fait</h2><p class="muted" style="font-size:13.5px;margin-bottom:12px">Pour ce que tu as fait en dehors de ta séance. Ce que tu coches dans ta séance est déjà compté tout seul.</p>
+    <form id="icpV">${icpMulti(D) ? `<div class="fg"><label for="icpVm">Machine</label><select id="icpVm">${ICP_MAC.map(m => `<option>${m[0]}</option>`).join('')}</select></div>` : ''}<div class="fg"><label for="icpVi">Aujourd’hui, en plus (${esc(D.unite)})</label><input id="icpVi" inputmode="decimal" required autocomplete="off"></div><button class="btn pri block" type="submit">➕ Ajouter au défi</button></form>
+    ${L.length ? `<h3 class="sec">Mes dernières lignes</h3><div class="card">${L.map(r => `<div class="icpd-l"><span>${fmtD(r.date)}</span><small class="muted">${esc(String(r.note || '').replace(/📱 /, ''))}</small><b>+${fr(r.valeur)}</b><button class="btn sm" data-x="icpdel" data-id="${r.id}" aria-label="Retirer ${fr(r.valeur)} ${esc(D.unite)}">✕</button></div>`).join('')}</div>` : ''}`);
+  $('#icpV').onsubmit = async ev => { ev.preventDefault(); const v = num($('#icpVi').value), b = ev.target.querySelector('[type=submit]'); if (!(v > 0)) return toast('⚠️ Écris un nombre');
+    const m = icpMulti(D) && ICP_MAC.find(x => x[0] === $('#icpVm').value), val = Math.round(v * (m ? m[3] : 1) * 100) / 100; b.disabled = true;
+    try{ await icpApi('defis_contrib', 'POST', { defi_id: id, pompier_id: icpSes().pid, valeur: val, date: today(), note: m ? `${m[1]} ${m[0]} : ${fr(v)} km${m[3] !== 1 ? ' (÷3)' : ''}` : null }); closeSheet(); toast(`💪 +${fr(val)} ${D.unite} pour le centre`); icpSync(true); }
+    catch(e){ b.disabled = false; toast(e.message === 'RESEAU' ? '❌ Pas de réseau : rien n’a été ajouté' : '❌ Ajout refusé, réessaie'); } };
+}
+async function icpRetire(id){ try{ await icpApi('defis_contrib?id=eq.' + id, 'DELETE'); closeSheet(); toast('↩️ Ligne retirée du défi'); icpSync(true); }catch(e){ toast('❌ Impossible pour l’instant, réessaie'); } }
+
+/* ---------- la carte sur l'accueil ---------- */
+function icpCard(){
+  if (!icpMoi() || !hOn('icp')) return '';
+  if (!icpSes()) return `<div class="card icpd"><div class="icpd-h"><span class="icpd-i">🚒</span><div><b>Défis de la caserne</b><small>Ajoute-les à tes séances, tout compte dans l’appli ICP</small></div><button class="btn sm pri" data-x="icp">Relier</button></div></div>`;
+  const t = today(), A = icpActifs(), k = 'day' + todayIdx(), L = data[k] || [], dn = done[k] || [], fini = L.length > 0 && L.every((e, i) => dn[i] || isSkip(e));
+  const err = ICP.err === 'RESEAU' ? '📴 Hors ligne : ce que tu coches partira au retour du réseau' : ICP.err;
+  const jours = d => Math.round((new Date(d + 'T12:00') - new Date(t + 'T12:00')) / 864e5), coul = D => /^#[0-9a-f]{3,8}$/i.test(D.couleur || '') ? D.couleur : 'var(--a1)';
+  const head = (D, sous, dr) => `<div class="icpd-h"><span class="icpd-i">${esc(D.icone)}</span><div><b>${esc(D.titre)}</b><small>${sous}</small></div>${dr}</div>`;
+  if (!A.length){ const V = ICP.defis.find(D => D.debut > t && jours(D.debut) <= 7); if (!V) return err ? `<p class="icpd-err">${esc(err)}</p>` : '';
+    const n = jours(V.debut); return `<div class="card icpd" style="--c:${coul(V)}">${head(V, `Défi de la caserne · ${kc(V.objectif)} ${esc(V.unite)} tous ensemble`, `<span class="icpd-j">${n === 1 ? 'demain' : 'dans ' + n + ' j'}</span>`)}<p class="icpd-t">Dès le départ, tu pourras l’ajouter ici à ton échauffement ou à ta séance.</p></div>`; }
+  return A.map(D => {
+    const tot = ICP.tot[D.id] || 0, mine = ICP.mine.filter(r => r.defi_id === D.id), moi = mine.reduce((a, r) => a + r.valeur, 0), R = ICP.rang[D.id], pc = Math.min(100, tot * 100 / D.objectif), rest = jours(D.fin), man = D.objectif - tot, u = esc(D.unite), nb = v => fr(v).replace(/\B(?=(\d{3})+(?!\d)(?!.*,))/g, '\u202f');
+    const P = L.filter((e, i) => e && e.icp && e.icp.id === D.id && e.icp.d === t && !dn[i] && !isSkip(e)), W = hist.filter(h => h.icp === D.id && !h.icpOk && h.d >= D.debut && icpVal(D, h) > 0), C = icpCand(D), b = (w, l, c) => `<button class="btn sm ${c}" data-x="${w}" data-id="${D.id}">${l}</button>`;
+    return `<div class="card icpd" style="--c:${coul(D)}">${head(D, man > 0 ? `${nb(tot)} sur ${nb(D.objectif)} ${u} · encore ${icpGenre(D) === 'rep' ? kc(Math.ceil(man / (rest + 1))) : nb(Math.round(man / (rest + 1) * 10) / 10)} par jour tous ensemble` : `🏆 Objectif atteint : ${nb(tot)} ${u}`, `<span class="icpd-j">${rest ? 'J-' + rest : 'dernier jour'}</span>`)}
+      <div class="icpd-b"><i style="width:${pc}%"></i></div>
+      <p class="icpd-t">Toi : <b>${nb(Math.round(moi * 100) / 100)}</b> ${u}${R ? ` · ${R[0] === 1 ? '1er' : R[0] + 'e'} sur ${R[1]}` : ''}</p>
+      ${P.length ? `<p class="icpd-t">📌 Prévu aujourd’hui : ${P.map(e => `${esc(e.n)}, ${typ(e) === 'c' ? esc(e.r) : e.s + ' × ' + esc(e.r)}`).join(' · ')}</p>` : ''}
+      ${W.length ? `<p class="icpd-t">⏳ ${nb(W.reduce((a, h) => a + icpVal(D, h), 0))} ${u} en attente d’envoi</p>` : ''}
+      ${C.map(h => `<div class="icpd-l"><span>${esc(h.n)}</span><b>${nb(icpVal(D, h))} ${u}</b><button class="btn sm" data-x="icpcount" data-id="${D.id}" data-n="${esc(h.n)}">Compter</button></div>`).join('')}
+      <div class="icpd-a">${fini || icpGenre(D) === 'sea' ? '' : b('icpwarm', '🔥 Échauffement', 'pri') + b('icpadd', '💪 Séance', '')}${b('icpfait', '➕ J’en ai fait', fini ? 'pri' : '')}</div>${err ? `<p class="icpd-err">${esc(err)}</p>` : ''}</div>`; }).join('');
+}
+/* ============================================================
    RENDU ET ÉVÉNEMENTS
    ============================================================ */
 // écran toujours allumé : pendant la séance (par défaut), toujours, ou jamais
@@ -8822,7 +9033,7 @@ document.addEventListener('click', e => {
     case 'edit': sheetEdit(i); break;
     case 'ban': { const nm = data[k][i].n; sheetConfirm(`« ${esc(nm)} » ne sera plus jamais proposé à ${esc(profile.nom)}, et il est remplacé tout de suite par un exercice équivalent. Tu pourras l'annuler depuis la fiche d'un exercice.`, 'Ne plus le proposer', () => { banEx(nm, true); render(); toast(`🚫 ${nm} : remplacé et plus jamais proposé`); }); break; }
     case 'unskip': { const e = data[k][i]; delete e.skipD; delete e.cutD; render(); save(); break; }
-    case 'del': { const e = data[k][i], dd = weekDates(curWk())[currentDay];
+    case 'del': { const e = data[k][i], dd = weekDates(curWk())[currentDay]; if (e.icp){ if ((done[k] || [])[i]) setDone(k, i, false); delEx(i); break; }
       openSheet(`<h2>« ${esc(e.n)} »</h2><p class="muted" style="font-size:13.5px;margin-bottom:12px">Tu ne fais pas cet exercice ${currentDay === todayIdx() ? 'aujourd’hui' : 'ce jour-là'}, ou tu veux l’enlever de ton programme pour de bon ?</p>
         <button class="btn pri block" id="dSkip">⏭️ Pas ${currentDay === todayIdx() ? 'aujourd’hui' : 'cette semaine'} · le programme ne change pas</button>
         <button class="btn danger block" id="dDel" style="margin-top:10px">🗑️ Retirer de mon programme (toutes les semaines)</button>
@@ -9021,7 +9232,7 @@ async function lockAction(k){
 }
 
 // version de l'appli (affichée dans la fenêtre des profils) et mise à jour automatique
-const APP_VERSION = 200;
+const APP_VERSION = 203;
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || G || DU) return; reloaded = true; location.reload(); });
@@ -9651,7 +9862,7 @@ const ecIsNight = () => { const n = new Date(), h = n.getHours() + n.getMinutes(
 // entrée d'historique pour un exercice coché (même forme que record(), avec les données de la personne)
 function ecHistOf(D, k, i){
   const e = (D.data[k] || [])[i], lg = (D.logs || {})[keyOf(k, i)] || {}, t = typ(e), S = (D.sl || {})[keyOf(k, i)] || [];
-  const h = { d: today(), k, n: e.n, m: e.m, s: +e.s || 0 }; if (t !== 'f') h.t = t;
+  const h = icpTag({ d: today(), k, n: e.n, m: e.m, s: +e.s || 0 }, e); if (t !== 'f') h.t = t;
   if (t === 'c'){ h.r = String(lg.r || topReps(e.r)); h.w = num(lg.w); h.s = 1; }
   else if (S.length){ h.sl = clone(S); h.r = String(S[S.length - 1].r || ''); h.w = t === 'f' ? Math.max(...S.map(x => num(x.w) || 0)) : null; }
   else { h.w = t === 'f' ? num(lg.w) : null; h.r = String(lg.r || topReps(e.r)); }
@@ -9664,14 +9875,15 @@ async function ecTick(pid, idxs, val){
   if (!db) { toast('❌ Pas de connexion à la base'); return false; }
   const D = await fetchDoc(pid); if (!D || !D.data){ toast('❌ Lecture impossible, réessaie dans un instant'); return false; }
   const list = D.data[k] || [], cur = D.week === curWk(), dn = cur ? ((D.done || {})[k] || []).slice() : [], d = today();
-  let H = (D.hist || []).slice(); const S = Object.assign({}, D.sess || {});
-  idxs.forEach(i => { const e = list[i]; if (!e) return; dn[i] = val; H = H.filter(h => !(h.d === d && h.n === e.n)); if (val) H.push(ecHistOf(D, k, i)); });
+  let H = (D.hist || []).slice(), C = D.coach; const S = Object.assign({}, D.sess || {});
+  idxs.forEach(i => { const e = list[i]; if (!e) return; dn[i] = val; if (!val) C = icpDel(C, H.find(h => h.d === d && h.n === e.n)); H = H.filter(h => !(h.d === d && h.n === e.n)); if (val) H.push(ecHistOf(D, k, i)); });
   const all = list.length && list.every((e, i) => dn[i] || isSkip(e));
   if (cur){ S[k] = Object.assign({ start: Date.now() }, S[k] || {}); if (all) S[k].end = S[k].end || Date.now(); else delete S[k].end; }
   const up = { hist: fsEnc(H), lastUpdated: firebase.firestore.FieldValue.serverTimestamp() };
+  if (C !== D.coach) up.coach = fsEnc(C);
   if (cur){ up.done = fsEnc(Object.assign({}, D.done || {}, { [k]: dn })); up.sess = fsEnc(S); }
   try{ await DOC(pid).update(up); }catch(e){ toast('❌ Enregistrement impossible : vérifie le wifi'); return false; }
-  const N = Object.assign(D, { hist: H }, cur ? { done: Object.assign({}, D.done || {}, { [k]: dn }), sess: S } : {});
+  const N = Object.assign(D, { hist: H, coach: C }, cur ? { done: Object.assign({}, D.done || {}, { [k]: dn }), sess: S } : {});
   if (pid === profile.id){ if (baseOf[pid]) mergeIn(N); else { applyDoc(N); safeSet(backupKey(), snapshot()); } } else other = { p: PROFILES.find(p => p.id === pid), d: N };
   ecRender(); return true;
 }

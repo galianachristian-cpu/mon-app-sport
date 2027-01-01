@@ -19,13 +19,14 @@
 - Fonctions centrales : `save()` (copie locale puis envoi en ligne de `remoteSnap()`), `load()`, `applyDoc()`, `render()`, `evoAct()` (aiguillage de presque tous les boutons, `data-x`, `data-act`), `go(vue)`.
 - Nutrition : `targets()`, `portion()`, `genPlan()`, `planBuild()`, `planOf()`, `budgetFit()`, `coursesList()`, `dayPortions()`.
 - Sport : `viewSeance()`, `buildProgram()`, `applyCycle()`, `rotateWeek()`, `fullPlan()`, `hiitSeq()`, `pauseInfo()`, `repriseCheck()`.
+- Défis de la caserne (appli ICP, profil Moi seulement) : `icpCard()`, `icpAdd()`, `icpSync()`. Connexion Supabase à part, faite une fois par appareil (`mp_icp`, mot de passe jamais gardé). Ce qui est coché part dans `defis_contrib` avec une note finissant par « 📱 <exercice> », relue avant chaque écriture pour ne rien compter deux fois. Règles (unités, binômes, vélo ÷ 3) à garder identiques à celles du dépôt gestion-icp-sdis34. Test : `node tests/icp.cjs`.
 - iPad (mode écran, `EC`) : `ecRender()`, `ecPersonCol()`, `ecCookCol()`, `ecMealBtn()` ; clics par `data-ec`.
 - Réglages appliqués une seule fois au chargement : fonctions `…Once()` appelées dans `load()` (ex. `beaKiwiOnce`, `etirOff`).
 
 ## Façon de travailler (convenue avec l'utilisateur)
 1. Modifier `index.html`. Puis augmenter `APP_VERSION`, le cache dans `sw.js` (`mon-programme-vNNN`) et ajouter une entrée en tête de `NEWS` (texte en français pour l'utilisateur).
 2. `node tools/carte.cjs`, puis `node tools/solo.cjs` (et le même numéro de version dans `solo/sw.js`).
-3. Tests : servir le dossier (`npx http-server -p 8099 -s`), puis `NODE_PATH=/opt/node22/lib/node_modules node tests/smoke.cjs` et `node tests/solo.cjs`. Ajouter un test pour chaque nouvelle fonction importante.
+3. Tests : servir le dossier (`npx http-server -p 8099 -s`), puis `NODE_PATH=/opt/node22/lib/node_modules node tests/smoke.cjs`, `node tests/solo.cjs` et `node tests/icp.cjs`. Ajouter un test pour chaque nouvelle fonction importante.
 4. Commit sur la branche de travail, PR, puis **fusion** : l'utilisateur a autorisé la fusion sans attendre sa validation quand tout est vérifié.
 5. Vérifier que la nouvelle `APP_VERSION` est bien en ligne, puis expliquer en français simple comment voir la nouveauté (fermer et rouvrir l'app ; sur l'iPad, « 🔄 Actualiser »).
 
