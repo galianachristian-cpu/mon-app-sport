@@ -42,6 +42,7 @@ function build(){
   rx('mode écran', /const ecWanted = [^\n]*/, 'const ecWanted = () => false;');
   off('menLier', 'null'); // ménage de la famille : jamais dans cette version
   off('menSync', 'null');
+  rx('défis de la caserne', /const icpMoi = [^\n]*/, 'const icpMoi = () => false;'); // appli ICP : jamais dans cette version
   off('ecMenageHtml', "''");
   off('duoChallenges', "''");
   off('aventHtml', "''");
